@@ -34,6 +34,8 @@ Less than most websites say. The official 30% for the highest level counts somet
 | High | 12% | 2% |
 | Highest | 18% | 2% |
 
+Under your code you see three checks. The page reads the finished picture back: as it is, small and blurry, and with a white stain on it as large as your repair level allows.
+
 The three big corner squares are the weak spot. A thin white gap across one of them was enough, and no reader got through at any level. How we tested, and what that means for logos and stickers, is in [our guide](/guides/qr-code-damage-test).
 
 ## Before you print 1,000 of them

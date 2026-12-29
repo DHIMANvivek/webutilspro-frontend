@@ -21,7 +21,8 @@ export async function GET(request: Request) {
             (data.items ?? []).map((item) => ({
                 id: item.id,
                 name: item.name,
-                image: item.tiny_image,
+                // Some networks block the picture host that Steam names here. The big pictures already come from this one.
+                image: item.tiny_image.replace(/^https?:\/\/[^/]+/, 'https://shared.fastly.steamstatic.com'),
                 priced: Boolean(item.price),
             })),
         );

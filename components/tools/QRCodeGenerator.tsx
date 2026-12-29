@@ -5,7 +5,7 @@ import { QRCodeCanvas, QRCodeSVG } from 'qrcode.react';
 import { Check, Download, X } from 'lucide-react';
 import { saveFile } from '@/lib/browser';
 import { contrast, toHex, type Rgb } from '@/lib/color';
-import { QR_FIELDS, QR_KINDS, qrText, testScan, type QrKind, type ScanReport } from '@/lib/qr';
+import { QR_FIELDS, QR_KINDS, QR_MARGIN, qrText, testScan, type QrKind, type ScanReport } from '@/lib/qr';
 import ColorField from '@/components/bench/ColorField';
 import { Choice, SelectField } from '@/components/bench/controls';
 import { Problem } from '@/components/bench/panes';
@@ -14,15 +14,11 @@ type Level = 'L' | 'M' | 'Q' | 'H';
 
 /** Bytes that fit into the largest code (version 40). */
 const CAPACITY: Record<Level, number> = { L: 2953, M: 2331, Q: 1663, H: 1273 };
-/** How large one spot may be, as a share of the code. Measured with three readers, see the guide "qr-code-damage-test". */
-const LEVELS: [Level, string][] = [['L', 'Low: one spot of up to 2%'], ['M', 'Normal: a spot of up to 6%'], ['Q', 'High: up to 12%, for outdoor use'], ['H', 'Highest: up to 18%, needed with a logo']];
-const MARGIN = 4;
-
-const SCANS: [keyof ScanReport, string, string][] = [
-    ['clean', 'Scans', 'The code can\'t be read. Use a dark colour on a light background.'],
-    ['far', 'Scans when small and blurry', 'Too fine for small prints. Shorten the content or print it larger.'],
-    ['damaged', 'Scans with a corner covered', 'Dirt or a scratch could break it. Choose a higher repair level.'],
-];
+/** How large one spot may be, in percent of the code. Measured with three readers, see the guide "qr-code-damage-test". */
+const SPOT: Record<Level, number> = { L: 2, M: 6, Q: 12, H: 18 };
+/** A logo uses up most of the reserve. */
+const SPOT_WITH_LOGO = 5;
+const LEVELS: [Level, string][] = [['L', `Low: one spot of up to ${SPOT.L}%`], ['M', `Normal: a spot of up to ${SPOT.M}%`], ['Q', `High: up to ${SPOT.Q}%, for outdoor use`], ['H', `Highest: up to ${SPOT.H}%, needed with a logo`]];
 
 export default function QRCodeGenerator() {
     const [kind, setKind] = useState<QrKind>('link');
@@ -44,6 +40,12 @@ export default function QRCodeGenerator() {
     const bytes = new TextEncoder().encode(text).length;
     const tooLong = bytes > CAPACITY[used];
     const pale = contrast(ink, paper) < 3;
+    const spot = logo ? SPOT_WITH_LOGO : SPOT[used];
+    const checks: [keyof ScanReport, string, string][] = [
+        ['clean', 'Scans', 'The code can\'t be read. Use a dark colour on a light background.'],
+        ['far', 'Scans when small and blurry', 'Too fine for small prints. Shorten the content or print it larger.'],
+        ['damaged', `Scans with a stain over ${spot}% of it`, `A stain over ${spot}% of it could break it. ${logo ? 'Keep it clean, or leave out the logo.' : used === 'H' ? 'Keep it clean.' : 'Choose a higher repair level.'}`],
+    ];
     const visible = Boolean(text) && !tooLong;
 
     const image = useMemo(() => {
@@ -59,13 +61,13 @@ export default function QRCodeGenerator() {
         let stale = false;
         const timer = setTimeout(async () => {
             const count = drawing.current?.viewBox.baseVal.width ?? 0;
-            setCells(count - MARGIN * 2);
+            setCells(count - QR_MARGIN * 2);
             if (!canvas.current || !count) return;
-            const report = await testScan(canvas.current, text, count);
+            const report = await testScan(canvas.current, text, count, spot / 100);
             if (!stale) setScan(report);
         }, 350);
         return () => { stale = true; clearTimeout(timer); };
-    }, [visible, text, used, ink, paper, image]);
+    }, [visible, text, used, spot, ink, paper, image]);
 
     const openLogo = (file?: File) => {
         if (!file) return;
@@ -80,7 +82,7 @@ export default function QRCodeGenerator() {
 
     const savePng = () => canvas.current?.toBlob((blob) => blob && saveFile('qr-code.png', blob));
     const saveSvg = () => drawing.current && saveFile('qr-code.svg', new XMLSerializer().serializeToString(drawing.current), 'image/svg+xml');
-    const shared = { value: text || ' ', level: used, marginSize: MARGIN, fgColor: toHex(ink), bgColor: toHex(paper) } as const;
+    const shared = { value: text || ' ', level: used, marginSize: QR_MARGIN, fgColor: toHex(ink), bgColor: toHex(paper) } as const;
 
     return (
         <div>
@@ -123,7 +125,7 @@ export default function QRCodeGenerator() {
                     {visible && (
                         <>
                             <ul className="mt-4 space-y-1.5 text-[0.9375rem] leading-6" aria-live="polite">
-                                {SCANS.map(([id, good, bad]) => scan && (
+                                {scan && checks.filter(([id]) => id === 'clean' || scan.clean === 'yes').map(([id, good, bad]) => (
                                     <li key={id} className="flex gap-2.5">
                                         <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white ${scan[id] === 'yes' ? 'bg-accent' : 'bg-[#b42318]'}`}>{scan[id] === 'yes' ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <X className="h-3.5 w-3.5" aria-hidden="true" />}</span>
                                         {scan[id] === 'yes' ? good : bad}

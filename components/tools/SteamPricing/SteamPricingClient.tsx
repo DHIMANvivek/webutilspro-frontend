@@ -268,7 +268,7 @@ function GameSearch({ onSelect }: { onSelect: (game: PopularGame) => void }) {
                 <ul id="steam-game-results" role="listbox" className="absolute inset-x-0 top-full z-20 mt-2 max-h-96 overflow-y-auto rounded-lg border border-line bg-surface p-1.5 text-ink shadow-xl">
                     {results.map((result, index) => (
                         <li key={result.id} id={`steam-game-${result.id}`} role="option" aria-selected={index === highlight} onMouseDown={(event) => event.preventDefault()} onMouseEnter={() => setHighlight(index)} onClick={() => select(result)} className={`flex cursor-pointer items-center gap-3 rounded-md p-2 ${index === highlight ? 'bg-rule-soft' : ''}`}>
-                            <img src={result.image} alt="" width={92} height={35} className="h-9 w-24 rounded-sm object-cover" />
+                            <img src={result.image} alt="" width={92} height={35} onError={(event) => { event.currentTarget.style.visibility = 'hidden'; }} className="h-9 w-24 rounded-sm object-cover" />
                             <span className="min-w-0 flex-1 truncate font-bold">{result.name}</span>
                             {!result.priced && <span className="text-sm text-muted">Free or no price</span>}
                         </li>
