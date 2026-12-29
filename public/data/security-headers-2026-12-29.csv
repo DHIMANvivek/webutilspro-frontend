@@ -1,0 +1,54 @@
+Site,Kind,Grade,Points of 100,HTTPS only (HSTS),Content Security Policy,Protection against framing,nosniff,Cookies protected,Referrer-Policy,Permissions-Policy,Shows software version,Still sends X-XSS-Protection
+gov.uk,Public,A,100,yes,yes,yes,yes,yes,yes,yes,no,no
+facebook.com,Technology,A,97,yes,yes,yes,yes,yes,no,yes,no,no
+paypal.com,Money,A,97,yes,yes,yes,yes,yes,no,yes,no,yes
+github.com,Technology,A,95,yes,yes,yes,yes,yes,yes,no,no,no
+chatgpt.com,Technology,A,95,yes,yes,yes,yes,yes,yes,no,no,no
+x.com,Technology,A,95,yes,yes,yes,yes,yes,yes,no,no,no
+developer.mozilla.org,Developers,A,95,yes,yes,yes,yes,yes,yes,no,no,no
+kernel.org,Developers,A,95,yes,yes,yes,yes,yes,yes,no,no,no
+reddit.com,Technology,A,92,yes,yes,yes,yes,yes,no,no,no,yes
+stripe.com,Money,A,91,yes,yes,yes,yes,yes,weak,no,no,no
+open.spotify.com,Music and film,B,89,yes,yes,yes,yes,yes,no,no,no,no
+dropbox.com,Technology,B,85,yes,yes,yes,yes,partly,yes,no,no,yes
+youtube.com,Technology,B,84,yes,partly,yes,yes,yes,no,yes,no,no
+wise.com,Money,B,84,yes,partly,yes,yes,yes,no,yes,no,no
+linkedin.com,Technology,B,83,yes,yes,yes,yes,partly,yes,no,no,no
+theguardian.com,News,B,83,yes,partly,yes,yes,yes,weak,yes,no,yes
+ikea.com,Shops and travel,B,82,yes,yes,yes,no,yes,no,no,no,no
+hsbc.com,Money,B,82,yes,partly,yes,yes,yes,yes,no,no,yes
+cloudflare.com,Technology,B,80,yes,partly,yes,yes,partly,yes,yes,no,yes
+figma.com,Technology,B,79,yes,partly,yes,yes,yes,no,no,no,no
+npmjs.com,Developers,B,79,yes,partly,yes,yes,yes,no,no,no,yes
+slack.com,Technology,B,78,yes,yes,yes,no,partly,yes,no,no,no
+visa.com,Money,B,78,yes,partly,yes,yes,yes,weak,no,no,yes
+who.int,Public,B,78,yes,partly,yes,yes,yes,weak,no,no,yes
+nytimes.com,News,B,77,yes,partly,yes,yes,partly,no,yes,no,yes
+docker.com,Developers,B,75,yes,no,yes,yes,yes,yes,yes,no,yes
+debian.org,Developers,B,75,yes,no,yes,yes,yes,yes,yes,no,yes
+lemonde.fr,News,C,72,yes,partly,yes,yes,partly,no,no,no,yes
+apple.com,Technology,C,71,yes,partly,yes,yes,partly,weak,no,no,yes
+zoom.us,Technology,C,69,yes,partly,yes,no,yes,no,no,no,no
+usa.gov,Public,C,67,yes,no,yes,yes,yes,no,no,no,no
+europa.eu,Public,C,67,yes,no,yes,yes,yes,no,no,no,no
+bbc.com,News,C,66,yes,no,yes,yes,yes,weak,no,no,no
+cnn.com,News,C,65,no,partly,yes,yes,yes,no,no,no,yes
+spiegel.de,News,C,65,yes,partly,yes,no,yes,no,no,no,no
+netflix.com,Music and film,C,65,yes,only reports,yes,yes,partly,no,no,no,yes
+walmart.com,Shops and travel,C,63,yes,partly,yes,no,partly,no,yes,no,no
+store.steampowered.com,Music and film,C,62,yes,partly,yes,no,partly,no,no,no,no
+python.org,Developers,C,62,yes,only reports,yes,no,yes,no,no,no,no
+airbnb.com,Shops and travel,C,60,yes,no,yes,yes,partly,no,no,no,yes
+nhs.uk,Public,D,59,yes,no,yes,yes,partly,weak,no,no,no
+mit.edu,Public,D,57,short,partly,yes,no,yes,no,no,no,no
+twitch.tv,Music and film,D,55,yes,no,yes,yes,partly,no,no,no,yes
+about.gitlab.com,Developers,D,54,yes,partly,no,no,yes,no,no,no,no
+wordpress.org,Developers,D,49,short,no,yes,no,yes,no,no,no,no
+google.com,Technology,D,46,no,only reports,yes,no,partly,no,yes,no,no
+flipkart.com,Shops and travel,E,43,no,yes,no,no,partly,no,no,no,no
+cdc.gov,Public,E,42,yes,no,no,no,yes,no,no,no,no
+ox.ac.uk,Public,E,40,short,no,no,yes,yes,no,no,yes,no
+wikipedia.org,Technology,E,38,yes,no,no,no,yes,no,no,yes,no
+microsoft.com,Technology,E,35,yes,no,no,no,partly,no,no,no,no
+harvard.edu,Public,E,28,no,no,no,no,yes,no,no,no,no
+aliexpress.com,Shops and travel,F,21,no,no,no,no,partly,no,no,no,no

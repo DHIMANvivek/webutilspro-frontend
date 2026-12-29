@@ -1,18 +1,17 @@
 import type { Metadata } from 'next';
-import { Bricolage_Grotesque, Inter, JetBrains_Mono } from 'next/font/google';
+import { Recursive } from 'next/font/google';
 import './globals.css';
 import Header from '@/components/Header';
-
 import Footer from '@/components/Footer';
 import CommandPalette from '@/components/CommandPalette';
-import ToasterProvider from '@/components/ToasterProvider';
+import Consent from '@/components/Consent';
+import CookieQuestion from '@/components/CookieQuestion';
 import SmartErrorBoundary from '@/components/SmartErrorBoundary';
 import GoogleAnalytics from '@/components/GoogleAnalytics';
 import GoogleTagManager, { GoogleTagManagerNoScript } from '@/components/GoogleTagManager';
+import { TOOLS } from '@/lib/tools';
 
-const sans = Inter({ subsets: ['latin'], variable: '--font-sans' });
-const display = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-display' });
-const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', preload: false });
+const recursive = Recursive({ subsets: ['latin'], axes: ['CASL', 'MONO'], variable: '--font-recursive' });
 
 export const metadata: Metadata = {
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://www.webutilspro.com'),
@@ -21,17 +20,7 @@ export const metadata: Metadata = {
         template: '%s | WebUtilsPro',
     },
     description:
-        '50 free online tools for developers: compare Steam prices by country, test regex and APIs, format and validate JSON, build QR codes, optimize AI prompts and more.',
-    keywords: [
-        'developer tools',
-        'regex tester',
-        'json to csv',
-        'markdown to html',
-        'ai error explainer',
-        'prompt optimizer',
-        'free tools',
-        'programming tools',
-    ],
+        `${TOOLS.length} free online tools for developers. Paste anything to see what it is, repair JSON, test regex and APIs, build QR codes, or compare Steam prices by country.`,
     authors: [{ name: 'WebUtilsPro' }],
     creator: 'WebUtilsPro',
     publisher: 'WebUtilsPro',
@@ -45,18 +34,19 @@ export const metadata: Metadata = {
     },
     icons: {
         icon: [
+            { url: '/icon.svg', type: 'image/svg+xml' },
             { url: '/favicon-48x48.png', sizes: '48x48', type: 'image/png' },
             { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
         ],
-        shortcut: '/favicon-48x48.png',
-        apple: '/icon-192.png',
+        shortcut: '/favicon.ico',
+        apple: '/apple-icon.png',
     },
     openGraph: {
         type: 'website',
         locale: 'en_US',
         url: './',
         title: 'WebUtilsPro - Free Online Developer Tools',
-        description: '50 free online tools to format, convert, test and debug.',
+        description: `${TOOLS.length} free online tools to format, convert, test and debug.`,
         siteName: 'WebUtilsPro',
         images: [
             {
@@ -75,8 +65,9 @@ export default function RootLayout({
     children: React.ReactNode;
 }) {
     return (
-        <html lang="en" className={`${sans.variable} ${display.variable} ${mono.variable}`}>
+        <html lang="en" className={recursive.variable}>
             <head>
+                <Consent />
                 <GoogleTagManager />
                 <meta name="google-adsense-account" content="ca-pub-5500315527317299" />
 
@@ -89,7 +80,7 @@ export default function RootLayout({
                             name: 'WebUtilsPro',
                             url: process.env.NEXT_PUBLIC_SITE_URL || 'https://www.webutilspro.com',
                             logo: 'https://www.webutilspro.com/logo.png',
-                            description: 'Free developer tools for productivity and SEO',
+                            description: 'Free online tools for developers, with worked examples and tested guides.',
                             sameAs: [
                                 'https://github.com/DHIMANvivek',
                             ],
@@ -102,22 +93,19 @@ export default function RootLayout({
                     crossOrigin="anonymous"
                 ></script>
                 <GoogleAnalytics />
-
-                {/* Push Notification Widget */}
-                <script src="https://www.webutilspro.com/push-widget.js" data-api-key="pn_224c27fb28fefbbb1366f557b7449ada0bb3fa2e70c56e01c0d196c527848ccf" async></script>
             </head>
             <body>
                 <GoogleTagManagerNoScript />
 
                 <SmartErrorBoundary>
                     <div className="relative flex min-h-screen flex-col overflow-x-clip bg-canvas text-ink">
-                        <ToasterProvider />
                         <Header />
                         <CommandPalette />
                         <main id="main" className="relative z-10 min-h-screen">
                             {children}
                         </main>
                         <Footer />
+                        <CookieQuestion />
                     </div>
                 </SmartErrorBoundary>
             </body>

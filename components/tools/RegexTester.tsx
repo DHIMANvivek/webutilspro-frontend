@@ -1,323 +1,124 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import toast from 'react-hot-toast';
+import { useEffect, useMemo, useState } from 'react';
+import { runRegex, type RegexRun } from '@/lib/regex-worker';
+import { CopyButton, TextField, Tick } from '@/components/bench/controls';
+import { InputPane, Problem } from '@/components/bench/panes';
 
-interface Match {
-    match: string;
-    index: number;
-    groups: string[];
-}
+const FLAGS: [string, string][] = [['g', 'Find all'], ['i', 'Ignore capitals'], ['m', '^ and $ match every line'], ['s', 'Dot matches line breaks'], ['u', 'Unicode']];
 
-const QUICK_PATTERNS = [
-    { name: 'Email', pattern: '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}', desc: 'Basic email validation' },
-    { name: 'URL', pattern: 'https?:\\/\\/(www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{1,256}\\.[a-zA-Z0-9()]{1,6}\\b([-a-zA-Z0-9()@:%_\\+.~#?&//=]*)', desc: 'HTTP/HTTPS URLs' },
-    { name: 'Phone (US)', pattern: '\\(?([0-9]{3})\\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})', desc: 'US phone numbers' },
-    { name: 'Date (YYYY-MM-DD)', pattern: '\\d{4}-\\d{2}-\\d{2}', desc: 'ISO date format' },
-    { name: 'IPv4', pattern: '\\b(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\b', desc: 'IP addresses' },
-    { name: 'Hex Color', pattern: '#?([a-fA-F0-9]{6}|[a-fA-F0-9]{3})', desc: 'Hex color codes' },
+const PATTERNS: [string, string, string, string][] = [
+    ['Email', String.raw`[\w.+-]+@[a-z\d-]+(?:\.[a-z\d-]+)+`, 'gi', 'Write to ana.silva+news@example.com or help@shop.example.co.uk, not to @ana.'],
+    ['Date', String.raw`(?<year>\d{4})-(?<month>0[1-9]|1[0-2])-(?<day>0[1-9]|[12]\d|3[01])`, 'g', 'Ordered 2026-12-29, sent 2027-01-04. 2026-13-40 is not a date.'],
+    ['Link', String.raw`https?:\/\/[^\s<>"')\]]+`, 'g', 'See https://example.com/a?b=1 and (http://test.example/page).'],
+    ['Price', String.raw`([€$£₹])\s?(\d{1,3}(?:,\d{3})*(?:\.\d{2})?)`, 'g', 'From €12.50 to ₹1,299.00, or $ 5 on sale.'],
+    ['IPv4', String.raw`\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b`, 'g', '10.0.0.1 answered, 203.0.113.42 did not, 999.1.1.1 is not an address.'],
+    ['Hex colour', String.raw`#(?:[\da-f]{3}){1,2}\b`, 'gi', 'color: #0f5147; border: 1px solid #FC1; id="#12"'],
+    ['Repeated word', String.raw`\b(\w+)\s+\1\b`, 'gi', 'This is is a test. The the cat sat.'],
 ];
 
+const SHOWN = 100;
+
 export default function RegexTester() {
-    const [pattern, setPattern] = useState('');
-    const [testString, setTestString] = useState('');
-    const [flags, setFlags] = useState({ g: true, i: false, m: false, s: false });
-    const [matches, setMatches] = useState<Match[]>([]);
-    const [error, setError] = useState('');
-    const [replaceMode, setReplaceMode] = useState(false);
-    const [replaceWith, setReplaceWith] = useState('');
-    const [replaced, setReplaced] = useState('');
+    const [pattern, setPattern] = useState(PATTERNS[1][1]);
+    const [flags, setFlags] = useState('g');
+    const [text, setText] = useState(PATTERNS[1][3]);
+    const [replacing, setReplacing] = useState(false);
+    const [replacement, setReplacement] = useState('$<day>.$<month>.$<year>');
+    const [run, setRun] = useState<RegexRun | null>(null);
+    const [problem, setProblem] = useState('');
 
     useEffect(() => {
-        if (!pattern || !testString) {
-            setMatches([]);
-            setError('');
-            setReplaced('');
-            return;
-        }
-
-        try {
-            const flagString = Object.entries(flags)
-                .filter(([, value]) => value)
-                .map(([key]) => key)
-                .join('');
-
-            const regex = new RegExp(pattern, flagString);
-            const matchList: Match[] = [];
-
-            if (flags.g) {
-                let match;
-                while ((match = regex.exec(testString)) !== null) {
-                    matchList.push({
-                        match: match[0],
-                        index: match.index,
-                        groups: match.slice(1),
-                    });
-                    if (match.index === regex.lastIndex) regex.lastIndex++;
-                }
-            } else {
-                const match = regex.exec(testString);
-                if (match) {
-                    matchList.push({
-                        match: match[0],
-                        index: match.index,
-                        groups: match.slice(1),
-                    });
-                }
+        let stale = false;
+        if (!pattern || !text) { setRun(null); setProblem(''); return; }
+        const timer = setTimeout(async () => {
+            try {
+                // Checks the pattern here first, because errors from a worker lose their wording in some browsers.
+                new RegExp(pattern, flags);
+                const result = await runRegex({ pattern, flags, text, replacement: replacing ? replacement : null });
+                if (stale || result === 'cancelled') return;
+                setRun(result === 'slow' ? null : result);
+                setProblem(result === 'slow' ? 'Stopped after one second. This pattern can try a huge number of combinations, usually because of a repeat inside a repeat, such as (a+)+. On a server, one long text could keep it busy for hours.' : '');
+            } catch (error) {
+                if (stale) return;
+                setRun(null);
+                setProblem((error as Error).message.replace(/^Invalid regular expression: /, '').replace(/^\/.*\/\w*: /s, '').replace(/\.?$/, '.'));
             }
+        }, 60);
+        return () => { stale = true; clearTimeout(timer); };
+    }, [pattern, flags, text, replacing, replacement]);
 
-            setMatches(matchList);
-            setError('');
-
-            // Handle replace
-            if (replaceMode) {
-                const replaceRegex = new RegExp(pattern, flagString);
-                setReplaced(testString.replace(replaceRegex, replaceWith));
-            }
-        } catch (e) {
-            setError(e instanceof Error ? e.message : 'Invalid regular expression');
-            setMatches([]);
-            setReplaced('');
-        }
-    }, [pattern, testString, flags, replaceMode, replaceWith]);
-
-    const highlightMatches = () => {
-        if (!testString || matches.length === 0) return testString;
-
-        let highlighted = '';
-        let lastIndex = 0;
-
-        matches.forEach((match, i) => {
-            highlighted += testString.slice(lastIndex, match.index);
-            highlighted += `<mark class="bg-yellow-200 text-gray-900 px-0.5 rounded">${match.match}</mark>`;
-            lastIndex = match.index + match.match.length;
+    const pieces = useMemo(() => {
+        if (!run) return [{ text, hit: -1 }];
+        const list: { text: string; hit: number }[] = [];
+        let at = 0;
+        run.matches.forEach((match, hit) => {
+            if (match.at > at) list.push({ text: text.slice(at, match.at), hit: -1 });
+            if (match.text) list.push({ text: match.text, hit });
+            at = match.at + match.text.length;
         });
+        list.push({ text: text.slice(at), hit: -1 });
+        return list;
+    }, [run, text]);
 
-        highlighted += testString.slice(lastIndex);
-        return highlighted;
-    };
-
-    const loadQuickPattern = (quickPattern: string) => {
-        setPattern(quickPattern);
-    };
-
-    const loadExample = () => {
-        setPattern('\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b');
-        setTestString('Contact us at support@example.com or sales@company.org for more info.');
-        setFlags({ ...flags, i: true });
-    };
+    const toggle = (flag: string) => setFlags(flags.includes(flag) ? flags.replace(flag, '') : FLAGS.map(([id]) => id).filter((id) => id === flag || flags.includes(id)).join(''));
+    const count = run?.matches.length ?? 0;
+    const literal = `/${pattern.replace(/(^|[^\\])\//g, '$1\\/')}/${flags}`;
 
     return (
-        <div className="space-y-4 mb-12">
-            {/* Main Card */}
-            <div className="card">
-                <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-2xl font-bold text-gray-900">Regular Expression Tester</h2>
-                    <button onClick={loadExample} className="btn-secondary text-sm">
-                        Load Example
-                    </button>
+        <div>
+            <div className="wup-sheet p-5">
+                <label htmlFor="regex-pattern" className="field-label">Pattern</label>
+                <div className="flex items-center rounded-md border border-[#a9bab3] bg-surface pl-3 font-mono text-lg focus-within:border-accent">
+                    <span className="text-muted" aria-hidden="true">/</span>
+                    <input id="regex-pattern" value={pattern} onChange={(event) => setPattern(event.target.value)} spellCheck={false} autoCapitalize="off" autoCorrect="off" className="h-14 min-w-0 flex-1 bg-transparent px-1 outline-none" placeholder="\d+" />
+                    <span className="text-muted" aria-hidden="true">/{flags}</span>
+                    <CopyButton text={pattern ? literal : ''} className="btn-small ml-1" />
                 </div>
-
-                {/* Regex Input */}
-                <div className="mb-4">
-                    <label htmlFor="pattern" className="block text-sm font-medium text-gray-700 mb-2">
-                        Regular Expression
-                    </label>
-                    <div className="flex items-center gap-2">
-                        <span className="text-gray-500 text-xl">/</span>
-                        <input
-                            id="pattern"
-                            type="text"
-                            value={pattern}
-                            onChange={(e) => setPattern(e.target.value)}
-                            className="input-field flex-1 font-mono"
-                            placeholder="Enter your regular expression..."
-                        />
-                        <span className="text-gray-500 text-xl">/</span>
-                        <div className="flex gap-2">
-                            {Object.entries(flags).map(([flag, checked]) => (
-                                <label key={flag} className="flex items-center cursor-pointer">
-                                    <input
-                                        type="checkbox"
-                                        checked={checked}
-                                        onChange={(e) => setFlags({ ...flags, [flag]: e.target.checked })}
-                                        className="sr-only"
-                                    />
-                                    <span className={`px-2 py-1 rounded text-sm font-medium ${checked ? 'bg-primary-600 text-white' : 'bg-gray-200 text-gray-700'
-                                        }`}>
-                                        {flag}
-                                    </span>
-                                </label>
-                            ))}
-                        </div>
-                    </div>
-                    <p className="text-xs text-gray-500 mt-1">
-                        Flags: g=global, i=case-insensitive, m=multiline, s=dotAll
-                    </p>
-                </div>
-
-                {/* Test String Input */}
-                <div className="mb-4">
-                    <label htmlFor="testString" className="block text-sm font-medium text-gray-700 mb-2">
-                        Test String
-                    </label>
-                    <textarea
-                        id="testString"
-                        value={testString}
-                        onChange={(e) => setTestString(e.target.value)}
-                        className="textarea-field font-mono text-sm"
-                        placeholder="Enter text to test against the regex..."
-                        rows={6}
-                    />
-                </div>
-
-                {/* Replace Mode */}
-                <div className="mb-4">
-                    <label className="flex items-center cursor-pointer mb-2">
-                        <input
-                            type="checkbox"
-                            checked={replaceMode}
-                            onChange={(e) => setReplaceMode(e.target.checked)}
-                            className="w-4 h-4 text-primary-600 rounded mr-2"
-                        />
-                        <span className="text-sm font-medium text-gray-700">Enable Replace Mode</span>
-                    </label>
-
-                    {replaceMode && (
-                        <div>
-                            <input
-                                type="text"
-                                value={replaceWith}
-                                onChange={(e) => setReplaceWith(e.target.value)}
-                                className="input-field font-mono text-sm"
-                                placeholder="Replacement text (use $1, $2 for capture groups)..."
-                            />
-                        </div>
-                    )}
-                </div>
-
-                {/* Error */}
-                {error && (
-                    <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg mb-4">
-                        <strong>Error:</strong> {error}
-                    </div>
-                )}
-
-                {/* Matches */}
-                {matches.length > 0 && (
-                    <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
-                        <div className="flex items-center justify-between mb-3">
-                            <h3 className="font-semibold text-gray-900">
-                                ✅ {matches.length} Match{matches.length !== 1 ? 'es' : ''} Found
-                            </h3>
-                        </div>
-
-                        {/* Highlighted Text */}
-                        <div className="bg-white p-4 rounded border border-green-100 mb-4 font-mono text-sm whitespace-pre-wrap"
-                            dangerouslySetInnerHTML={{ __html: highlightMatches() }}
-                        />
-
-                        {/* Match Details */}
-                        <div className="space-y-2">
-                            {matches.map((match, index) => (
-                                <div key={index} className="bg-white p-3 rounded border border-green-100">
-                                    <div className="flex items-center justify-between mb-1">
-                                        <span className="text-xs font-semibold text-gray-600">Match {index + 1}</span>
-                                        <span className="text-xs text-gray-500">Index: {match.index}</span>
-                                    </div>
-                                    <div className="font-mono text-sm text-gray-900 mb-2">
-                                        &quot;{match.match}&quot;
-                                    </div>
-                                    {match.groups.length > 0 && (
-                                        <div className="text-xs text-gray-600">
-                                            <strong>Groups:</strong> {match.groups.map((g, i) => (
-                                                <span key={i} className="ml-2">
-                                                    ${i + 1}: &quot;{g || '(empty)'}&quot;
-                                                </span>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                )}
-
-                {/* Replace Result */}
-                {replaceMode && replaced && (
-                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                        <h3 className="font-semibold text-gray-900 mb-2">Replace Result</h3>
-                        <div className="bg-white p-4 rounded border border-blue-100 font-mono text-sm whitespace-pre-wrap">
-                            {replaced}
-                        </div>
-                        <button
-                            onClick={() => {
-                                navigator.clipboard.writeText(replaced);
-                                toast.success('Replaced text copied!');
-                            }}
-                            className="btn-secondary text-sm mt-3"
-                        >
-                            Copy Result
-                        </button>
-                    </div>
-                )}
-
-                {!error && matches.length === 0 && pattern && testString && (
-                    <div className="bg-gray-50 border border-gray-200 text-gray-700 px-4 py-3 rounded-lg">
-                        No matches found
-                    </div>
-                )}
-            </div>
-
-            {/* Quick Reference */}
-            <div className="card">
-                <h3 className="text-xl font-bold text-gray-900 mb-4">Quick Regex Patterns</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {QUICK_PATTERNS.map((qp, index) => (
-                        <div
-                            key={index}
-                            onClick={() => loadQuickPattern(qp.pattern)}
-                            className="p-3 bg-gray-50 hover:bg-gray-100 rounded-lg cursor-pointer border border-gray-200 transition-colors"
-                        >
-                            <div className="font-semibold text-gray-900 mb-1">{qp.name}</div>
-                            <div className="font-mono text-xs text-gray-600 mb-1 break-all">{qp.pattern}</div>
-                            <div className="text-xs text-gray-500">{qp.desc}</div>
-                        </div>
-                    ))}
+                <div className="mt-2 flex flex-wrap gap-x-6">{FLAGS.map(([flag, label]) => <Tick key={flag} onSheet checked={flags.includes(flag)} onChange={() => toggle(flag)}><span className="font-mono font-bold">{flag}</span> {label}</Tick>)}</div>
+                <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-line pt-3">
+                    <span className="mr-1 text-sm font-bold">Start from</span>
+                    {PATTERNS.map(([name, source, itsFlags, sample]) => <button key={name} type="button" onClick={() => { setPattern(source); setFlags(itsFlags); setText(sample); }} className="btn-secondary !px-3 !py-1.5 !font-medium">{name}</button>)}
                 </div>
             </div>
 
-            {/* Cheat Sheet */}
-            <div className="card">
-                <h3 className="text-xl font-bold text-gray-900 mb-4">Regex Cheat Sheet</h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-                    <div>
-                        <h4 className="font-semibold text-gray-900 mb-2">Character Classes</h4>
-                        <ul className="space-y-1 text-gray-600">
-                            <li><code className="bg-gray-100 px-1 rounded">\d</code> - Digit</li>
-                            <li><code className="bg-gray-100 px-1 rounded">\w</code> - Word character</li>
-                            <li><code className="bg-gray-100 px-1 rounded">\s</code> - Whitespace</li>
-                            <li><code className="bg-gray-100 px-1 rounded">.</code> - Any character</li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h4 className="font-semibold text-gray-900 mb-2">Quantifiers</h4>
-                        <ul className="space-y-1 text-gray-600">
-                            <li><code className="bg-gray-100 px-1 rounded">*</code> - 0 or more</li>
-                            <li><code className="bg-gray-100 px-1 rounded">+</code> - 1 or more</li>
-                            <li><code className="bg-gray-100 px-1 rounded">?</code> - 0 or 1</li>
-                            <li><code className="bg-gray-100 px-1 rounded">{`{n,m}`}</code> - Between n and m</li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h4 className="font-semibold text-gray-900 mb-2">Anchors</h4>
-                        <ul className="space-y-1 text-gray-600">
-                            <li><code className="bg-gray-100 px-1 rounded">^</code> - Start of string</li>
-                            <li><code className="bg-gray-100 px-1 rounded">$</code> - End of string</li>
-                            <li><code className="bg-gray-100 px-1 rounded">\b</code> - Word boundary</li>
-                        </ul>
+            <div className="wup-bench mt-4 [&_.wup-field]:md:min-h-[14rem]">
+                <InputPane label="Text to search" value={text} onChange={setText} accept="*" placeholder="Paste some text" />
+                <div className="wup-pane">
+                    <div className="wup-pane-head"><h2 className="py-2.5 font-display text-[1.0625rem] font-bold">{run ? `${run.more ? 'More than ' : ''}${count.toLocaleString('en')} ${count === 1 ? 'match' : 'matches'}` : 'Matches'}</h2></div>
+                    <div aria-live="polite">
+                        {problem ? <Problem>{problem}</Problem> : (
+                            <div className="max-h-[60vh] overflow-auto whitespace-pre-wrap break-words px-5 pb-5 pt-1 font-mono text-[0.9375rem] leading-7">
+                                {pieces.map((piece, index) => (piece.hit < 0 ? <span key={index}>{piece.text}</span> : <mark key={index} className={`rounded-sm text-ink ${piece.hit % 2 ? 'bg-[#ffe384]' : 'bg-rule'}`}>{piece.text}</mark>))}
+                            </div>
+                        )}
                     </div>
                 </div>
+            </div>
+
+            {run && count > 0 && run.matches[0].groups.length > 0 && (
+                <div className="wup-sheet mt-4 overflow-x-auto p-5" tabIndex={0}>
+                    <table className="wup-table">
+                        <thead><tr><th scope="col">Match</th>{run.matches[0].groups.map(([name]) => <th key={name} scope="col">{/^\d+$/.test(name) ? `Group ${name}` : name}</th>)}<th scope="col" className="num">Position</th></tr></thead>
+                        <tbody className="font-mono text-sm">
+                            {run.matches.slice(0, SHOWN).map((match, index) => <tr key={index}><td>{match.text}</td>{match.groups.map(([name, value]) => <td key={name}>{value ?? <span className="font-sans text-muted">empty</span>}</td>)}<td className="num">{match.at}</td></tr>)}
+                        </tbody>
+                    </table>
+                    {count > SHOWN && <p className="mt-2 text-sm text-muted">The first {SHOWN} are listed.</p>}
+                </div>
+            )}
+
+            <div className="wup-sheet mt-4 p-5">
+                <Tick onSheet checked={replacing} onChange={setReplacing}>Replace the matches</Tick>
+                {replacing && (
+                    <div className="mt-2 grid gap-5 lg:grid-cols-2">
+                        <TextField label="With" onSheet mono value={replacement} onChange={setReplacement} hint="$1 is the first group, $<name> a named one, $& the whole match" />
+                        <div className="rounded-md bg-rule-soft p-4">
+                            <div className="flex items-center justify-between"><h2 className="font-bold">Result</h2><CopyButton text={run?.replaced ?? ''} /></div>
+                            <pre className="max-h-80 overflow-auto whitespace-pre-wrap break-words font-mono text-sm leading-6">{run?.replaced}</pre>
+                        </div>
+                    </div>
+                )}
             </div>
         </div>
     );

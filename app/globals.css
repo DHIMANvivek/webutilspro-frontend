@@ -1,59 +1,115 @@
-html {
-  scroll-behavior: smooth;
-}
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     @apply bg-canvas font-sans text-ink antialiased;
-    font-feature-settings: "rlig" 1, "calt" 1;
     min-height: 100vh;
-
-
   }
 
   code,
-  pre {
+  pre,
+  kbd,
+  samp {
     @apply font-mono;
   }
 
   :focus-visible {
     @apply outline outline-2 outline-offset-2 outline-accent;
   }
+
+  .wup-mat :focus-visible {
+    @apply outline-rule;
+  }
+
+  ::selection {
+    @apply bg-rule text-ink;
+  }
 }
 
 @layer components {
-  .wup-paper-grid,
-  .wup-diagonal-grid {
-    @apply bg-canvas;
+  .container-custom {
+    @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  /* The cutting mat: fine lines every 20px, stronger ones every 100px. */
+  .wup-mat {
+    @apply bg-mat text-white;
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.085) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.085) 1px, transparent 1px),
+      linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+    background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  }
+
+  /* The folding ruler that edges the mat. */
+  .wup-ruler {
+    @apply h-6 bg-rule;
+    background-image: url('/ruler.svg');
+    background-repeat: no-repeat;
+    background-position: left top;
+  }
+
+  /* A sheet of paper lying on the mat. */
+  .wup-sheet {
+    @apply overflow-hidden rounded-lg bg-surface text-ink shadow-sheet;
   }
 
   .wup-panel {
-    @apply rounded-xl border border-line bg-surface;
+    @apply rounded-lg border border-line bg-surface;
   }
 
-  .wup-panel-grid {
-    @apply overflow-hidden rounded-xl border border-line bg-line;
+  /* The workbench: one sheet folded down the middle. Left goes in, right comes out. */
+  .wup-bench {
+    @apply overflow-hidden rounded-lg bg-surface text-ink shadow-sheet md:grid md:grid-cols-2;
   }
 
-  .wup-kicker {
-    @apply inline-flex items-center gap-2 text-sm font-semibold text-accent-strong;
+  .wup-bench > * + * {
+    @apply border-t-2 border-dashed border-[#c3d0ca] md:border-l-2 md:border-t-0;
+  }
+
+  .wup-pane {
+    @apply flex min-w-0 flex-col;
+  }
+
+  .wup-pane-head {
+    @apply flex flex-wrap items-center justify-between gap-x-3 pl-5 pr-2 pt-1.5;
+  }
+
+  .wup-field {
+    @apply max-h-[70vh] min-h-[11rem] w-full flex-1 resize-y overflow-auto bg-transparent px-5 pb-5 pt-1 font-mono text-[0.9375rem] leading-6 text-ink outline-none placeholder:text-slate-500 md:min-h-[24rem];
+  }
+
+  .wup-pane:focus-within {
+    box-shadow: inset 0 3px 0 theme('colors.accent.DEFAULT');
+  }
+
+  .btn-small {
+    @apply inline-flex min-h-11 items-center gap-1.5 rounded-md px-2.5 text-sm font-bold text-ink transition-colors hover:bg-ink/5 disabled:opacity-40 disabled:hover:bg-transparent;
+  }
+
+  /* Highlighter pen: marks what comes out of a tool. */
+  .wup-mark {
+    @apply rounded-sm bg-rule-soft px-1.5 py-0.5 text-ink;
   }
 
   .wup-title {
-    @apply font-display text-[2rem] font-semibold leading-[1.1] tracking-[-0.02em] text-ink md:text-5xl md:leading-[1.05];
+    @apply font-display text-[2.25rem] font-extrabold leading-[1.04] tracking-[-0.03em] md:text-[3.25rem];
     text-wrap: balance;
   }
 
   .wup-lead {
-    @apply mt-3 max-w-3xl text-base leading-7 text-muted md:text-lg md:leading-8;
+    @apply mt-4 max-w-3xl text-lg leading-8;
   }
 
   .wup-heading {
-    @apply font-display text-2xl font-semibold tracking-[-0.01em] text-ink md:text-3xl;
+    @apply font-display text-[1.75rem] font-extrabold leading-tight tracking-[-0.02em] text-ink md:text-[2.125rem];
     text-wrap: balance;
   }
 
@@ -61,450 +117,216 @@ html {
     @apply min-h-screen bg-canvas text-ink;
   }
 
-  .wup-page-hero {
-    @apply border-b border-line bg-surface py-6 md:py-9;
-  }
-
   .wup-section {
-    @apply py-10 md:py-14;
+    @apply py-12 md:py-16;
   }
 
-  .wup-stat-grid {
-    @apply grid gap-px overflow-hidden rounded-xl border border-line bg-line;
+  /* Long-form text: guides, tool notes, policies. */
+  .wup-article {
+    @apply max-w-[44rem] text-[1.0625rem] leading-8 text-[#2b3b36];
   }
 
-  .wup-stat-cell {
-    @apply bg-surface p-4;
+  .wup-article > * + * {
+    @apply mt-5;
   }
 
-  .wup-prose {
-    @apply max-w-none text-muted;
+  .wup-article h2 {
+    @apply mt-12 scroll-mt-24 font-display text-[1.625rem] font-extrabold leading-tight tracking-[-0.02em] text-ink first:mt-0;
   }
 
-  .wup-prose h2 {
-    @apply mt-10 border-t border-line pt-8 text-2xl font-semibold text-ink first:mt-0 first:border-t-0 first:pt-0;
+  .wup-article h3 {
+    @apply mt-8 scroll-mt-24 font-display text-xl font-bold leading-snug text-ink;
   }
 
-  .wup-prose h3 {
-    @apply mt-6 text-lg font-semibold text-ink;
+  .wup-article :is(h2, h3) + * {
+    @apply mt-3;
   }
 
-  .wup-prose p {
-    @apply mt-3 leading-7 text-muted;
+  .wup-article ul {
+    @apply list-disc space-y-2 pl-6 marker:text-accent;
   }
 
-  .wup-prose ul {
-    @apply mt-3 list-disc space-y-2 pl-6 text-muted;
+  .wup-article ol {
+    @apply list-decimal space-y-2 pl-6 marker:font-bold marker:text-accent;
   }
 
-  .wup-prose a {
-    @apply font-semibold text-ink underline decoration-neutral-900/25 underline-offset-4 hover:decoration-neutral-950;
+  .wup-article a:not([class]) {
+    @apply font-semibold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent-strong;
   }
 
-  .wup-prose strong {
-    @apply font-semibold text-neutral-900;
+  .wup-article strong {
+    @apply font-bold text-ink;
   }
-}
 
-@layer components {
-  .container-custom {
-    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  .wup-article :not(pre) > code {
+    @apply rounded bg-[#e2eae6] px-1.5 py-0.5 text-[0.9em] text-ink;
+  }
+
+  .wup-article pre,
+  .wup-code {
+    @apply overflow-x-auto rounded-lg bg-mat-900 p-4 text-sm leading-6 text-[#e6f0ec];
+  }
+
+  /* Bar charts, written as ```bars in the Markdown files. The value always stands next to its bar. */
+  .wup-bars {
+    @apply rounded-lg border border-line bg-surface p-5 text-[0.9375rem] leading-6;
+  }
+
+  .wup-bars figcaption {
+    @apply font-bold text-ink;
+  }
+
+  .wup-bars dl {
+    @apply mt-4 space-y-2.5;
+  }
+
+  .wup-bars dl > div {
+    @apply sm:grid sm:grid-cols-[11rem_1fr] sm:items-center sm:gap-4;
+  }
+
+  .wup-bars dd {
+    @apply flex items-center gap-2.5 whitespace-nowrap font-bold tabular-nums text-ink;
+  }
+
+  .wup-bar {
+    @apply h-3 shrink-0 rounded-r bg-accent;
+    width: max(3px, calc((100% - 6.5rem) * var(--size)));
+  }
+
+  .wup-bars:has(.is-marked) .wup-bar:not(.is-marked) {
+    @apply bg-[#6c988d];
+  }
+
+  /* Pictures side by side, written as ```pictures in the Markdown files. */
+  .wup-pictures {
+    @apply grid grid-cols-2 gap-x-4 gap-y-6 text-[0.9375rem] leading-6 sm:gap-x-6;
+  }
+
+  .wup-pictures.is-three {
+    @apply sm:grid-cols-3;
+  }
+
+  .wup-pictures.is-mat {
+    @apply rounded-lg bg-mat p-4 text-mat-text sm:p-6;
+  }
+
+  .wup-pictures.is-mat strong {
+    @apply text-white;
+  }
+
+  .wup-pictures img {
+    @apply h-auto w-full;
+  }
+
+  .wup-pictures figcaption {
+    @apply mt-2;
+  }
+
+  .wup-pictures figcaption strong {
+    @apply block;
+  }
+
+  /* A box for wide tables. The shadow at an edge shows that there is more to scroll to. */
+  .wup-scroll {
+    @apply overflow-x-auto;
+    background:
+      linear-gradient(to right, theme('colors.canvas') 40%, transparent) left / 2.5rem 100% no-repeat local,
+      linear-gradient(to left, theme('colors.canvas') 40%, transparent) right / 2.5rem 100% no-repeat local,
+      linear-gradient(to right, rgb(11 63 55 / 0.28), transparent) left / 0.75rem 100% no-repeat scroll,
+      linear-gradient(to left, rgb(11 63 55 / 0.28), transparent) right / 0.75rem 100% no-repeat scroll;
+  }
+
+  .wup-table {
+    @apply w-full border-collapse text-left text-[0.9375rem] leading-6;
+  }
+
+  .wup-table :is(th, td) {
+    @apply border-b border-line px-2 py-2.5 align-top;
+  }
+
+  .wup-table :is(th, td):first-child {
+    @apply min-w-[5rem] pl-0;
+  }
+
+  .wup-table :is(th, td):last-child {
+    @apply pr-0;
+  }
+
+  .wup-table thead th {
+    @apply border-b-2 border-ink text-sm font-bold text-ink;
+  }
+
+  .wup-table :is(td, th).num {
+    @apply text-right tabular-nums;
+  }
+
+  .wup-table td.num {
+    @apply whitespace-nowrap;
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-accent bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-accent-strong hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-accent px-5 py-2.5 text-[0.9375rem] font-bold text-white transition-colors hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-accent disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-[#a9bab3] bg-surface px-5 py-2.5 text-[0.9375rem] font-bold text-ink transition-colors hover:border-accent hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50;
   }
 
-  /* Clean Tool Card Design */
+  .btn-rule {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-rule px-5 py-2.5 text-[0.9375rem] font-bold text-ink transition-colors hover:bg-[#ffd84d];
+  }
+
   .card {
-    @apply relative rounded-xl border border-line bg-surface p-5 md:p-6;
-    background-clip: padding-box;
+    @apply relative rounded-lg border border-line bg-surface p-5 md:p-6;
   }
 
-  .dark .card {
-    @apply border-white/10 bg-neutral-950;
-    background-clip: padding-box;
-  }
-
-  .dark .card:hover {
-    @apply border-white/25 bg-neutral-900;
-  }
-
-  /* Clean Icon Container */
   .tool-icon {
-    @apply flex h-11 w-11 items-center justify-center rounded-lg bg-accent-soft text-2xl text-accent-strong;
-  }
-
-  .dark .tool-icon {
-    @apply border-white/15 bg-accent-soft text-ink;
-  }
-
-  .group:hover .tool-icon {
-    @apply bg-accent-soft;
-  }
-
-  .dark .group:hover .tool-icon {
-    @apply bg-accent-soft;
+    @apply flex h-11 w-11 items-center justify-center rounded-md bg-accent-soft text-2xl text-accent-strong;
   }
 
   .input-field {
-    @apply w-full rounded-lg border border-line bg-surface px-4 py-3 text-ink placeholder-neutral-500 outline-none transition-colors focus:border-accent;
+    @apply w-full rounded-md border border-[#a9bab3] bg-surface px-3.5 py-2.5 text-ink outline-none placeholder:text-slate-500 focus:border-accent;
   }
 
   .textarea-field {
-    @apply min-h-32 w-full resize-y rounded-lg border border-line bg-surface px-4 py-3 text-ink placeholder-neutral-500 outline-none transition-colors focus:border-accent;
+    @apply min-h-32 w-full resize-y rounded-md border border-[#a9bab3] bg-surface px-3.5 py-3 text-ink outline-none placeholder:text-slate-500 focus:border-accent;
   }
 
-  /* Clean Category Badges */
+  .field-label {
+    @apply mb-1.5 block text-sm font-bold text-ink;
+  }
+
+  .glass-panel {
+    @apply rounded-lg border border-line bg-surface;
+  }
+
   .category-badge {
-    @apply inline-flex items-center rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent-strong;
-  }
-
-  .category-text-processing,
-  .category-utilities,
-  .category-text {
-    @apply bg-accent-soft text-accent-strong;
-  }
-
-  .dark .category-text-processing,
-  .dark .category-utilities,
-  .dark .category-text {
-    @apply border-white/15 bg-accent-soft text-ink;
-  }
-
-  .category-data-conversion,
-  .category-data {
-    @apply bg-accent-soft text-accent-strong;
-  }
-
-  .dark .category-data-conversion,
-  .dark .category-data {
-    @apply border-white/15 bg-accent-soft text-ink;
-  }
-
-  .category-content,
-  .category-web {
-    @apply bg-accent-soft text-accent-strong;
-  }
-
-  .dark .category-content,
-  .dark .category-web {
-    @apply border-white/15 bg-accent-soft text-ink;
-  }
-
-  .category-ai-powered {
-    @apply bg-accent-soft text-accent-strong;
-  }
-
-  .dark .category-ai-powered {
-    @apply border-white/15 bg-accent-soft text-ink;
-  }
-
-  .category-code-tools {
-    @apply bg-accent-soft text-accent-strong;
-  }
-
-  .dark .category-code-tools {
-    @apply border-white/15 bg-accent-soft text-ink;
-  }
-
-  .category-encoding,
-  .category-security {
-    @apply bg-accent-soft text-accent-strong;
-  }
-
-  .dark .category-encoding,
-  .dark .category-security {
-    @apply border-white/15 bg-accent-soft text-ink;
-  }
-
-  .category-design,
-  .category-media {
-    @apply bg-accent-soft text-accent-strong;
-  }
-
-  .dark .category-design,
-  .dark .category-media {
-    @apply border-white/15 bg-accent-soft text-ink;
+    @apply inline-flex items-center rounded bg-accent-soft px-2 py-0.5 text-xs font-bold text-accent-strong;
   }
 }
 
 @layer utilities {
-  .text-gradient {
-    @apply text-accent;
-  }
-
-  .dark .text-gradient {
-    @apply text-white;
-  }
-
-  .text-gradient-secondary {
-    @apply text-neutral-700;
-  }
-
-  .dark .text-gradient-secondary {
-    @apply text-neutral-300;
-  }
-
-  .gradient-bg {
-    @apply bg-canvas;
-  }
-
-  .gradient-bg-light {
-    @apply bg-surface;
-  }
-
-  /* Animated Gradient Border */
-  .gradient-border {
-    position: relative;
-    background: linear-gradient(135deg, #0a0a0f, #1a1a2e);
-    border-radius: 1rem;
-    padding: 2px;
-  }
-
-  .gradient-border::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 2px;
-    background: linear-gradient(135deg, #3b82f6, #9333ea, #ec4899);
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    animation: gradient-rotate 3s linear infinite;
-  }
-
-  /* Animations */
-  @keyframes gradient-shift {
-
-    0%,
-    100% {
-      background-position: 0% 50%;
-    }
-
-    50% {
-      background-position: 100% 50%;
-    }
-  }
-
-  @keyframes gradient-rotate {
-    0% {
-      transform: rotate(0deg);
-    }
-
-    100% {
-      transform: rotate(360deg);
-    }
-  }
-
-  @keyframes fade-in {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes slide-up {
-    from {
-      opacity: 0;
-      transform: translateY(30px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
   .animate-fade-in {
-    animation: fade-in 0.8s ease-out;
+    animation: fadeIn 0.3s ease-out;
   }
 
   .animate-slide-up {
-    animation: slide-up 0.8s ease-out 0.2s both;
+    animation: slideUp 0.3s ease-out both;
   }
 
-  /* Clean Panel Design */
-  .glass-panel {
-    @apply rounded-xl border border-line bg-surface;
-    background-clip: padding-box;
+  .no-scrollbar {
+    scrollbar-width: none;
   }
 
-  .dark .glass-panel {
-    @apply border-white/10 bg-neutral-950;
-    background-clip: padding-box;
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-::-webkit-scrollbar-track {
-  @apply bg-canvas;
-}
-
-::-webkit-scrollbar-thumb {
-  @apply bg-neutral-900/25;
-  transition: background 0.3s ease;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-neutral-900/45;
-}
-
-/* Print styles */
 @media print {
   .no-print {
     display: none !important;
   }
-}
-
-/* Selection */
-::selection {
-  @apply bg-accent-soft text-ink;
-}
-
-/* Older tool components carry their own Tailwind colours. This maps them onto the site palette. */
-:where(.border.border-line, .card, .glass-panel) {
-  border-radius: 12px;
-}
-
-:where(.gap-px.border) {
-  overflow: hidden;
-}
-
-:where(.wup-tools-route :is(button, a.border)) {
-  border-radius: 8px;
-}
-
-.wup-tools-route h1 {
-  @apply font-display;
-  font-size: clamp(2rem, 1.4rem + 2vw, 3rem) !important;
-  font-weight: 600 !important;
-  line-height: 1.08 !important;
-  letter-spacing: -0.02em !important;
-  text-wrap: balance;
-}
-
-.wup-tools-route :is(h2, h3) {
-  @apply font-display;
-  letter-spacing: -0.01em;
-}
-
-.wup-tools-route .font-black {
-  font-weight: 700;
-}
-
-.wup-tools-route :is(.card, .glass-panel, .bg-white, [class*="bg-gray-50"], [class*="bg-slate-50"]) {
-  border-color: theme('colors.line') !important;
-}
-
-.wup-tools-route :is([class*="bg-gray-50"], [class*="bg-slate-50"]) {
-  background: theme('colors.canvas') !important;
-}
-
-.wup-tools-route :is([class*="bg-blue-50"], [class*="bg-indigo-50"], [class*="bg-purple-50"], [class*="bg-pink-50"], [class*="bg-cyan-50"], [class*="bg-primary-50"], [class*="bg-secondary-50"]):not([class*="bg-blue-500"], [class*="bg-indigo-500"], [class*="bg-purple-500"], [class*="bg-pink-500"], [class*="bg-cyan-500"], [class*="bg-primary-500"], [class*="bg-secondary-500"]) {
-  background: theme('colors.accent.soft') !important;
-  border-color: #cdd6fb !important;
-}
-
-.wup-tools-route :is([class*="from-blue"], [class*="from-indigo"], [class*="from-purple"], [class*="from-primary"], [class*="from-slate"], [class*="to-blue"], [class*="to-indigo"], [class*="to-purple"], [class*="to-primary"], [class*="to-slate"]) {
-  background-image: none !important;
-}
-
-.wup-tools-route :is([class*="bg-gradient-to-b"], [class*="bg-gradient-to-br"]) {
-  background-color: theme('colors.canvas') !important;
-  color: theme('colors.ink') !important;
-}
-
-.wup-tools-route [class*="bg-gradient-to-r"]:not(.bg-clip-text) {
-  background-color: theme('colors.accent.DEFAULT') !important;
-  color: #ffffff !important;
-}
-
-/* Gradient headline text becomes solid accent text. */
-.wup-tools-route .bg-clip-text {
-  background: none !important;
-  color: theme('colors.accent.DEFAULT') !important;
-  -webkit-text-fill-color: currentColor;
-}
-
-.wup-tools-route :is(.bg-blue-500, .bg-blue-600, .bg-blue-700, .bg-indigo-500, .bg-indigo-600, .bg-indigo-700, .bg-purple-500, .bg-purple-600, .bg-purple-700, .bg-primary-500, .bg-primary-600, .bg-primary-700) {
-  background-color: theme('colors.accent.DEFAULT') !important;
-}
-
-/* Text sitting on a dark or accent fill keeps its own light colour. */
-.wup-tools-route :is([class*="text-blue"], [class*="text-indigo"], [class*="text-purple"], [class*="text-cyan"], [class*="text-primary"], [class*="text-secondary"]):not([class*="text-white"], :is(.bg-blue-500, .bg-blue-600, .bg-blue-700, .bg-indigo-500, .bg-indigo-600, .bg-indigo-700, .bg-purple-500, .bg-purple-600, .bg-purple-700, .bg-primary-500, .bg-primary-600, .bg-primary-700, .bg-black, [class^="bg-slate-9"], [class*=" bg-slate-9"], [class^="bg-gray-9"], [class*=" bg-gray-9"], [class^="bg-slate-8"], [class*=" bg-slate-8"], [class^="bg-gray-8"], [class*=" bg-gray-8"], [class*="bg-gradient-to-r"]:not(.bg-clip-text), [class^="bg-[#0"], [class*=" bg-[#0"], [class^="bg-[#1"], [class*=" bg-[#1"], [class^="bg-[#2"], [class*=" bg-[#2"]) *) {
-  color: theme('colors.accent.strong') !important;
-}
-
-.wup-tools-route :is([class*="bg-gradient-to-b"], [class*="bg-gradient-to-br"]) :is(.text-white, [class*="text-slate-"]):not([class*="bg-"], :is(.bg-blue-500, .bg-blue-600, .bg-blue-700, .bg-indigo-500, .bg-indigo-600, .bg-indigo-700, .bg-purple-500, .bg-purple-600, .bg-purple-700, .bg-primary-500, .bg-primary-600, .bg-primary-700, .bg-black, [class^="bg-slate-9"], [class*=" bg-slate-9"], [class^="bg-gray-9"], [class*=" bg-gray-9"], [class^="bg-slate-8"], [class*=" bg-slate-8"], [class^="bg-gray-8"], [class*=" bg-gray-8"], [class*="bg-gradient-to-r"]:not(.bg-clip-text), [class^="bg-[#0"], [class*=" bg-[#0"], [class^="bg-[#1"], [class*=" bg-[#1"], [class^="bg-[#2"], [class*=" bg-[#2"]) *) {
-  color: theme('colors.ink') !important;
-}
-
-.wup-tools-route :is([class*="border-blue"], [class*="border-indigo"], [class*="border-purple"], [class*="border-primary"], [class*="border-secondary"], [class*="border-slate"], [class*="border-gray"]) {
-  border-color: theme('colors.line') !important;
-}
-
-.wup-tools-route :is(.rounded-2xl, .rounded-3xl, [class*="rounded-[2"], [class*="rounded-[3"], [class*="rounded-[4"]) {
-  border-radius: 14px !important;
-}
-
-.wup-tools-route :is(.shadow-lg, .shadow-xl, .shadow-2xl) {
-  box-shadow: 0 1px 2px rgb(15 23 51 / 0.05) !important;
-}
-
-/* Fields on dark tools (editor, trace, sketch board) keep their own colours. */
-.wup-tools-route :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), textarea, select):not(:is(.bg-black, [class^="bg-slate-9"], [class*=" bg-slate-9"], [class^="bg-gray-9"], [class*=" bg-gray-9"], [class^="bg-[#0"], [class*=" bg-[#0"], [class^="bg-[#1"], [class*=" bg-[#1"], [class^="bg-[#2"], [class*=" bg-[#2"], [class^="bg-[#3"], [class*=" bg-[#3"]), :is(.bg-black, [class^="bg-slate-9"], [class*=" bg-slate-9"], [class^="bg-gray-9"], [class*=" bg-gray-9"], [class^="bg-[#0"], [class*=" bg-[#0"], [class^="bg-[#1"], [class*=" bg-[#1"], [class^="bg-[#2"], [class*=" bg-[#2"], [class^="bg-[#3"], [class*=" bg-[#3"]) *) {
-  border-color: #b9c3d8 !important;
-  border-radius: 8px;
-  background-color: #ffffff !important;
-  color: theme('colors.ink') !important;
-}
-
-.wup-tools-route :is(input, textarea, select):focus {
-  border-color: theme('colors.accent.DEFAULT') !important;
-  box-shadow: 0 0 0 3px rgb(39 71 232 / 0.16) !important;
-  outline: none !important;
-}
-
-.wup-tools-route :is(input[type="checkbox"], input[type="radio"], input[type="range"]) {
-  accent-color: theme('colors.accent.DEFAULT');
-}
-
-.wup-tools-route :is(.bg-black, [class^="bg-slate-900"], [class*=" bg-slate-900"], [class^="bg-slate-950"], [class*=" bg-slate-950"], [class^="bg-gray-900"], [class*=" bg-gray-900"], [class^="bg-gray-950"], [class*=" bg-gray-950"]) {
-  color: #f4f6fc;
-}
-
-/* Small print: readable size, sentence case, enough contrast. */
-.wup-tools-route :is([class*="text-[8px]"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"]) {
-  font-size: 12px !important;
-}
-
-.wup-tools-route :is(.tracking-widest, .tracking-wider, [class*="tracking-[0."]) {
-  letter-spacing: 0 !important;
-  text-transform: none !important;
-}
-
-.wup-tools-route :is(.text-slate-400, .text-gray-400, .text-slate-300, .text-gray-300, .text-slate-200):not(:is(.bg-black, .bg-slate-900, .bg-slate-950, .bg-gray-900, .bg-gray-950, [class^="bg-slate-9"], [class*=" bg-slate-9"], [class^="bg-gray-9"], [class*=" bg-gray-9"], [class^="bg-[#0"], [class*=" bg-[#0"], [class^="bg-[#1"], [class*=" bg-[#1"], [class^="bg-[#2"], [class*=" bg-[#2"]) *, :is(.bg-black, .bg-slate-900, .bg-slate-950, .bg-gray-900, .bg-gray-950, [class^="bg-slate-9"], [class*=" bg-slate-9"], [class^="bg-gray-9"], [class*=" bg-gray-9"], [class^="bg-[#0"], [class*=" bg-[#0"], [class^="bg-[#1"], [class*=" bg-[#1"], [class^="bg-[#2"], [class*=" bg-[#2"])) {
-  color: #5c6784 !important;
-}
-
-.wup-tools-route :is(.bg-emerald-500, .bg-green-500) {
-  background-color: #047857 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

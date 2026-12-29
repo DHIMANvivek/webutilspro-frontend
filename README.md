@@ -1,219 +1,61 @@
-# WebUtilsPro - Free Developer Tools
+# WebUtilsPro
 
-A production-ready developer tools website built with Next.js, featuring 5 powerful tools optimized for Google AdSense approval and SEO.
+The website behind [www.webutilspro.com](https://www.webutilspro.com): free tools for the small jobs of developers, and guides with our own measurements. Most tools work in the browser and send nothing to a server.
 
-## 🚀 Features
+It is built with Next.js 14 (App Router), TypeScript and Tailwind CSS. The live tools (Webhook Inspector, OTLP Inspector, Sketch Board, MCP Tester) and the contact form use a separate [backend](https://github.com/DHIMANvivek/webutilspro-backend).
 
-### Tools
-1. **Regex Tester** - Test and debug regular expressions with real-time matching
-2. **JSON ↔ CSV Converter** - Bidirectional JSON and CSV conversion
-3. **Markdown → HTML** - Convert Markdown to HTML with live preview
-4. **AI Error Explainer** - Get AI-powered explanations for programming errors
-5. **Prompt Optimizer** - Optimize AI prompts for better results
+## Run it
 
-### Technical Features
-- ⚡ Next.js 14+ with App Router
-- 🎨 Tailwind CSS for styling
-- 📱 Fully responsive design
-- 🔍 SEO optimized (600+ words per tool page)
-- 🤖 AI-powered tools with rate limiting
-- 💰 AdSense-ready ad placements
-- 🔒 Privacy-focused (client-side processing for non-AI tools)
-- ♿ Accessible and semantic HTML
-- 📊 Structured data (JSON-LD) for rich results
-
-## 📦 Installation
+You need Node.js 18.17 or newer.
 
 ```bash
-# Install dependencies (requires Node.js 18+ and npm)
 npm install
-
-# Copy environment variables
 cp .env.example .env.local
-
-# Add your AI API key to .env.local (optional, placeholder AI works without it)
-# GEMINI_API_KEY=your_api_key_here
-# or
-# OPENAI_API_KEY=your_api_key_here
-
-# Run development server
 npm run dev
+```
 
-# Build for production
-npm run build
+Then open <http://localhost:3000>. Without a backend of your own, the site uses the public one.
 
-# Start production server
+```bash
+npm run build   # what Vercel runs; it also checks all types
 npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to view the website.
+## Where things are
 
-## 🛠️ Project Structure
+| Folder | What is in it |
+|---|---|
+| `app/` | The pages, and the few routes that have to run on a server: `api/steam`, `api/analyze-headers`, `api/robots`, `api/geoip`, `api/passport`, `api/mcp` |
+| `components/tools/` | One component or folder per tool |
+| `components/bench/` | The parts that tools share: the sheet, the panes, the fields |
+| `lib/` | The logic of the tools, without any user interface |
+| `lib/tools.ts` | The list of all tools. The homepage, the menu, the search and the sitemap are made from it |
+| `content/tool-notes/` | The text under each tool, one Markdown file per tool |
+| `content/guides/` | The guides |
+| `content/pages/` | About, privacy policy, terms and disclaimer |
+| `public/data/` | The measurements behind the guides, as CSV files |
 
-```
-dev-tools-website/
-├── app/                          # Next.js App Router pages
-│   ├── layout.tsx               # Root layout with SEO
-│   ├── page.tsx                 # Home page
-│   ├── about/                   # About page
-│   ├── contact/                 # Contact page
-│   ├── privacy/                 # Privacy policy
-│   ├── terms/                   # Terms of service
-│   ├── tools/                   # Tool pages
-│   │   ├── regex-tester/
-│   │   ├── json-to-csv/
-│   │   ├── markdown-to-html/
-│   │   ├── ai-error-explainer/
-│   │   └── prompt-optimizer/
-│   └── api/                     # API routes for AI tools
-│       ├── ai-error/
-│       └── optimize-prompt/
-├── components/                   # React components
-│   ├── Header.tsx
-│   ├── Footer.tsx
-│   ├── ToolLayout.tsx
+## Change a text
 
-│   └── tools/                   # Tool-specific components
-│       ├── RegexTester.tsx
-│       ├── JsonCsvConverter.tsx
-│       ├── MarkdownConverter.tsx
-│       ├── AiErrorExplainer.tsx
-│       └── PromptOptimizer.tsx
-├── lib/                         # Utility functions
-│   ├── seo.ts                  # SEO helpers
-│   └── rateLimit.ts            # Rate limiting
-└── public/                      # Static files
-    ├── robots.txt
-    └── sitemap.xml
-```
+Every text is a Markdown file. You can edit it right on GitHub. The lines at the top hold facts such as the title, the description and the date. When you change what a guide or a policy says, change its date too.
 
-## 🎯 SEO Optimization
+## Add a tool
 
-Each tool page includes:
-- ✅ 600+ words of unique, helpful content
-- ✅ Proper H1 with primary keyword
-- ✅ Meta title and description
-- ✅ "What this tool does" section
-- ✅ "How to use" section with steps
-- ✅ Example input/output
-- ✅ FAQ section (5 questions)
-- ✅ Internal linking to related tools
-- ✅ Structured data (JSON-LD)
-- ✅ Clean URLs and breadcrumbs
+1. Add it to `lib/tools.ts` with an example of what goes in and what comes out.
+2. Write its logic in `lib/` and its component in `components/tools/`.
+3. Create `app/tools/<id>/page.tsx`. Any existing page shows the pattern.
+4. Write `content/tool-notes/<id>.md`. The build stops if it is missing, or if the line about privacy is.
 
-## 💰 AdSense Integration
+## Add a guide
 
-Ad placements are ready but use placeholders. After AdSense approval:
+Put a Markdown file into `content/guides/`. Two kinds of blocks are special: `bars` draws a chart from lines like `label | value`, and `pictures` puts images next to each other. The existing guides show both.
 
+The rule for guides: every number comes from a test of our own or from a linked source, and the text says how the test was done and what it can't show.
 
-2. Replace the placeholder div with actual AdSense code
-3. Add your AdSense client ID
-4. Configure ad slots and formats
+## License
 
-Example:
-```tsx
-<ins className="adsbygoogle"
-     style={{ display: 'block' }}
-     data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
-     data-ad-slot="XXXXXXXXXX"
-     data-ad-format="auto"
-     data-full-width-responsive="true"></ins>
-```
+The code is available under the MIT License. The texts and measurements are covered by the [terms of the website](https://www.webutilspro.com/terms).
 
-Add the AdSense script to `app/layout.tsx`:
-```tsx
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX"
-        crossOrigin="anonymous"></script>
-```
+## Something is broken?
 
-## 🤖 AI Tool Configuration
-
-The AI tools (Error Explainer and Prompt Optimizer) currently use placeholder responses. To enable real AI:
-
-### Option 1: Google Gemini
-1. Get an API key from [Google AI Studio](https://makersuite.google.com/app/apikey)
-2. Add to `.env.local`: `GEMINI_API_KEY=your_key_here`
-3. Update API routes to use Gemini SDK
-
-### Option 2: OpenAI
-1. Get an API key from [OpenAI Platform](https://platform.openai.com/api-keys)
-2. Add to `.env.local`: `OPENAI_API_KEY=your_key_here`
-3. Update API routes to use OpenAI SDK
-
-The placeholder implementation shows exactly where to add your AI API calls.
-
-## 🚀 Deployment to Hostinger
-
-1. **Build the project:**
-   ```bash
-   npm run build
-   ```
-
-2. **Upload files:**
-   - Upload the entire project to your Hostinger Node.js app directory
-   - Ensure `.next`, `node_modules`, `public`, and all config files are included
-
-3. **Configure Node.js:**
-   - Set Node.js version to 18.x or higher
-   - Entry point: `node_modules/next/dist/bin/next`
-   - Arguments: `start`
-   - Or use: `npm start`
-
-4. **Set environment variables:**
-   - Add `NEXT_PUBLIC_SITE_URL` with your domain
-   - Add AI API keys if using real AI functionality
-
-5. **Configure domain:**
-   - Point your domain to the Node.js app
-   - Update `NEXT_PUBLIC_SITE_URL` in environment variables
-
-## 📝 Customization
-
-### Change Site Name/Branding
-- Update `app/layout.tsx` for site metadata
-- Update `components/Header.tsx` and `components/Footer.tsx` for branding
-- Update `public/sitemap.xml` with your domain
-
-### Add More Tools
-1. Create a new component in `components/tools/`
-2. Create a new page in `app/tools/your-tool/page.tsx`
-3. Add SEO content following the existing tool pages
-4. Update navigation in Header and Footer
-5. Add to sitemap.xml
-
-### Modify Styling
-- Colors: Edit `tailwind.config.ts`
-- Global styles: Edit `app/globals.css`
-- Component styles: Use Tailwind classes
-
-## 🔒 Privacy & Security
-
-- Non-AI tools process data entirely in the browser
-- AI tools process data server-side but don't store it
-- Rate limiting prevents abuse (10 requests/day per IP)
-- No user tracking or data collection
-- GDPR and privacy-compliant
-
-## 📊 Performance
-
-- Built-in Next.js optimizations
-- Lazy loading of components
-- Optimized images and fonts
-- Fast client-side processing
-- Minimal external dependencies
-
-## 📄 License
-
-This project is open source and available under the MIT License.
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## 📧 Support
-
-For questions or issues, visit the Contact page on the website.
-
----
-
-Built with ❤️ using Next.js and Tailwind CSS
+Please open an [issue](https://github.com/DHIMANvivek/webutilspro-issues/issues), or use the [contact page](https://www.webutilspro.com/contact).

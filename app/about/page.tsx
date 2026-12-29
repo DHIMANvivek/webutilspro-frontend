@@ -1,120 +1,51 @@
 import Link from 'next/link';
-import { ArrowRight, BadgeCheck, Code2, HeartHandshake, ShieldCheck } from 'lucide-react';
-import { generateMetadata as genMeta } from '@/lib/seo';
+import { Github, Mail } from 'lucide-react';
+import PageHero from '@/components/PageHero';
+import { GUIDES } from '@/content/guides';
+import { getPage } from '@/content/pages';
+import { generateMetadata as genMeta, SITE_URL } from '@/lib/seo';
+import { TOOLS } from '@/lib/tools';
 
-const profileImage =
-    'https://avatars.githubusercontent.com/u/53940939?v=4';
+const { title, description, lead, html } = getPage('about');
+export const metadata = genMeta({ title, description, canonical: '/about' });
 
-const principles = [
-    {
-        title: 'Built from real developer needs',
-        description: 'Tools are chosen around common coding, debugging, formatting, conversion, and productivity problems.',
-        icon: Code2
-    },
-    {
-        title: 'Privacy-conscious utilities',
-        description: 'Many tools run directly in the browser, so sensitive snippets and data can stay on your device.',
-        icon: ShieldCheck
-    },
-    {
-        title: 'Learning-friendly design',
-        description: 'Pages include examples, FAQs, and context so newer developers can understand what each tool is doing.',
-        icon: BadgeCheck
-    },
-    {
-        title: 'Always improving',
-        description: 'WebUtilsPro grows as I experiment, learn, and add utilities that can help the wider developer community.',
-        icon: HeartHandshake
-    }
-];
-
-export const metadata = genMeta({
-    title: 'About Vivek Dhiman and WebUtilsPro',
-    description: 'Meet Vivek Dhiman, the software developer behind WebUtilsPro, a hobby-built collection of practical tools for curious and keen developers.',
-    keywords: ['Vivek Dhiman', 'webutilspro founder', 'software developer', 'developer tools', 'free coding tools'],
-});
+const person = {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    url: `${SITE_URL}/about`,
+    mainEntity: { '@type': 'Person', name: 'Vivek Dhiman', jobTitle: 'Software developer', image: `${SITE_URL}/vivek-dhiman.webp`, sameAs: ['https://github.com/DHIMANvivek'] },
+};
 
 export default function AboutPage() {
     return (
         <div className="wup-page-shell">
-            <section className="wup-page-hero">
-                <div className="container-custom">
-                    <div className="grid gap-10 lg:grid-cols-[320px_1fr] lg:items-center">
-                        <div className="border border-line bg-surface p-4 shadow-sm">
-                            <div className="aspect-square overflow-hidden border border-line bg-neutral-900/10">
-                                <img src={profileImage} alt="Vivek Dhiman" className="h-full w-full object-cover" />
-                            </div>
-                        </div>
-
-                        <div>
-                            <div className="wup-kicker">Founder & Builder</div>
-                            <h1 className="mt-5 max-w-3xl wup-title">
-                                Vivek Dhiman
-                            </h1>
-                            <p className="mt-5 max-w-3xl text-lg leading-8 text-muted md:text-xl">
-                                Software developer building practical web utilities as a hobby project for developers who enjoy learning, shipping, and solving real workflow problems.
+            <PageHero title="About WebUtilsPro" lead={lead} crumbs={[{ name: 'About', href: '/about' }]}>
+                <div className="wup-bench mt-8">
+                    <div className="flex items-center gap-5 p-5 md:p-7">
+                        <img src="/vivek-dhiman.webp" alt="Vivek Dhiman" width={250} height={250} className="h-28 w-28 shrink-0 rounded-lg object-cover md:h-36 md:w-36" />
+                        <div className="min-w-0">
+                            <p className="font-display text-2xl font-extrabold leading-tight">Vivek Dhiman</p>
+                            <p className="mt-1 text-muted">Software developer. Makes and runs this site.</p>
+                            <p className="mt-3 flex flex-wrap gap-2">
+                                <a href="https://github.com/DHIMANvivek" className="btn-secondary !px-3.5 !py-1.5"><Github className="h-4 w-4" aria-hidden="true" /> GitHub</a>
+                                <Link href="/contact" className="btn-secondary !px-3.5 !py-1.5"><Mail className="h-4 w-4" aria-hidden="true" /> Contact</Link>
                             </p>
-
-                            <div className="mt-8 grid max-w-xl gap-px border border-line bg-line sm:grid-cols-2">
-                                <div className="bg-surface p-5">
-                                    <div className="text-xs font-medium text-muted">Focus</div>
-                                    <div className="mt-2 text-2xl font-semibold">Practical utilities</div>
-                                    <p className="mt-2 text-sm leading-6 text-muted">Small tools that solve real developer workflow problems.</p>
-                                </div>
-                                <div className="bg-surface p-5">
-                                    <div className="text-xs font-medium text-muted">Approach</div>
-                                    <div className="mt-2 text-2xl font-semibold">Built with care</div>
-                                    <p className="mt-2 text-sm leading-6 text-muted">Fast, simple, and privacy-conscious wherever possible.</p>
-                                </div>
-                            </div>
                         </div>
                     </div>
+                    <dl className="grid grid-cols-2 content-center gap-x-6 bg-rule-soft p-5 md:p-7">
+                        {[[TOOLS.length, 'tools, all free and without an account', '/#tools'], [GUIDES.length, 'guides with our own measurements', '/guides']].map(([count, label, href]) => (
+                            <div key={href} className="flex flex-col-reverse justify-end">
+                                <dt className="mt-1 leading-6"><Link href={String(href)} className="underline decoration-ink/40 underline-offset-4 hover:decoration-ink">{label}</Link></dt>
+                                <dd className="font-display text-5xl font-extrabold leading-none tracking-[-0.03em] text-accent-strong md:text-6xl">{count}</dd>
+                            </div>
+                        ))}
+                    </dl>
                 </div>
-            </section>
-
-            <section className="wup-section">
-                <div className="container-custom grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-                    <div>
-                        <div className="text-xs font-medium text-muted">Why WebUtilsPro exists</div>
-                        <h2 className="mt-3 text-3xl font-semibold md:text-4xl">Fast tools for curious builders.</h2>
-                    </div>
-                    <div className="wup-prose">
-                        <p>
-                            WebUtilsPro started as a personal hobby project with a simple idea: developers should have fast, reliable, and easy-to-use tools available whenever they need them.
-                        </p>
-                        <p>
-                            The goal is not just to collect tools, but to make each utility feel useful, focused, and approachable. Whether someone is debugging JSON, learning a pattern, or polishing a small project, WebUtilsPro is designed to help them get unstuck.
-                        </p>
-                    </div>
-                </div>
-            </section>
-
-            <section className="wup-page-hero">
-                <div className="container-custom">
-                    <div className="grid gap-px border border-line bg-line md:grid-cols-2">
-                        {principles.map((point) => {
-                            const Icon = point.icon;
-                            return (
-                                <div key={point.title} className="bg-surface p-6">
-                                    <Icon className="h-6 w-6 text-neutral-900" />
-                                    <h3 className="mt-6 text-xl font-semibold text-ink">{point.title}</h3>
-                                    <p className="mt-3 text-sm leading-6 text-muted">{point.description}</p>
-                                </div>
-                            );
-                        })}
-                    </div>
-
-                    <div className="mt-10 flex flex-col justify-between gap-4 border border-line bg-surface p-5 md:flex-row md:items-center">
-                        <p className="max-w-2xl text-sm leading-6 text-muted">
-                            Have an idea for a useful developer tool? Share what would help your workflow.
-                        </p>
-                        <Link href="/contact" className="inline-flex h-11 items-center gap-2 border border-accent bg-accent px-4 text-sm font-semibold text-white">
-                            Contact
-                            <ArrowRight className="h-4 w-4" />
-                        </Link>
-                    </div>
-                </div>
-            </section>
+            </PageHero>
+            <div className="container-custom py-12 md:py-16">
+                <article className="wup-article" dangerouslySetInnerHTML={{ __html: html }} />
+            </div>
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
         </div>
     );
 }

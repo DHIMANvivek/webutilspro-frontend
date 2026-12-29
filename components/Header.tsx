@@ -4,21 +4,22 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { ChevronDown, Menu, Search, X } from 'lucide-react';
-import ReportIssueLink from './ReportIssueLink';
+import Logo from './Logo';
 import { getTool, POPULAR_TOOL_IDS, TOOLS } from '@/lib/tools';
 
 const NAV_GROUPS = [
     { title: 'Popular', ids: POPULAR_TOOL_IDS },
-    { title: 'Build and test', ids: ['api-playground', 'webhook-inspector', 'mcp-tester', 'database-architect', 'regex-tester', 'javascript-compiler'] },
-    { title: 'Format and convert', ids: ['json-validator', 'json-to-csv', 'code-formatter', 'timestamp-converter', 'markdown-to-html', 'diff-checker'] },
+    { title: 'Build and test', ids: ['webhook-inspector', 'api-playground', 'curl-converter', 'regex-tester', 'git-undo', 'database-architect'] },
+    { title: 'Format and convert', ids: ['json-repair', 'json-validator', 'json-to-csv', 'timestamp-converter', 'image-converter', 'redact-text'] },
 ];
 
 const PAGE_LINKS = [
+    { name: 'Guides', href: '/guides' },
+    { name: 'Steam prices', href: '/tools/steam-region-pricing' },
     { name: 'About', href: '/about' },
-    { name: 'Contact', href: '/contact' },
 ];
 
-const linkClass = 'rounded-md px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-ink';
+const linkClass = 'rounded-md px-3 py-2 text-[0.9375rem] font-medium text-mat-text transition-colors hover:text-white';
 
 export default function Header() {
     const [menuOpen, setMenuOpen] = useState(false);
@@ -51,14 +52,14 @@ export default function Header() {
     };
 
     return (
-        <header className="sticky top-0 z-50 border-b border-line bg-surface">
-            <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:text-white">
+        <header className="sticky top-0 z-50 bg-mat text-white">
+            <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-rule focus:px-4 focus:py-2 focus:text-ink">
                 Skip to content
             </a>
             <nav className="container-custom flex h-16 items-center gap-2" aria-label="Main">
                 <Link href="/" className="mr-3 flex items-center gap-2.5">
-                    <img src="/icon-192.png" alt="" width={36} height={36} className="h-9 w-9 rounded-lg" />
-                    <span className="font-display text-lg font-semibold tracking-tight text-ink">WebUtilsPro</span>
+                    <Logo />
+                    <span className="font-display text-[1.3rem] font-extrabold tracking-tight text-white">WebUtilsPro</span>
                 </Link>
 
                 <div className="hidden items-center md:flex">
@@ -68,18 +69,18 @@ export default function Header() {
                             onClick={() => setToolsOpen((open) => !open)}
                             aria-expanded={toolsOpen}
                             aria-controls="tools-menu"
-                            className={`${linkClass} flex items-center gap-1 ${toolsOpen ? 'text-ink' : ''}`}
+                            className={`${linkClass} flex items-center gap-1 ${toolsOpen ? 'text-white' : ''}`}
                         >
                             Tools
                             <ChevronDown className={`h-4 w-4 transition-transform ${toolsOpen ? 'rotate-180' : ''}`} />
                         </button>
 
                         {toolsOpen && (
-                            <div id="tools-menu" className="absolute left-0 top-full mt-3 w-[720px] rounded-xl border border-line bg-surface p-5 shadow-xl">
+                            <div id="tools-menu" className="absolute left-0 top-full mt-3 w-[720px] rounded-lg bg-surface p-5 text-ink shadow-sheet ring-1 ring-ink/10">
                                 <div className="grid grid-cols-3 gap-6">
                                     {NAV_GROUPS.map((group) => (
                                         <div key={group.title}>
-                                            <div className="px-2 text-xs font-medium text-muted">{group.title}</div>
+                                            <div className="px-2 font-display text-[0.9375rem] font-bold text-accent-strong">{group.title}</div>
                                             <ul className="mt-2">
                                                 {group.ids.map(getTool).map((tool) => (
                                                     <li key={tool.id}>
@@ -100,31 +101,30 @@ export default function Header() {
                     </div>
 
                     {PAGE_LINKS.map((link) => (
-                        <Link key={link.href} href={link.href} aria-current={pathname === link.href ? 'page' : undefined} className={`${linkClass} aria-[current=page]:text-ink`}>
+                        <Link key={link.href} href={link.href} aria-current={pathname === link.href ? 'page' : undefined} className={`${linkClass} aria-[current=page]:text-white aria-[current=page]:underline aria-[current=page]:decoration-rule aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8`}>
                             {link.name}
                         </Link>
                     ))}
-                    <ReportIssueLink className={`${linkClass} hidden cursor-pointer lg:block`}>Report a problem</ReportIssueLink>
                 </div>
 
                 <button
                     type="button"
                     onClick={openCommandPalette}
-                    className="ml-auto hidden h-10 w-56 items-center gap-2 rounded-lg border border-line bg-canvas px-3 text-sm text-muted transition-colors hover:border-accent md:flex lg:w-64"
+                    className="ml-auto hidden h-10 w-52 items-center gap-2 rounded-md bg-mat-deep px-3 text-sm text-mat-text transition-colors hover:text-white md:flex lg:w-64"
                 >
                     <Search className="h-4 w-4" />
                     Search tools
-                    <kbd className="ml-auto font-sans text-xs">Ctrl K</kbd>
+                    <kbd className="ml-auto text-xs">Ctrl K</kbd>
                 </button>
 
                 <div className="ml-auto flex items-center md:hidden">
-                    <button type="button" onClick={openCommandPalette} className="flex h-11 w-11 items-center justify-center text-ink" aria-label="Search tools">
+                    <button type="button" onClick={openCommandPalette} className="flex h-11 w-11 items-center justify-center" aria-label="Search tools">
                         <Search className="h-5 w-5" />
                     </button>
                     <button
                         type="button"
                         onClick={() => setMenuOpen((open) => !open)}
-                        className="-mr-2 flex h-11 w-11 items-center justify-center text-ink"
+                        className="-mr-2 flex h-11 w-11 items-center justify-center"
                         aria-label={menuOpen ? 'Close menu' : 'Open menu'}
                         aria-expanded={menuOpen}
                     >
@@ -134,10 +134,10 @@ export default function Header() {
             </nav>
 
             {menuOpen && (
-                <div className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-line bg-surface px-4 pb-6 shadow-xl md:hidden">
+                <div className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto bg-surface px-4 pb-6 text-ink shadow-sheet md:hidden">
                     {NAV_GROUPS.slice(0, 2).map((group) => (
                         <div key={group.title} className="mt-4">
-                            <div className="text-xs font-medium text-muted">{group.title}</div>
+                            <div className="font-display text-base font-bold text-accent-strong">{group.title}</div>
                             <ul className="mt-1">
                                 {group.ids.map(getTool).map((tool) => (
                                     <li key={tool.id}>
@@ -148,7 +148,7 @@ export default function Header() {
                         </div>
                     ))}
                     <ul className="mt-4 border-t border-line pt-3">
-                        {[{ name: `All ${TOOLS.length} tools`, href: '/#tools' }, ...PAGE_LINKS].map((link) => (
+                        {[{ name: `All ${TOOLS.length} tools`, href: '/#tools' }, ...PAGE_LINKS, { name: 'Contact', href: '/contact' }].map((link) => (
                             <li key={link.href}>
                                 <Link href={link.href} onClick={() => setMenuOpen(false)} className="block py-2.5 text-base font-medium text-ink">{link.name}</Link>
                             </li>

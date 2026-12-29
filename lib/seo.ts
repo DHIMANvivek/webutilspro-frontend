@@ -68,6 +68,7 @@ export function generateToolSchema(tool: {
     name: string;
     description: string;
     url: string;
+    category?: string;
 }) {
     return {
         '@context': 'https://schema.org',
@@ -75,7 +76,7 @@ export function generateToolSchema(tool: {
         name: tool.name,
         description: tool.description,
         url: tool.url,
-        applicationCategory: 'DeveloperApplication',
+        applicationCategory: tool.category ?? 'DeveloperApplication',
         offers: {
             '@type': 'Offer',
             price: '0',

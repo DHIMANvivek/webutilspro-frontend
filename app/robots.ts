@@ -1,26 +1,13 @@
 import { MetadataRoute } from 'next';
+import { SITE_URL } from '@/lib/seo';
 
 export default function robots(): MetadataRoute.Robots {
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.webutilspro.com';
     return {
         rules: [
-            {
-                // Allow Googlebot (for search and AdSense) full access
-                userAgent: 'Googlebot',
-                allow: '/',
-            },
-            {
-                // Explicitly allow Googlebot-AdSense crawler
-                userAgent: 'Googlebot-AdSense',
-                allow: '/',
-            },
-            {
-                // Allow all other crawlers, but block API routes
-                userAgent: '*',
-                allow: '/',
-                disallow: ['/api/', '/blog', '/blog/'],
-            },
+            // Some tools load their data from /api, and Google has to see it to show the page as visitors do.
+            { userAgent: ['Googlebot', 'Mediapartners-Google'], allow: '/' },
+            { userAgent: '*', allow: '/', disallow: '/api/' },
         ],
-        sitemap: `${baseUrl}/sitemap.xml`,
+        sitemap: `${SITE_URL}/sitemap.xml`,
     };
 }

@@ -1,185 +1,81 @@
 'use client';
 
-import { useState } from 'react';
-import toast from 'react-hot-toast';
+import { useMemo, useState } from 'react';
+import { Tick } from '@/components/bench/controls';
+import TextBench, { type BenchMode } from '@/components/bench/TextBench';
 
-type Mode = 'encode' | 'decode';
+/** Encodes what can't be in a link and leaves its structure, and codes that are already there, alone. */
+const encodeWhole = (text: string) => text.trim().replace(/%(?![0-9a-f]{2})|[^A-Za-z0-9\-._~:/?#[\]@!$&'()*+,;=%]/giu, (char) => encodeURIComponent(char));
+
+function decode(text: string, plusIsSpace: boolean) {
+    const source = plusIsSpace ? text.replace(/\+/g, ' ') : text;
+    try {
+        return decodeURIComponent(source);
+    } catch {
+        const wrong = source.match(/%(?![0-9a-f]{2}).{0,2}/i)?.[0];
+        throw new Error(wrong
+            ? `"${wrong}" isn't a complete code. A % must be followed by two characters from 0-9 and A-F. A plain percent sign is written %25.`
+            : 'Some codes here don\'t form a valid character in UTF-8. The text may be cut off, or encoded with an older character set.');
+    }
+}
+
+function split(text: string) {
+    try {
+        const url = new URL(text.trim());
+        return /^(?:https?|ftp|mailto|wss?):$/.test(url.protocol) ? url : null;
+    } catch {
+        return null;
+    }
+}
 
 export default function UrlTool() {
-    const [mode, setMode] = useState<Mode>('encode');
-    const [input, setInput] = useState('');
-    const [output, setOutput] = useState('');
-
-    const handleConvert = () => {
-        if (!input.trim()) {
-            setOutput('');
-            return;
-        }
-
-        try {
-            if (mode === 'encode') {
-                setOutput(encodeURIComponent(input));
-            } else {
-                setOutput(decodeURIComponent(input));
-            }
-        } catch (e) {
-            setOutput('Error: Invalid input for decoding');
-        }
-    };
-
-    const copyOutput = () => {
-        navigator.clipboard.writeText(output);
-        toast.success('Copied to clipboard!');
-    };
-
-    const loadExample = () => {
-        const example = mode === 'encode'
-            ? 'https://example.com/search?q=hello world&category=tech'
-            : 'https%3A%2F%2Fexample.com%2Fsearch%3Fq%3Dhello%20world%26category%3Dtech';
-        handleInputChange(example);
-    };
-
-    // Auto-convert on input change
-    const handleInputChange = (value: string) => {
-        setInput(value);
-        if (value.trim()) {
-            try {
-                if (mode === 'encode') {
-                    setOutput(encodeURIComponent(value));
-                } else {
-                    setOutput(decodeURIComponent(value));
-                }
-            } catch {
-                setOutput('Error: Invalid input');
-            }
-        } else {
-            setOutput('');
-        }
-    };
+    const [plus, setPlus] = useState(false);
+    const modes = useMemo<BenchMode[]>(() => [
+        {
+            id: 'encode', label: 'Encode text', input: 'Text for a link', output: 'Encoded', example: 'café & bar', fileName: 'encoded.txt', reverse: 'decode',
+            placeholder: 'A search word, a name, or a whole address you want to put inside another one',
+            run: (text) => { const result = encodeURIComponent(text); return plus ? result.replace(/%20/g, '+') : result; },
+        },
+        {
+            id: 'whole', label: 'Repair a whole link', input: 'Link with spaces or accents', output: 'Working link', example: 'https://example.com/menü/crème brûlée?size=big one', fileName: 'link.txt', reverse: 'decode',
+            placeholder: 'https://example.com/my file.pdf', run: encodeWhole,
+        },
+        {
+            id: 'decode', label: 'Decode', input: 'Encoded text or link', output: 'Decoded', example: 'https://shop.example/search?q=caf%C3%A9%20%26%20bar&from=mail%2Bspring', fileName: 'decoded.txt', reverse: 'encode',
+            placeholder: 'caf%C3%A9%20%26%20bar', run: (text) => decode(text, plus),
+        },
+    ], [plus]);
 
     return (
-        <div className="space-y-4">
-            <div className="card">
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-4">
-                    <h2 className="text-2xl font-bold text-gray-900 mb-4 md:mb-0">
-                        URL Encoder/Decoder
-                    </h2>
+        <TextBench
+            modes={modes}
+            options={<Tick checked={plus} onChange={setPlus}>A space is + (as in web forms)</Tick>}
+            guess={(text) => (/%[0-9a-f]{2}/i.test(text) ? 'decode' : /^https?:\/\/\S*\s/i.test(text) ? 'whole' : 'encode')}
+            below={({ mode, input, output }) => <LinkParts text={mode === 'whole' ? output : input} />}
+        />
+    );
+}
 
-                    {/* Mode Toggle */}
-                    <div className="flex bg-gray-100 rounded-lg p-1">
-                        <button
-                            onClick={() => {
-                                setMode('encode');
-                                setInput('');
-                                setOutput('');
-                            }}
-                            className={`px-4 py-2 rounded-md font-medium transition-colors ${mode === 'encode'
-                                ? 'bg-white text-primary-600 shadow-sm'
-                                : 'text-gray-600 hover:text-gray-900'
-                                }`}
-                        >
-                            Encode
-                        </button>
-                        <button
-                            onClick={() => {
-                                setMode('decode');
-                                setInput('');
-                                setOutput('');
-                            }}
-                            className={`px-4 py-2 rounded-md font-medium transition-colors ${mode === 'decode'
-                                ? 'bg-white text-primary-600 shadow-sm'
-                                : 'text-gray-600 hover:text-gray-900'
-                                }`}
-                        >
-                            Decode
-                        </button>
-                    </div>
-                </div>
+/** Takes a link apart, so each value can be read on its own. */
+function LinkParts({ text }: { text: string }) {
+    const url = split(text);
+    if (!url) return null;
+    const params = Array.from(url.searchParams);
+    const readable = (part: string) => { try { return decodeURIComponent(part); } catch { return part; } };
 
-                {/* Input */}
-                <div className="mb-4">
-                    <div className="flex items-center justify-between mb-2">
-                        <label htmlFor="input" className="block text-sm font-medium text-gray-700">
-                            {mode === 'encode' ? 'URL to Encode' : 'Encoded URL to Decode'}
-                        </label>
-                        <button
-                            onClick={loadExample}
-                            className="text-sm text-primary-600 hover:text-primary-700 font-medium"
-                        >
-                            Load Example
-                        </button>
-                    </div>
-                    <textarea
-                        id="input"
-                        value={input}
-                        onChange={(e) => handleInputChange(e.target.value)}
-                        className="textarea-field font-mono text-sm"
-                        placeholder={mode === 'encode' ? 'Enter URL to encode...' : 'Enter encoded URL to decode...'}
-                        rows={4}
-                    />
-                </div>
-
-                {/* Output */}
-                <div>
-                    <div className="flex items-center justify-between mb-2">
-                        <label htmlFor="output" className="block text-sm font-medium text-gray-700">
-                            {mode === 'encode' ? 'Encoded URL' : 'Decoded URL'}
-                        </label>
-                        {output && (
-                            <button onClick={copyOutput} className="text-sm text-primary-600 hover:text-primary-700 font-medium">
-                                Copy
-                            </button>
-                        )}
-                    </div>
-                    <textarea
-                        id="output"
-                        value={output}
-                        readOnly
-                        className="textarea-field font-mono text-sm bg-gray-50"
-                        placeholder="Result will appear here automatically..."
-                        rows={4}
-                    />
-                </div>
-            </div>
-
-            {/* Character Reference */}
-            <div className="card">
-                <h3 className="text-xl font-bold text-gray-900 mb-4">Common URL Encoded Characters</h3>
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                    <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <span className="font-mono text-gray-900">(space)</span>
-                        <span className="font-mono text-sm text-gray-600">%20</span>
-                    </div>
-                    <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <span className="font-mono text-gray-900">!</span>
-                        <span className="font-mono text-sm text-gray-600">%21</span>
-                    </div>
-                    <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <span className="font-mono text-gray-900">#</span>
-                        <span className="font-mono text-sm text-gray-600">%23</span>
-                    </div>
-                    <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <span className="font-mono text-gray-900">$</span>
-                        <span className="font-mono text-sm text-gray-600">%24</span>
-                    </div>
-                    <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <span className="font-mono text-gray-900">&</span>
-                        <span className="font-mono text-sm text-gray-600">%26</span>
-                    </div>
-                    <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <span className="font-mono text-gray-900">=</span>
-                        <span className="font-mono text-sm text-gray-600">%3D</span>
-                    </div>
-                    <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <span className="font-mono text-gray-900">?</span>
-                        <span className="font-mono text-sm text-gray-600">%3F</span>
-                    </div>
-                    <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <span className="font-mono text-gray-900">/</span>
-                        <span className="font-mono text-sm text-gray-600">%2F</span>
-                    </div>
-                </div>
-            </div>
+    return (
+        <div className="wup-sheet mt-4 overflow-x-auto p-5">
+            <h2 className="font-display text-[1.0625rem] font-bold">What is in this link</h2>
+            <table className="wup-table mt-2">
+                <tbody className="font-mono text-sm">
+                    <tr><th scope="row" className="w-40 font-sans font-medium text-muted">Site</th><td className="break-all">{url.host || url.protocol}</td></tr>
+                    {url.pathname.length > 1 && <tr><th scope="row" className="font-sans font-medium text-muted">Path</th><td className="break-all">{readable(url.pathname)}</td></tr>}
+                    {params.map(([name, value], index) => (
+                        <tr key={index}><th scope="row" className="break-all font-bold">{name}</th><td className="break-all">{value || <span className="font-sans text-muted">empty</span>}</td></tr>
+                    ))}
+                    {url.hash && <tr><th scope="row" className="font-sans font-medium text-muted">Jumps to</th><td className="break-all">{readable(url.hash)}</td></tr>}
+                </tbody>
+            </table>
         </div>
     );
 }

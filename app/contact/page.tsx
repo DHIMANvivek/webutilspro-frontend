@@ -1,236 +1,56 @@
-'use client';
-
-import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Clock, Github, Mail, MessageSquareText } from 'lucide-react';
+import { Github, Mail } from 'lucide-react';
+import ContactForm from '@/components/ContactForm';
+import PageHero from '@/components/PageHero';
+import { generateMetadata as genMeta } from '@/lib/seo';
+
+export const metadata = genMeta({
+    title: 'Contact and quick answers',
+    description: 'Report a tool that fails, suggest a new one, or correct a mistake in a guide. Write by form, by email, or on GitHub.',
+    canonical: '/contact',
+});
+
+const link = (href: string, text: string) => <Link href={href} className="font-bold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent">{text}</Link>;
+
+const ANSWERS = [
+    ['A country has no price on the Steam page', <>Then the game isn&apos;t sold there, or Steam shows no price for it. Free games have no prices at all.</>],
+    ['My PDF gives no text', <>Its pages are probably photos, for example from a scanner. The {link('/tools/pdf-extractor', 'PDF tool')} offers to read them. That takes longer and works best with a clean, straight page.</>],
+    ['My website gets an error in the header check', <>Some websites refuse visitors that come from a server, and ours is one. The page then opens for you, but not for us. In your browser, press F12 and choose <em>Network</em> to see the headers.</>],
+    ['My temporary address has stopped working', <>Addresses of the {link('/tools/webhook-inspector', 'Webhook Inspector')} last 7 days. Create a new one, and change it where you have entered the old one.</>],
+    ['May I use the results at work?', <>Yes, for private and commercial work, and free of charge. The {link('/terms', 'terms')} fit on one page.</>],
+    ['Do you keep what I paste?', <>Most tools never send it anywhere. The line under each tool says what happens there, and the {link('/privacy', 'privacy policy')} has a list.</>],
+] as const;
 
 export default function ContactPage() {
-    const [formData, setFormData] = useState({
-        name: '',
-        email: '',
-        subject: '',
-        message: '',
-    });
-    const [submitted, setSubmitted] = useState(false);
-    const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setIsLoading(true);
-        setError(null);
-
-        try {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'}/api/contact`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(formData),
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || 'Failed to send message');
-            }
-
-            setSubmitted(true);
-            setFormData({ name: '', email: '', subject: '', message: '' });
-
-            setTimeout(() => {
-                setSubmitted(false);
-            }, 5000);
-        } catch (err: any) {
-            setError(err.message || 'Something went wrong. Please try again.');
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-    const handleChange = (
-        e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-    ) => {
-        setFormData({
-            ...formData,
-            [e.target.name]: e.target.value,
-        });
-    };
-
     return (
         <div className="wup-page-shell">
-            <section className="wup-page-hero">
-                <div className="container-custom">
-                    <div className="max-w-4xl">
-                        <div className="wup-kicker">
-                            <MessageSquareText className="h-3.5 w-3.5" />
-                            Contact
-                        </div>
-                        <h1 className="mt-5 wup-title">
-                            Send a message.
-                        </h1>
-                        <p className="mt-5 max-w-3xl text-lg leading-8 text-muted md:text-xl">
-                            Have questions, suggestions, or feedback? Send it over and I will get back to you as soon as possible.
-                        </p>
+            <PageHero title="Write to us" lead="A tool fails on your file, you miss a tool, or a text is wrong? We want to know." crumbs={[{ name: 'Contact', href: '/contact' }]}>
+                <div className="wup-bench mt-8 md:!grid-cols-[1.2fr_1fr]">
+                    <ContactForm />
+                    <div className="p-5 md:p-7">
+                        <h2 className="font-display text-xl font-bold">Other ways</h2>
+                        <p className="mt-4 flex items-start gap-3"><Mail className="mt-1 h-5 w-5 shrink-0 text-accent" aria-hidden="true" /><span className="min-w-0">By email to<br /><a href="mailto:googlydhiman.4236@gmail.com" className="break-words font-bold underline decoration-accent/40 underline-offset-4 hover:decoration-accent">googlydhiman.4236@gmail.com</a></span></p>
+                        <p className="mt-4 flex items-start gap-3"><Github className="mt-1 h-5 w-5 shrink-0 text-accent" aria-hidden="true" /><span>For faults in a tool, <a href="https://github.com/DHIMANvivek/webutilspro-issues/issues/new" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-accent/40 underline-offset-4 hover:decoration-accent">open an issue on GitHub</a>. Others can see it there and add to it.</span></p>
+                        <h2 className="mt-8 font-display text-xl font-bold">What helps us most</h2>
+                        <ul className="mt-3 list-disc space-y-2 pl-5 leading-7 marker:text-accent">
+                            <li>The name of the tool, and what you put in</li>
+                            <li>What came out, and what you expected</li>
+                            <li>Your browser, and whether you use a phone</li>
+                        </ul>
+                        <p className="mt-4 leading-7 text-muted">Please leave out passwords, keys and data of your customers. The <Link href="/tools/redact-text" className="font-bold underline underline-offset-4">Redact Secrets</Link> tool takes them out of a text for you.</p>
                     </div>
                 </div>
-            </section>
-
-            <section className="wup-section">
-                <div className="container-custom grid grid-cols-1 gap-px border border-line bg-line md:grid-cols-[1.1fr_0.9fr]">
-                    {/* Contact Form */}
-                    <div className="bg-surface p-6 md:p-8">
-                        <h2 className="text-2xl font-semibold text-ink">
-                            Send Us a Message
-                        </h2>
-                        <p className="mt-3 text-sm leading-6 text-muted">
-                            Fill out the form below with the tool idea, bug report, or workflow problem you want to share.
-                        </p>
-
-                        {error && (
-                            <div className="mt-6 border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
-                                {error}
-                            </div>
-                        )}
-
-                        {submitted ? (
-                            <div className="mt-6 border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-                                Thank you for your message! We'll be in touch soon.
-                            </div>
-                        ) : (
-                            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-                                <div>
-                                    <label htmlFor="name" className="mb-1 block text-xs font-medium text-muted">
-                                        Name
-                                    </label>
-                                    <input
-                                        type="text"
-                                        id="name"
-                                        name="name"
-                                        value={formData.name}
-                                        onChange={handleChange}
-                                        required
-                                        className="input-field"
-                                        placeholder="Your name"
-                                    />
-                                </div>
-
-                                <div>
-                                    <label htmlFor="email" className="mb-1 block text-xs font-medium text-muted">
-                                        Email
-                                    </label>
-                                    <input
-                                        type="email"
-                                        id="email"
-                                        name="email"
-                                        value={formData.email}
-                                        onChange={handleChange}
-                                        required
-                                        className="input-field"
-                                        placeholder="your.email@example.com"
-                                    />
-                                </div>
-
-                                <div>
-                                    <label htmlFor="subject" className="mb-1 block text-xs font-medium text-muted">
-                                        Subject
-                                    </label>
-                                    <input
-                                        type="text"
-                                        id="subject"
-                                        name="subject"
-                                        value={formData.subject}
-                                        onChange={handleChange}
-                                        required
-                                        className="input-field"
-                                        placeholder="What's this about?"
-                                    />
-                                </div>
-
-                                <div>
-                                    <label htmlFor="message" className="mb-1 block text-xs font-medium text-muted">
-                                        Message
-                                    </label>
-                                    <textarea
-                                        id="message"
-                                        name="message"
-                                        value={formData.message}
-                                        onChange={handleChange}
-                                        required
-                                        rows={5}
-                                        className="textarea-field"
-                                        placeholder="Your message..."
-                                    />
-                                </div>
-
-                                <button
-                                    type="submit"
-                                    className="btn-primary flex w-full items-center justify-center gap-2"
-                                    disabled={isLoading}
-                                >
-                                    {isLoading ? (
-                                        <>
-                                            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/20 border-t-white"></span>
-                                            <span>Sending...</span>
-                                        </>
-                                    ) : (
-                                        'Send Message'
-                                    )}
-                                </button>
-                            </form>
-                        )}
-                    </div>
-
-                    {/* Contact Information */}
-                    <div className="bg-surface p-6 md:p-8">
-                        <div>
-                            <h2 className="text-2xl font-semibold text-ink">
-                                Get In Touch
-                            </h2>
-                            <div className="mt-6 grid gap-px border border-line bg-line">
-                                <div className="flex items-start gap-3 bg-surface p-4">
-                                    <Mail className="h-5 w-5 flex-shrink-0 text-neutral-900" />
-                                    <div>
-                                        <h3 className="font-semibold text-ink">Email</h3>
-                                        <a href="mailto:googlydhiman.4236@gmail.com" className="text-sm text-muted underline decoration-neutral-900/25 underline-offset-4 hover:text-ink">
-                                            googlydhiman.4236@gmail.com
-                                        </a>
-                                    </div>
-                                </div>
-
-                                <div className="flex items-start gap-3 bg-surface p-4">
-                                    <Clock className="h-5 w-5 flex-shrink-0 text-neutral-900" />
-                                    <div>
-                                        <h3 className="font-semibold text-ink">Response Time</h3>
-                                        <p className="text-sm text-muted">Usually within 24-48 hours</p>
-                                    </div>
-                                </div>
-
-                                <div className="flex items-start gap-3 bg-surface p-4">
-                                    <Github className="h-5 w-5 flex-shrink-0 text-neutral-900" />
-                                    <div>
-                                        <h3 className="font-semibold text-ink">GitHub</h3>
-                                        <a href="https://github.com/DHIMANvivek" className="text-sm text-muted underline decoration-neutral-900/25 underline-offset-4 hover:text-ink">
-                                            DHIMANvivek
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
+            </PageHero>
+            <section className="container-custom py-12 md:py-16">
+                <h2 className="wup-heading">Perhaps the answer is here</h2>
+                <dl className="mt-6 grid gap-x-12 gap-y-7 md:grid-cols-2">
+                    {ANSWERS.map(([question, answer]) => (
+                        <div key={question}>
+                            <dt className="font-display text-lg font-bold">{question}</dt>
+                            <dd className="mt-1.5 leading-7 text-[#2b3b36]">{answer}</dd>
                         </div>
-
-                        <div className="mt-6 border border-line bg-accent-soft p-5">
-                            <h3 className="font-semibold text-ink">Quick Questions?</h3>
-                            <p className="mt-2 text-sm leading-6 text-neutral-700">
-                                Check our tools pages for detailed documentation and FAQs that might answer
-                                your question.
-                            </p>
-                            <Link href="/#tools" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-ink">
-                                Browse Tools
-                                <ArrowRight className="h-4 w-4" />
-                            </Link>
-                        </div>
-                    </div>
-                </div>
+                    ))}
+                </dl>
             </section>
         </div>
     );

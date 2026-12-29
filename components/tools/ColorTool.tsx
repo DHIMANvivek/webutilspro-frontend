@@ -1,238 +1,137 @@
 'use client';
 
-import { useState } from 'react';
-import toast from 'react-hot-toast';
+import { useEffect, useState } from 'react';
+import { Pipette, Plus, Trash2 } from 'lucide-react';
+import { rgbToHsl, rgbToOklch, shades, toHex, type Rgb } from '@/lib/color';
+import { copyText } from '@/lib/browser';
+import ColorField from '@/components/bench/ColorField';
+import { Choice, CopyButton, RangeField, Tick } from '@/components/bench/controls';
+
+type Kind = 'linear' | 'radial' | 'conic';
+interface Stop { id: number; color: Rgb; at: number }
+
+const PRESETS: [string, string[]][] = [
+    ['Mango', ['#ffcc1a', '#ff6a3d']], ['Lagoon', ['#0b4f44', '#7fd8be']], ['Dusk', ['#2b2350', '#b4436c', '#f7b267']],
+    ['Paper', ['#ffffff', '#dfe7e3']], ['Berry', ['#5f0f40', '#e36397']], ['Moss', ['#1f3d2b', '#a3b18a']],
+];
+const fromHex = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)) as Rgb;
+let nextId = 10;
+const makeStops = (colors: string[]): Stop[] => colors.map((color, i) => ({ id: nextId++, color: fromHex(color), at: Math.round((i / (colors.length - 1)) * 100) }));
+
+const formats = (color: Rgb): [string, string][] => {
+    const [h, s, l] = rgbToHsl(color);
+    const [L, C, H] = rgbToOklch(color);
+    return [
+        ['HEX', toHex(color)],
+        ['RGB', `rgb(${color.join(' ')})`],
+        ['HSL', `hsl(${h} ${s}% ${l}%)`],
+        ['OKLCH', `oklch(${(L * 100).toFixed(1)}% ${C.toFixed(3)} ${H.toFixed(1)})`],
+    ];
+};
 
 export default function ColorTool() {
-    const [color, setColor] = useState('#3b82f6');
-    const [gradientStart, setGradientStart] = useState('#3b82f6');
-    const [gradientEnd, setGradientEnd] = useState('#8b5cf6');
-    const [gradientAngle, setGradientAngle] = useState(90);
+    const [color, setColor] = useState<Rgb>([15, 106, 90]);
+    const [kind, setKind] = useState<Kind>('linear');
+    const [angle, setAngle] = useState(90);
+    const [smooth, setSmooth] = useState(false);
+    const [stops, setStops] = useState<Stop[]>([{ id: 1, color: [255, 204, 26], at: 0 }, { id: 2, color: [255, 106, 61], at: 100 }]);
+    const [canPick, setCanPick] = useState(false);
+    const [copied, setCopied] = useState('');
+    useEffect(() => setCanPick('EyeDropper' in window), []);
 
-
-    const hexToRgb = (hex: string) => {
-        const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-        return result ? {
-            r: parseInt(result[1], 16),
-            g: parseInt(result[2], 16),
-            b: parseInt(result[3], 16)
-        } : null;
-    };
-
-    const hexToHsl = (hex: string) => {
-        const rgb = hexToRgb(hex);
-        if (!rgb) return null;
-
-        const r = rgb.r / 255;
-        const g = rgb.g / 255;
-        const b = rgb.b / 255;
-
-        const max = Math.max(r, g, b);
-        const min = Math.min(r, g, b);
-        let h = 0, s = 0, l = (max + min) / 2;
-
-        if (max !== min) {
-            const d = max - min;
-            s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-
-            switch (max) {
-                case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
-                case g: h = ((b - r) / d + 2) / 6; break;
-                case b: h = ((r - g) / d + 4) / 6; break;
-            }
+    const pick = async () => {
+        try {
+            const { sRGBHex } = await new (window as unknown as { EyeDropper: new () => { open: () => Promise<{ sRGBHex: string }> } }).EyeDropper().open();
+            setColor(fromHex(sRGBHex));
+        } catch {
+            // Pressing Escape cancels.
         }
-
-        return {
-            h: Math.round(h * 360),
-            s: Math.round(s * 100),
-            l: Math.round(l * 100)
-        };
     };
+    const copy = async (text: string) => { await copyText(text); setCopied(text); setTimeout(() => setCopied(''), 1400); };
 
-    const rgb = hexToRgb(color);
-    const hsl = hexToHsl(color);
-
-    const gradientStyle = {
-        background: `linear-gradient(${gradientAngle}deg, ${gradientStart}, ${gradientEnd})`
-    };
-
-    const gradientCSS = `background: linear-gradient(${gradientAngle}deg, ${gradientStart}, ${gradientEnd});`;
-
-    const copyToClipboard = (text: string) => {
-        navigator.clipboard.writeText(text);
-        toast.success('Color value copied!');
+    const sorted = [...stops].sort((a, b) => a.at - b.at);
+    const list = sorted.map(({ color: stop, at }) => `${toHex(stop)} ${at}%`).join(', ');
+    const mix = smooth ? ' in oklch' : '';
+    const gradient = kind === 'linear' ? `linear-gradient(${angle}deg${mix}, ${list})`
+        : kind === 'radial' ? `radial-gradient(circle${mix}, ${list})`
+        : `conic-gradient(from ${angle}deg${mix}, ${list})`;
+    const plain = gradient.replace(' in oklch', '');
+    const css = smooth ? `background: ${plain};\nbackground: ${gradient};` : `background: ${gradient};`;
+    const changeStop = (id: number, change: Partial<Stop>) => setStops(stops.map((stop) => (stop.id === id ? { ...stop, ...change } : stop)));
+    const addStop = () => {
+        // In the middle of the widest gap, halfway between its two colours.
+        const gaps = sorted.slice(1).map((stop, i) => ({ from: sorted[i], to: stop, size: stop.at - sorted[i].at }));
+        const { from, to } = gaps.sort((a, b) => b.size - a.size)[0];
+        setStops([...stops, { id: nextId++, at: Math.round((from.at + to.at) / 2), color: from.color.map((n, i) => Math.round((n + to.color[i]) / 2)) as Rgb }]);
     };
 
     return (
         <div className="space-y-4">
-            {/* Color Picker */}
-            <div className="card">
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">Color Picker</h2>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    {/* Color Input */}
-                    <div className="space-y-4">
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-3">
-                                Pick a Color
-                            </label>
-                            <input
-                                type="color"
-                                value={color}
-                                onChange={(e) => setColor(e.target.value)}
-                                className="w-full h-32 rounded-lg cursor-pointer border-2 border-gray-300"
-                            />
-                        </div>
-
-                        <div>
-                            <label htmlFor="hexInput" className="block text-sm font-medium text-gray-700 mb-2">
-                                HEX Code
-                            </label>
-                            <input
-                                type="text"
-                                id="hexInput"
-                                value={color}
-                                onChange={(e) => setColor(e.target.value)}
-                                className="input-field font-mono"
-                            />
-                        </div>
+            <div className="wup-bench">
+                <div className="space-y-5 p-5">
+                    <h2 className="font-display text-xl font-bold">Colour</h2>
+                    <div className="h-28 rounded-md border border-ink/10" style={{ backgroundColor: toHex(color) }} />
+                    <ColorField label="Pick a colour, or type it" value={color} onChange={setColor} paste />
+                    {canPick && <button type="button" onClick={pick} className="btn-secondary"><Pipette className="h-4 w-4" aria-hidden="true" /> Pick from the screen</button>}
+                </div>
+                <div className="bg-rule-soft p-5">
+                    <dl className="divide-y divide-ink/10">
+                        {formats(color).map(([name, value]) => (
+                            <div key={name} className="flex items-center gap-3 py-1">
+                                <dt className="w-16 text-sm text-[#5b5335]">{name}</dt>
+                                <dd className="min-w-0 flex-1 break-words font-mono text-[0.9375rem]">{value}</dd>
+                                <CopyButton text={value} />
+                            </div>
+                        ))}
+                    </dl>
+                    <h3 className="mb-2 mt-5 text-sm font-bold">Lighter and darker, press one to copy it</h3>
+                    <div className="grid grid-cols-11 overflow-hidden rounded-md">
+                        {shades(color).map(({ step, rgb }) => (
+                            <button key={step} type="button" onClick={() => copy(toHex(rgb))} title={`${step}: ${toHex(rgb)}`} aria-label={`Copy shade ${step}, ${toHex(rgb)}`} className="h-14 focus-visible:z-10" style={{ backgroundColor: toHex(rgb) }} />
+                        ))}
                     </div>
-
-                    {/* Color Formats */}
-                    <div className="space-y-4">
-                        <div className="p-4 bg-gray-50 rounded-lg">
-                            <div className="flex items-center justify-between mb-2">
-                                <span className="text-sm font-medium text-gray-700">HEX</span>
-                                <button
-                                    onClick={() => copyToClipboard(color)}
-                                    className="text-sm text-primary-600 hover:text-primary-700"
-                                >
-                                    Copy
-                                </button>
-                            </div>
-                            <code className="text-lg font-mono text-gray-900">{color.toUpperCase()}</code>
-                        </div>
-
-                        {rgb && (
-                            <div className="p-4 bg-gray-50 rounded-lg">
-                                <div className="flex items-center justify-between mb-2">
-                                    <span className="text-sm font-medium text-gray-700">RGB</span>
-                                    <button
-                                        onClick={() => copyToClipboard(`rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`)}
-                                        className="text-sm text-primary-600 hover:text-primary-700"
-                                    >
-                                        Copy
-                                    </button>
-                                </div>
-                                <code className="text-lg font-mono text-gray-900">
-                                    rgb({rgb.r}, {rgb.g}, {rgb.b})
-                                </code>
-                            </div>
-                        )}
-
-                        {hsl && (
-                            <div className="p-4 bg-gray-50 rounded-lg">
-                                <div className="flex items-center justify-between mb-2">
-                                    <span className="text-sm font-medium text-gray-700">HSL</span>
-                                    <button
-                                        onClick={() => copyToClipboard(`hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`)}
-                                        className="text-sm text-primary-600 hover:text-primary-700"
-                                    >
-                                        Copy
-                                    </button>
-                                </div>
-                                <code className="text-lg font-mono text-gray-900">
-                                    hsl({hsl.h}, {hsl.s}%, {hsl.l}%)
-                                </code>
-                            </div>
-                        )}
-                    </div>
+                    <p className="mt-2 min-h-5 text-sm" aria-live="polite">{copied && <>Copied <span className="font-mono font-bold">{copied}</span></>}</p>
                 </div>
             </div>
 
-            {/* Gradient Generator */}
-            <div className="card">
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">Gradient Generator</h2>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    {/* Gradient Controls */}
-                    <div className="space-y-4">
-                        <div className="grid grid-cols-2 gap-4">
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
-                                    Start Color
-                                </label>
-                                <input
-                                    type="color"
-                                    value={gradientStart}
-                                    onChange={(e) => setGradientStart(e.target.value)}
-                                    className="w-full h-20 rounded-lg cursor-pointer border-2 border-gray-300"
-                                />
-                                <input
-                                    type="text"
-                                    value={gradientStart}
-                                    onChange={(e) => setGradientStart(e.target.value)}
-                                    className="input-field font-mono text-sm mt-2"
-                                />
-                            </div>
-
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
-                                    End Color
-                                </label>
-                                <input
-                                    type="color"
-                                    value={gradientEnd}
-                                    onChange={(e) => setGradientEnd(e.target.value)}
-                                    className="w-full h-20 rounded-lg cursor-pointer border-2 border-gray-300"
-                                />
-                                <input
-                                    type="text"
-                                    value={gradientEnd}
-                                    onChange={(e) => setGradientEnd(e.target.value)}
-                                    className="input-field font-mono text-sm mt-2"
-                                />
-                            </div>
-                        </div>
-
+            <div className="wup-sheet p-5">
+                <h2 className="font-display text-xl font-bold">Gradient</h2>
+                <div className="mt-4 h-44 rounded-md border border-ink/10 md:h-56" style={{ backgroundImage: gradient }} />
+                <div className="mt-5 grid gap-x-10 gap-y-6 lg:grid-cols-2">
+                    <div className="space-y-5">
+                        <Choice label="Kind" options={[['linear', 'Straight'], ['radial', 'Round'], ['conic', 'Turning']]} value={kind} onChange={setKind} onSheet />
+                        {kind !== 'radial' && <RangeField label="Direction" onSheet value={angle} onChange={setAngle} min={0} max={360} step={5} unit="°" />}
+                        <Tick onSheet checked={smooth} onChange={setSmooth}>Keep the middle bright (mixes in OKLCH, with a fallback for old browsers)</Tick>
                         <div>
-                            <label htmlFor="angle" className="block text-sm font-medium text-gray-700 mb-2">
-                                Angle: {gradientAngle}°
-                            </label>
-                            <input
-                                type="range"
-                                id="angle"
-                                min="0"
-                                max="360"
-                                value={gradientAngle}
-                                onChange={(e) => setGradientAngle(parseInt(e.target.value))}
-                                className="w-full"
-                            />
-                        </div>
-                    </div>
-
-                    {/* Gradient Preview */}
-                    <div className="space-y-4">
-                        <div
-                            style={gradientStyle}
-                            className="w-full h-48 rounded-lg shadow-lg"
-                        />
-
-                        <div className="p-4 bg-gray-50 rounded-lg">
-                            <div className="flex items-center justify-between mb-2">
-                                <span className="text-sm font-medium text-gray-700">CSS Code</span>
-                                <button
-                                    onClick={() => copyToClipboard(gradientCSS)}
-                                    className="text-sm text-primary-600 hover:text-primary-700"
-                                >
-                                    Copy
-                                </button>
+                            <p className="field-label">Start from</p>
+                            <div className="flex flex-wrap gap-2">
+                                {PRESETS.map(([name, colors]) => (
+                                    <button key={name} type="button" onClick={() => setStops(makeStops(colors))} className="flex min-h-11 items-center gap-2 rounded-md border border-[#a9bab3] py-1 pl-1.5 pr-3 text-[0.9375rem] font-medium hover:bg-accent-soft">
+                                        <span className="h-7 w-10 rounded" style={{ backgroundImage: `linear-gradient(90deg, ${colors.join(', ')})` }} />{name}
+                                    </button>
+                                ))}
                             </div>
-                            <code className="text-sm font-mono text-gray-900 break-all">
-                                {gradientCSS}
-                            </code>
                         </div>
                     </div>
+                    <div>
+                        <ul className="space-y-4">
+                            {sorted.map((stop, index) => (
+                                <li key={stop.id} className="flex flex-wrap items-end gap-x-4 gap-y-1">
+                                    <ColorField label={`Colour ${index + 1}`} value={stop.color} onChange={(next) => changeStop(stop.id, { color: next })} className="w-56" />
+                                    <RangeField label="Position" onSheet value={stop.at} onChange={(at) => changeStop(stop.id, { at })} min={0} max={100} unit="%" className="min-w-32 flex-1" />
+                                    <button type="button" onClick={() => setStops(stops.filter(({ id }) => id !== stop.id))} disabled={stops.length < 3} className="btn-small" aria-label={`Remove colour ${index + 1}`}><Trash2 className="h-4 w-4" /></button>
+                                </li>
+                            ))}
+                        </ul>
+                        <div className="mt-4 flex flex-wrap gap-2">
+                            <button type="button" onClick={addStop} disabled={stops.length > 7} className="btn-secondary !px-3.5 !py-1.5"><Plus className="h-4 w-4" aria-hidden="true" /> Add a colour</button>
+                            <button type="button" onClick={() => changeStop(sorted[0].id, { color })} className="btn-secondary !px-3.5 !py-1.5"><span className="h-4 w-4 rounded-sm border border-ink/20" style={{ backgroundColor: toHex(color) }} /> Start with my colour</button>
+                        </div>
+                    </div>
+                </div>
+                <div className="mt-6 rounded-md bg-rule-soft p-4">
+                    <div className="flex items-center justify-between gap-3"><h3 className="font-bold">CSS</h3><CopyButton text={css} label="Copy CSS" /></div>
+                    <pre className="whitespace-pre-wrap break-words font-mono text-sm leading-6">{css}</pre>
                 </div>
             </div>
         </div>
