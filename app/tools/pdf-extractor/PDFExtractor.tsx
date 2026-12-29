@@ -238,8 +238,8 @@ export default function PDFExtractorPage() {
                                         </svg>
                                     </div>
                                 </div>
-                                <h3 className="font-semibold text-gray-900 mb-2">AI Processing</h3>
-                                <p className="text-sm text-gray-600">
+                                <h3 className="mb-2 font-semibold">AI Processing</h3>
+                                <p className="text-sm text-white">
                                     LlamaIndex AI analyzes and extracts text with high accuracy
                                 </p>
                             </div>

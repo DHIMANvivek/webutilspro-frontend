@@ -255,7 +255,7 @@ body {
                             {output && (
                                 <div className="flex gap-2">
                                     <button onClick={copyOutput} className="text-sm text-primary-600 hover:text-primary-700 font-medium">
-                                        📋 Copy
+                                        Copy
                                     </button>
                                     <button onClick={downloadOutput} className="text-sm text-primary-600 hover:text-primary-700 font-medium">
                                         ⬇️ Download
@@ -277,10 +277,10 @@ body {
                 {/* Action Buttons */}
                 <div className="mt-6 flex gap-3">
                     <button onClick={handleMinify} className="btn-primary">
-                        ⚡ Minify Code
+                        Minify Code
                     </button>
                     <button onClick={beautify} className="btn-secondary">
-                        ✨ Beautify
+                        Beautify
                     </button>
                 </div>
 

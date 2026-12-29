@@ -19,7 +19,7 @@ export const metadata = genMeta({
 const jsonLd = generateToolSchema({
     name: 'Visual Cron Job Generator',
     description: 'Interactive visual builder for Cron schedules. Generates standard 5-part cron syntax.',
-    url: 'https://webutilspro.com/tools/cron-job-generator'
+    url: '/tools/cron-job-generator'
 });
 
 export default function CronGeneratorPage() {
@@ -37,13 +37,13 @@ export default function CronGeneratorPage() {
             <CronGeneratorClient />
 
             {/* FAQ / Content for SEO */}
-            <section className="mt-10 border border-neutral-900/15 bg-[#fbfbf4] p-6">
+            <section className="mt-10 border border-line bg-surface p-6">
                 <div className="wup-prose">
                     <h2>Understanding Cron Expressions</h2>
                     <p>
                         A standard Cron expression consists of 5 fields separated by spaces:
                     </p>
-                    <div className="mt-4 overflow-x-auto border border-neutral-900/15 bg-[#fffefa] p-4 font-mono text-sm text-neutral-950">
+                    <div className="mt-4 overflow-x-auto border border-line bg-surface p-4 font-mono text-sm text-ink">
                         <pre>{`
   ┌───────────── minute (0 - 59)
   │ ┌───────────── hour (0 - 23)

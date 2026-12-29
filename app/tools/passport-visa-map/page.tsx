@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 
 export default function PassportMapPage() {
     return (
-        <main className="min-h-screen bg-[#f8fafc]">
-            <div className="pt-32 pb-24 container-custom">
+        <main className="min-h-screen bg-canvas">
+            <div className="pt-10 pb-20 container-custom">
                 <div className="max-w-5xl mx-auto px-4 mb-8">
                     <Breadcrumbs
                         items={[
@@ -25,10 +25,6 @@ export default function PassportMapPage() {
                 </div>
 
                 <div className="relative z-10 max-w-5xl mx-auto text-center mb-16 px-4">
-                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 border border-blue-100 text-blue-600 text-[11px] font-black uppercase tracking-widest mb-6 animate-in fade-in slide-in-from-bottom-2">
-                        <Plane size={14} />
-                        Global Travel Freedom Index
-                    </div>
                     <h1 className="text-5xl md:text-7xl font-black text-slate-900 mb-8 tracking-tighter leading-[0.9]">
                         Where Can You <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-cyan-500 animate-gradient">Travel Now?</span>
                     </h1>

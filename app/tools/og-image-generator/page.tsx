@@ -20,7 +20,7 @@ export const metadata = genMeta({
 const jsonLd = generateToolSchema({
     name: 'OG Image Playground',
     description: 'Design and preview Open Graph social sharing images. Export code for Next.js OG generation.',
-    url: 'https://webutilspro.com/tools/og-image-generator'
+    url: '/tools/og-image-generator'
 });
 
 export default function OgImageGeneratorPage() {

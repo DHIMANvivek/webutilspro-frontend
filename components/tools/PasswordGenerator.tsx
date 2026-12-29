@@ -82,7 +82,7 @@ export default function PasswordGenerator() {
                                 className="input-field font-mono text-lg flex-1"
                             />
                             <button onClick={copyPassword} className="btn-secondary">
-                                📋 Copy
+                                Copy
                             </button>
                         </div>
 
@@ -165,7 +165,7 @@ export default function PasswordGenerator() {
                 </div>
 
                 <button onClick={generatePassword} className="btn-primary w-full">
-                    🔐 Generate Password
+                    Generate Password
                 </button>
             </div>
 

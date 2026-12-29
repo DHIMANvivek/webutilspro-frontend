@@ -338,7 +338,7 @@ scripts:
                             </label>
                             {output && mode !== 'validate' && (
                                 <button onClick={copyOutput} className="text-sm text-primary-600 hover:text-primary-700 font-medium">
-                                    📋 Copy
+                                    Copy
                                 </button>
                             )}
                         </div>

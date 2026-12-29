@@ -163,7 +163,7 @@ export default function TimestampConverter() {
                         <div className="flex items-center justify-between mb-2">
                             <h3 className="text-sm font-medium text-gray-700">Result</h3>
                             <button onClick={copyResult} className="text-sm text-primary-600 hover:text-primary-700 font-medium">
-                                📋 Copy
+                                Copy
                             </button>
                         </div>
                         <div className="font-mono text-lg text-gray-900 break-all">{result}</div>

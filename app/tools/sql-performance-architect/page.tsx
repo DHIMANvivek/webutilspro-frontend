@@ -14,11 +14,11 @@ export const metadata: Metadata = {
 
 export default function SqlArchitectPage() {
     return (
-        <main className="min-h-screen bg-[#fafafa]">
+        <main className="min-h-screen bg-canvas">
             {/* Header is provided by Layout, typically, but ensuring specific context if needed */}
             {/* If Layout provides global header, we skip it here. Assuming standard Layout wrapper. */}
 
-            <div className="pt-32 pb-24 container-custom">
+            <div className="pt-10 pb-20 container-custom">
                 <div className="max-w-5xl mx-auto px-4 mb-8">
                     <Breadcrumbs
                         items={[
@@ -29,10 +29,6 @@ export default function SqlArchitectPage() {
                 </div>
 
                 <div className="relative z-10 max-w-5xl mx-auto text-center mb-16 px-4">
-                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-600 text-[11px] font-black uppercase tracking-widest mb-6 animate-in fade-in slide-in-from-bottom-2">
-                        <Database size={14} />
-                        DBA Professional Suite
-                    </div>
                     <h1 className="text-5xl md:text-7xl font-black text-slate-900 mb-8 tracking-tighter leading-[0.9]">
                         Visual SQL <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 animate-gradient">Performance Architect</span>
                     </h1>

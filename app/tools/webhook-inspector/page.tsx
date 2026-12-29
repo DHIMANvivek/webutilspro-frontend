@@ -1,7 +1,7 @@
 import WebhookInspector from '@/components/tools/WebhookInspector';
 
 export const metadata = {
-    title: 'Webhook Inspector | WebUtilsPro',
+    title: 'Webhook Inspector',
     description: 'Capture and inspect incoming webhook requests in real-time.',
 };
 

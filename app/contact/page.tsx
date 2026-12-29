@@ -66,10 +66,10 @@ export default function ContactPage() {
                             <MessageSquareText className="h-3.5 w-3.5" />
                             Contact
                         </div>
-                        <h1 className="mt-5 text-5xl font-semibold leading-tight tracking-normal md:text-7xl">
+                        <h1 className="mt-5 wup-title">
                             Send a message.
                         </h1>
-                        <p className="mt-5 max-w-3xl text-lg leading-8 text-neutral-600 md:text-xl">
+                        <p className="mt-5 max-w-3xl text-lg leading-8 text-muted md:text-xl">
                             Have questions, suggestions, or feedback? Send it over and I will get back to you as soon as possible.
                         </p>
                     </div>
@@ -77,13 +77,13 @@ export default function ContactPage() {
             </section>
 
             <section className="wup-section">
-                <div className="container-custom grid grid-cols-1 gap-px border border-neutral-900/15 bg-neutral-900/15 md:grid-cols-[1.1fr_0.9fr]">
+                <div className="container-custom grid grid-cols-1 gap-px border border-line bg-line md:grid-cols-[1.1fr_0.9fr]">
                     {/* Contact Form */}
-                    <div className="bg-[#fbfbf4] p-6 md:p-8">
-                        <h2 className="text-2xl font-semibold text-neutral-950">
+                    <div className="bg-surface p-6 md:p-8">
+                        <h2 className="text-2xl font-semibold text-ink">
                             Send Us a Message
                         </h2>
-                        <p className="mt-3 text-sm leading-6 text-neutral-600">
+                        <p className="mt-3 text-sm leading-6 text-muted">
                             Fill out the form below with the tool idea, bug report, or workflow problem you want to share.
                         </p>
 
@@ -100,7 +100,7 @@ export default function ContactPage() {
                         ) : (
                             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
                                 <div>
-                                    <label htmlFor="name" className="mb-1 block font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-600">
+                                    <label htmlFor="name" className="mb-1 block text-xs font-medium text-muted">
                                         Name
                                     </label>
                                     <input
@@ -116,7 +116,7 @@ export default function ContactPage() {
                                 </div>
 
                                 <div>
-                                    <label htmlFor="email" className="mb-1 block font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-600">
+                                    <label htmlFor="email" className="mb-1 block text-xs font-medium text-muted">
                                         Email
                                     </label>
                                     <input
@@ -132,7 +132,7 @@ export default function ContactPage() {
                                 </div>
 
                                 <div>
-                                    <label htmlFor="subject" className="mb-1 block font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-600">
+                                    <label htmlFor="subject" className="mb-1 block text-xs font-medium text-muted">
                                         Subject
                                     </label>
                                     <input
@@ -148,7 +148,7 @@ export default function ContactPage() {
                                 </div>
 
                                 <div>
-                                    <label htmlFor="message" className="mb-1 block font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-600">
+                                    <label htmlFor="message" className="mb-1 block text-xs font-medium text-muted">
                                         Message
                                     </label>
                                     <textarea
@@ -182,35 +182,35 @@ export default function ContactPage() {
                     </div>
 
                     {/* Contact Information */}
-                    <div className="bg-[#fbfbf4] p-6 md:p-8">
+                    <div className="bg-surface p-6 md:p-8">
                         <div>
-                            <h2 className="text-2xl font-semibold text-neutral-950">
+                            <h2 className="text-2xl font-semibold text-ink">
                                 Get In Touch
                             </h2>
-                            <div className="mt-6 grid gap-px border border-neutral-900/15 bg-neutral-900/15">
-                                <div className="flex items-start gap-3 bg-[#fbfbf4] p-4">
+                            <div className="mt-6 grid gap-px border border-line bg-line">
+                                <div className="flex items-start gap-3 bg-surface p-4">
                                     <Mail className="h-5 w-5 flex-shrink-0 text-neutral-900" />
                                     <div>
-                                        <h3 className="font-semibold text-neutral-950">Email</h3>
-                                        <a href="mailto:googlydhiman.4236@gmail.com" className="text-sm text-neutral-600 underline decoration-neutral-900/25 underline-offset-4 hover:text-neutral-950">
+                                        <h3 className="font-semibold text-ink">Email</h3>
+                                        <a href="mailto:googlydhiman.4236@gmail.com" className="text-sm text-muted underline decoration-neutral-900/25 underline-offset-4 hover:text-ink">
                                             googlydhiman.4236@gmail.com
                                         </a>
                                     </div>
                                 </div>
 
-                                <div className="flex items-start gap-3 bg-[#fbfbf4] p-4">
+                                <div className="flex items-start gap-3 bg-surface p-4">
                                     <Clock className="h-5 w-5 flex-shrink-0 text-neutral-900" />
                                     <div>
-                                        <h3 className="font-semibold text-neutral-950">Response Time</h3>
-                                        <p className="text-sm text-neutral-600">Usually within 24-48 hours</p>
+                                        <h3 className="font-semibold text-ink">Response Time</h3>
+                                        <p className="text-sm text-muted">Usually within 24-48 hours</p>
                                     </div>
                                 </div>
 
-                                <div className="flex items-start gap-3 bg-[#fbfbf4] p-4">
+                                <div className="flex items-start gap-3 bg-surface p-4">
                                     <Github className="h-5 w-5 flex-shrink-0 text-neutral-900" />
                                     <div>
-                                        <h3 className="font-semibold text-neutral-950">GitHub</h3>
-                                        <a href="https://github.com/DHIMANvivek" className="text-sm text-neutral-600 underline decoration-neutral-900/25 underline-offset-4 hover:text-neutral-950">
+                                        <h3 className="font-semibold text-ink">GitHub</h3>
+                                        <a href="https://github.com/DHIMANvivek" className="text-sm text-muted underline decoration-neutral-900/25 underline-offset-4 hover:text-ink">
                                             DHIMANvivek
                                         </a>
                                     </div>
@@ -218,13 +218,13 @@ export default function ContactPage() {
                             </div>
                         </div>
 
-                        <div className="mt-6 border border-neutral-900/15 bg-[#fbff5d] p-5">
-                            <h3 className="font-semibold text-neutral-950">Quick Questions?</h3>
+                        <div className="mt-6 border border-line bg-accent-soft p-5">
+                            <h3 className="font-semibold text-ink">Quick Questions?</h3>
                             <p className="mt-2 text-sm leading-6 text-neutral-700">
                                 Check our tools pages for detailed documentation and FAQs that might answer
                                 your question.
                             </p>
-                            <Link href="/#tools" className="mt-4 inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-950">
+                            <Link href="/#tools" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-ink">
                                 Browse Tools
                                 <ArrowRight className="h-4 w-4" />
                             </Link>

@@ -1,106 +1,63 @@
 import Link from 'next/link';
-import { Cloud, Github, Heart, ShieldCheck } from 'lucide-react';
+import { Github } from 'lucide-react';
 import ReportIssueLink from './ReportIssueLink';
+import { getTool, POPULAR_TOOL_IDS } from '@/lib/tools';
+
+const toLink = (id: string) => {
+    const tool = getTool(id);
+    return { name: tool.name, href: tool.href };
+};
 
 const FOOTER_GROUPS = [
+    { title: 'Popular tools', links: POPULAR_TOOL_IDS.map(toLink) },
+    { title: 'Build and test', links: ['webhook-inspector', 'api-playground', 'regex-tester', 'mcp-tester', 'schema-forge', 'database-architect'].map(toLink) },
     {
-        title: 'Cloud',
-        links: [
-            { name: 'Cloud Lab', href: '/tools/cloud-lab' },
-            { name: 'Webhook Inspector', href: '/tools/webhook-inspector' },
-            { name: 'API Playground', href: '/tools/api-playground' }
-        ]
-    },
-    {
-        title: 'Build',
-        links: [
-            { name: 'MCP Tester', href: '/tools/mcp-tester' },
-            { name: 'Schema Forge', href: '/tools/schema-forge' },
-            { name: 'DB Architect', href: '/tools/database-architect' }
-        ]
-    },
-    {
-        title: 'Company',
+        title: 'WebUtilsPro',
         links: [
             { name: 'About', href: '/about' },
+            { name: 'Contact', href: '/contact' },
             { name: 'Privacy', href: '/privacy' },
             { name: 'Terms', href: '/terms' },
-            { name: 'Disclaimer', href: '/disclaimer' }
-        ]
-    }
+            { name: 'Disclaimer', href: '/disclaimer' },
+        ],
+    },
 ];
 
+const linkClass = 'text-sm text-[#c5cde4] hover:text-white hover:underline underline-offset-4';
+
 export default function Footer() {
-    const currentYear = new Date().getFullYear();
-
     return (
-        <footer className="relative z-10 wup-paper-grid border-t border-neutral-900/15 text-neutral-700">
-            <div className="container-custom py-14">
-                <div className="grid gap-px border border-neutral-900/15 bg-neutral-900/15 lg:grid-cols-[1.15fr_0.85fr_0.85fr_0.85fr_1fr]">
-                    <div className="bg-[#fbfbf4]/92 p-6">
-                        <Link href="/" className="flex items-center gap-3">
-                            <span className="flex h-10 w-10 items-center justify-center border border-neutral-900 bg-[#fbff5d] shadow-[3px_3px_0_rgba(20,20,15,0.18)]">
-                                <img src="/logo.png" alt="WebUtilsPro" className="h-8 w-8 object-cover" />
-                            </span>
-                            <span className="font-mono text-sm font-bold uppercase tracking-[0.18em] text-neutral-950">
-                                WebUtilsPro
-                            </span>
-                        </Link>
-                        <p className="mt-5 max-w-sm text-sm leading-6 text-neutral-600">
-                            A dynamic developer workspace for managed cloud testing, API inspection, AI workflows, schemas, and everyday engineering utilities.
-                        </p>
-                        <a
-                            href="https://github.com/DHIMANvivek"
-                            className="mt-6 inline-flex h-9 items-center gap-2 border border-neutral-900/15 bg-[#fbfbf4] px-3 font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-700 hover:border-neutral-950"
-                        >
-                            <Github className="h-4 w-4" />
-                            GitHub
-                        </a>
-                    </div>
-
-                    {FOOTER_GROUPS.map((group) => (
-                        <div key={group.title} className="bg-[#fbfbf4]/92 p-6">
-                            <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-500">{group.title}</h3>
-                            <div className="mt-5 space-y-3">
-                                {group.links.map((link) => (
-                                    <Link key={link.href} href={link.href} className="block text-sm font-medium text-neutral-700 hover:text-neutral-950 hover:underline">
-                                        {link.name}
-                                    </Link>
-                                ))}
-                                {group.title === 'Company' && (
-                                    <ReportIssueLink className="block cursor-pointer text-sm font-medium text-neutral-700 hover:text-neutral-950 hover:underline">
-                                        Report Issue
-                                    </ReportIssueLink>
-                                )}
-                            </div>
-                        </div>
-                    ))}
-
-                    <div className="bg-[#fbfbf4]/92 p-6">
-                        <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-500">Runtime</h3>
-                        <div className="mt-5 space-y-3">
-                            <div className="flex items-center gap-2 text-sm font-medium text-neutral-800">
-                                <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                                Systems operational
-                            </div>
-                            <div className="flex items-center gap-2 text-sm font-medium text-neutral-800">
-                                <Cloud className="h-4 w-4" />
-                                Managed cloud runtime
-                            </div>
-                            <div className="flex items-center gap-2 text-sm font-medium text-neutral-800">
-                                <ShieldCheck className="h-4 w-4" />
-                                Private lab sessions
-                            </div>
-                        </div>
-                    </div>
+        <footer className="relative z-10 bg-ink text-white">
+            <div className="container-custom grid gap-10 py-12 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:py-16">
+                <div>
+                    <Link href="/" className="flex items-center gap-2.5">
+                        <img src="/icon-192.png" alt="" width={36} height={36} className="h-9 w-9 rounded-lg" />
+                        <span className="font-display text-lg font-semibold tracking-tight">WebUtilsPro</span>
+                    </Link>
+                    <p className="mt-4 max-w-xs text-sm leading-6 text-[#c5cde4]">
+                        Free online tools for developers and anyone who works on the web, built by Vivek Dhiman.
+                    </p>
+                    <a href="https://github.com/DHIMANvivek" className={`mt-5 inline-flex items-center gap-2 ${linkClass}`}>
+                        <Github className="h-4 w-4" /> GitHub
+                    </a>
                 </div>
 
-                <div className="mt-8 flex flex-col justify-between gap-4 border border-neutral-900/15 bg-[#fbfbf4]/92 px-4 py-3 font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-500 md:flex-row md:items-center">
-                    <span>© {currentYear} Vivek Dhiman. All rights reserved.</span>
-                    <span className="flex items-center gap-2">
-                        Built with <Heart className="h-3.5 w-3.5 fill-rose-500/20 text-rose-500" /> for builders.
-                    </span>
-                </div>
+                {FOOTER_GROUPS.map((group) => (
+                    <div key={group.title}>
+                        <h2 className="text-sm font-semibold">{group.title}</h2>
+                        <ul className="mt-4 space-y-3">
+                            {group.links.map((link) => (
+                                <li key={link.href}><Link href={link.href} className={linkClass}>{link.name}</Link></li>
+                            ))}
+                            {group.title === 'WebUtilsPro' && (
+                                <li><ReportIssueLink className={`${linkClass} cursor-pointer`}>Report a problem</ReportIssueLink></li>
+                            )}
+                        </ul>
+                    </div>
+                ))}
+            </div>
+            <div className="container-custom border-t border-white/15 py-6 text-sm text-[#c5cde4]">
+                © {new Date().getFullYear()} Vivek Dhiman. All rights reserved.
             </div>
         </footer>
     );

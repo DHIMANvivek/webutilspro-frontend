@@ -144,7 +144,7 @@ export default function JwtHashTool() {
                                     onClick={() => copyText(JSON.stringify(decodedJwt.header, null, 2))}
                                     className="text-sm text-primary-600 hover:text-primary-700"
                                 >
-                                    📋 Copy
+                                    Copy
                                 </button>
                             </div>
                             <pre className="bg-white p-3 rounded border border-blue-100 overflow-x-auto">
@@ -159,7 +159,7 @@ export default function JwtHashTool() {
                                     onClick={() => copyText(JSON.stringify(decodedJwt.payload, null, 2))}
                                     className="text-sm text-primary-600 hover:text-primary-700"
                                 >
-                                    📋 Copy
+                                    Copy
                                 </button>
                             </div>
                             <pre className="bg-white p-3 rounded border border-green-100 overflow-x-auto">
@@ -225,7 +225,7 @@ export default function JwtHashTool() {
                                 onClick={() => copyText(hashOutput)}
                                 className="text-sm text-primary-600 hover:text-primary-700"
                             >
-                                📋 Copy
+                                Copy
                             </button>
                         </div>
                         <code className="text-sm font-mono text-gray-900 break-all block bg-white p-3 rounded">

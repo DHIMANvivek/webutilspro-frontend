@@ -23,12 +23,12 @@ export const metadata = genMeta({
 const jsonLd = generateToolSchema({
     name: 'Collaborative Sketch Board',
     description: 'A free, real-time online whiteboard for instant collaboration and sketching.',
-    url: 'https://webutilspro.com/tools/sketch-board'
+    url: '/tools/sketch-board'
 });
 
 export default function SketchBoardPage() {
     return (
-        <div className="min-h-screen bg-[#111827] dark">
+        <div className="min-h-screen bg-[#111827] dark [&_nav_*]:!text-slate-300">
             <div className="container mx-auto px-4 py-8">
                 <script
                     type="application/ld+json"

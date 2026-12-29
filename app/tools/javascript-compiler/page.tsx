@@ -65,7 +65,9 @@ export default function JavaScriptCompilerPage() {
             relatedTools={relatedTools}
             schema={[toolSchema, faqSchema]}
         >
-            <section className="card mb-8">
+            <JavaScriptCompiler />
+
+            <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">
                     Online JavaScript Compiler Built for Real Debugging
                 </h2>
@@ -81,8 +83,6 @@ export default function JavaScriptCompilerPage() {
                     utility functions.
                 </p>
             </section>
-
-            <JavaScriptCompiler />
 
             <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">

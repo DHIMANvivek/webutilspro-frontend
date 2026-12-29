@@ -4,7 +4,7 @@ import TranscriptGenerator from '@/components/tools/TranscriptGenerator';
 import ToolLayout from '@/components/ToolLayout';
 
 export const metadata: Metadata = {
-    title: 'Real-Time Transcript Generator | WebUtilsPro',
+    title: 'Real-Time Transcript Generator',
     description: 'Free browser-based speech-to-text tool. Transcribe audio from your microphone in real-time with zero server data transfer. Secure and private.',
     keywords: 'speech to text, transcript generator, real time transcription, web speech api, privacy first speech tool',
 };

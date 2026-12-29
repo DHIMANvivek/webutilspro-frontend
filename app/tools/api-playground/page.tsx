@@ -63,20 +63,20 @@ export default function APIPlaygroundPage() {
 
             <section className="mt-10">
                 <div className="mb-6">
-                    <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-neutral-500">
+                    <div className="text-xs font-medium text-muted">
                         Why developers use it
                     </div>
-                    <h2 className="mt-2 text-3xl font-semibold text-neutral-950">API testing without the visual noise.</h2>
+                    <h2 className="mt-2 text-3xl font-semibold text-ink">API testing without the visual noise.</h2>
                 </div>
 
-                <div className="grid gap-px border border-neutral-900/15 bg-neutral-900/15 md:grid-cols-3">
+                <div className="grid gap-px border border-line bg-line md:grid-cols-3">
                     {features.map((feature) => {
                         const Icon = feature.icon;
                         return (
-                            <div key={feature.title} className="bg-[#fbfbf4] p-5">
+                            <div key={feature.title} className="bg-surface p-5">
                                 <Icon className="h-5 w-5 text-neutral-900" />
-                                <h3 className="mt-5 text-lg font-semibold text-neutral-950">{feature.title}</h3>
-                                <p className="mt-3 text-sm leading-6 text-neutral-600">{feature.description}</p>
+                                <h3 className="mt-5 text-lg font-semibold text-ink">{feature.title}</h3>
+                                <p className="mt-3 text-sm leading-6 text-muted">{feature.description}</p>
                             </div>
                         );
                     })}

@@ -214,28 +214,17 @@ type UserSettings {
                 <div className="flex items-center gap-6 relative z-10">
                     <div className="flex items-center gap-2 px-3 py-1 bg-white/10 rounded-full border border-white/10 backdrop-blur-md">
                         <Cpu className="w-3.5 h-3.5 text-indigo-200" />
-                        <span className="text-[10px] font-black uppercase tracking-widest">Engine: V3.2 Stable</span>
+                        <span className="text-[10px] font-black uppercase tracking-widest">Ready</span>
                     </div>
                     <div className="flex items-center gap-2">
                         <Globe className="w-4 h-4 text-indigo-300" />
-                        <span className="text-xs font-bold tracking-tight">Enterprise Schema Factory</span>
+                        <span className="text-xs font-bold tracking-tight">Schema Factory</span>
                     </div>
                 </div>
                 <div className="flex items-center gap-8 relative z-10">
                     <div className="flex flex-col items-end">
                         <span className="text-[8px] font-black uppercase tracking-[0.2em] text-indigo-200 opacity-70">Processing Time</span>
                         <span className="text-sm font-black mono">{perfMetric}ms</span>
-                    </div>
-                    <div className="w-px h-8 bg-white/20"></div>
-                    <div className="flex items-center gap-3">
-                        <div className="flex -space-x-2">
-                            {[1, 2, 3].map(i => (
-                                <div key={i} className="w-8 h-8 rounded-full border-2 border-indigo-600 bg-slate-200 flex items-center justify-center overflow-hidden">
-                                    <img src={`https://i.pravatar.cc/100?img=${i + 10}`} alt="user" className="w-full h-full object-cover" />
-                                </div>
-                            ))}
-                        </div>
-                        <span className="text-[10px] font-black uppercase tracking-widest">+1.2k today</span>
                     </div>
                 </div>
             </div>

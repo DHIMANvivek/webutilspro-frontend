@@ -12,10 +12,10 @@ export const metadata: Metadata = {
 
 export default function TailwindFactoryPage() {
     return (
-        <main className="min-h-screen bg-[#fafafa]">
+        <main className="min-h-screen bg-canvas">
 
 
-            <div className="pt-32 pb-24 container-custom relative overflow-hidden">
+            <div className="pt-10 pb-20 container-custom relative overflow-hidden">
                 {/* Background Decor */}
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full pointer-events-none opacity-40">
                     <div className="absolute top-20 left-1/4 w-96 h-96 bg-indigo-200/30 rounded-full blur-[120px]"></div>
@@ -32,10 +32,6 @@ export default function TailwindFactoryPage() {
                 </div>
 
                 <div className="relative z-10 max-w-5xl mx-auto text-center mb-20 px-4">
-                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-600 text-[11px] font-black uppercase tracking-widest mb-6 animate-in fade-in slide-in-from-bottom-2">
-                        <Palette size={14} />
-                        Professional Series
-                    </div>
                     <h1 className="text-5xl md:text-7xl font-black text-slate-900 mb-8 tracking-tighter leading-[0.9]">
                         Tailwind <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-emerald-500 to-indigo-600 animate-gradient">Design Factory</span>
                     </h1>

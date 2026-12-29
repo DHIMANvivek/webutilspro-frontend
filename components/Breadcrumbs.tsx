@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ChevronRight, Home } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 
 interface BreadcrumbItem {
     name: string;
@@ -7,33 +7,18 @@ interface BreadcrumbItem {
     icon?: React.ReactNode;
 }
 
-interface BreadcrumbsProps {
-    items: BreadcrumbItem[];
-}
-
-export default function Breadcrumbs({ items }: BreadcrumbsProps) {
+export default function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
     return (
-        <nav className="relative z-10 mb-8">
-            <ol className="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-2 font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-500 md:pb-0">
-                <li className="flex items-center">
-                    <Link href="/" className="flex items-center gap-1 transition-colors hover:text-neutral-950">
-                        <Home className="h-3.5 w-3.5" />
-                        <span>Home</span>
-                    </Link>
-                </li>
+        <nav className="relative z-10 mb-4" aria-label="Breadcrumb">
+            <ol className="flex items-center gap-1.5 overflow-hidden whitespace-nowrap text-sm text-muted">
+                <li><Link href="/" className="hover:text-ink hover:underline">Home</Link></li>
                 {items.map((item, index) => (
-                    <li key={index} className="flex items-center gap-2">
-                        <ChevronRight className="h-4 w-4 flex-shrink-0 text-neutral-400" />
+                    <li key={item.name} className={`flex items-center gap-1.5 ${index === items.length - 1 ? 'min-w-0' : ''}`}>
+                        <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         {index === items.length - 1 ? (
-                            <span className="font-bold text-neutral-950">{item.name}</span>
+                            <span className="truncate text-ink" aria-current="page">{item.name}</span>
                         ) : (
-                            <Link
-                                href={item.href}
-                                className="flex items-center gap-1 transition-colors hover:text-neutral-950"
-                            >
-                                {item.icon}
-                                <span>{item.name}</span>
-                            </Link>
+                            <Link href={item.href} className="hover:text-ink hover:underline">{item.name}</Link>
                         )}
                     </li>
                 ))}

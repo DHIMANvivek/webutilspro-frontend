@@ -154,7 +154,7 @@ export default function GitInsightsClient() {
                         Unlock Your Repository Insights
                     </h2>
                     <p className="text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-                        Analyze commit quality, visualize git graphs, and track productivity across **GitHub** and **GitLab**.
+                        Analyze commit quality, visualize git graphs, and track productivity across GitHub and GitLab.
                     </p>
                 </div>
 

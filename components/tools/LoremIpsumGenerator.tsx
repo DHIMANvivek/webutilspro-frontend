@@ -127,7 +127,7 @@ export default function LoremIpsumGenerator() {
 
                 {/* Generate Button */}
                 <button onClick={generate} className="btn-primary w-full md:w-auto mb-4">
-                    📝 Generate Lorem Ipsum
+                    Generate Lorem Ipsum
                 </button>
 
                 {/* Results */}
@@ -136,7 +136,7 @@ export default function LoremIpsumGenerator() {
                         <div className="flex items-center justify-between mb-2">
                             <h3 className="text-sm font-medium text-gray-700">Generated Text</h3>
                             <button onClick={copyText} className="btn-secondary text-sm">
-                                📋 Copy
+                                Copy
                             </button>
                         </div>
                         <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 whitespace-pre-wrap font-serif text-gray-700 leading-relaxed max-h-96 overflow-y-auto">

@@ -22,7 +22,9 @@ export default function ImageCompressorPage() {
             description="Compress images to reduce file size without losing quality. Perfect for web optimization and faster loading times."
             relatedTools={relatedTools}
         >
-            <section className="card mb-8">
+            <ImageCompressor />
+
+            <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">
                     Why Compress Images?
                 </h2>
@@ -33,8 +35,6 @@ export default function ImageCompressorPage() {
                     All compression happens in your browser - your images are never uploaded to any server, ensuring complete privacy and security. You can compress multiple images at once and choose custom quality settings for each project's needs.
                 </p>
             </section>
-
-            <ImageCompressor />
 
             <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">

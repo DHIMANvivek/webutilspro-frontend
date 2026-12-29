@@ -27,7 +27,9 @@ export default function CodeFormatterPage() {
             description="Beautify and format your code with support for JavaScript, HTML, CSS, JSON, and SQL."
             relatedTools={relatedTools}
         >
-            <section className="card mb-8">
+            <CodeFormatter />
+
+            <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">
                     What is the Code Formatter?
                 </h2>
@@ -38,8 +40,6 @@ export default function CodeFormatterPage() {
                     Supporting multiple languages including JavaScript, HTML, CSS, JSON, and SQL, this tool is perfect for developers who need to quickly clean up code from various sources. All formatting happens in your browser, so your code stays private and secure.
                 </p>
             </section>
-
-            <CodeFormatter />
 
             <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">

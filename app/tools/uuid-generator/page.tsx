@@ -22,7 +22,9 @@ export default function UuidGeneratorPage() {
             description="Generate universally unique identifiers (UUIDs) instantly. Perfect for database keys, session IDs, and unique identifiers."
             relatedTools={relatedTools}
         >
-            <section className="card mb-8">
+            <UuidGenerator />
+
+            <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">
                     What is a UUID/GUID?
                 </h2>
@@ -33,8 +35,6 @@ export default function UuidGeneratorPage() {
                     Our UUID generator creates Version 4 UUIDs using cryptographically strong random numbers. Each UUID consists of 32 hexadecimal digits displayed in five groups separated by hyphens (8-4-4-4-12), for example: 550e8400-e29b-41d4-a716-446655440000.
                 </p>
             </section>
-
-            <UuidGenerator />
 
             <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">

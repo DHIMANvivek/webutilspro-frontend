@@ -22,7 +22,9 @@ export default function UrlEncoderPage() {
             description="Encode URLs to safe format or decode encoded URLs back to readable text. Real-time conversion."
             relatedTools={relatedTools}
         >
-            <section className="card mb-8">
+            <UrlTool />
+
+            <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">
                     What is URL Encoding?
                 </h2>
@@ -33,8 +35,6 @@ export default function UrlEncoderPage() {
                     This tool provides instant bidirectional conversion - encode readable URLs to safe format or decode percent-encoded URLs back to human-readable text.
                 </p>
             </section>
-
-            <UrlTool />
         </ToolLayout>
     );
 }

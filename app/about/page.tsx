@@ -40,31 +40,31 @@ export default function AboutPage() {
             <section className="wup-page-hero">
                 <div className="container-custom">
                     <div className="grid gap-10 lg:grid-cols-[320px_1fr] lg:items-center">
-                        <div className="border border-neutral-900/15 bg-[#fbfbf4] p-4 shadow-[10px_12px_0_rgba(20,20,15,0.1)]">
-                            <div className="aspect-square overflow-hidden border border-neutral-900/15 bg-neutral-900/10">
+                        <div className="border border-line bg-surface p-4 shadow-sm">
+                            <div className="aspect-square overflow-hidden border border-line bg-neutral-900/10">
                                 <img src={profileImage} alt="Vivek Dhiman" className="h-full w-full object-cover" />
                             </div>
                         </div>
 
                         <div>
                             <div className="wup-kicker">Founder & Builder</div>
-                            <h1 className="mt-5 max-w-3xl text-5xl font-semibold leading-tight tracking-normal md:text-7xl">
+                            <h1 className="mt-5 max-w-3xl wup-title">
                                 Vivek Dhiman
                             </h1>
-                            <p className="mt-5 max-w-3xl text-lg leading-8 text-neutral-600 md:text-xl">
+                            <p className="mt-5 max-w-3xl text-lg leading-8 text-muted md:text-xl">
                                 Software developer building practical web utilities as a hobby project for developers who enjoy learning, shipping, and solving real workflow problems.
                             </p>
 
-                            <div className="mt-8 grid max-w-xl gap-px border border-neutral-900/15 bg-neutral-900/15 sm:grid-cols-2">
-                                <div className="bg-[#fbfbf4] p-5">
-                                    <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-neutral-500">Focus</div>
+                            <div className="mt-8 grid max-w-xl gap-px border border-line bg-line sm:grid-cols-2">
+                                <div className="bg-surface p-5">
+                                    <div className="text-xs font-medium text-muted">Focus</div>
                                     <div className="mt-2 text-2xl font-semibold">Practical utilities</div>
-                                    <p className="mt-2 text-sm leading-6 text-neutral-600">Small tools that solve real developer workflow problems.</p>
+                                    <p className="mt-2 text-sm leading-6 text-muted">Small tools that solve real developer workflow problems.</p>
                                 </div>
-                                <div className="bg-[#fbfbf4] p-5">
-                                    <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-neutral-500">Approach</div>
+                                <div className="bg-surface p-5">
+                                    <div className="text-xs font-medium text-muted">Approach</div>
                                     <div className="mt-2 text-2xl font-semibold">Built with care</div>
-                                    <p className="mt-2 text-sm leading-6 text-neutral-600">Fast, simple, and privacy-conscious wherever possible.</p>
+                                    <p className="mt-2 text-sm leading-6 text-muted">Fast, simple, and privacy-conscious wherever possible.</p>
                                 </div>
                             </div>
                         </div>
@@ -75,7 +75,7 @@ export default function AboutPage() {
             <section className="wup-section">
                 <div className="container-custom grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
                     <div>
-                        <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-neutral-500">Why WebUtilsPro exists</div>
+                        <div className="text-xs font-medium text-muted">Why WebUtilsPro exists</div>
                         <h2 className="mt-3 text-3xl font-semibold md:text-4xl">Fast tools for curious builders.</h2>
                     </div>
                     <div className="wup-prose">
@@ -91,24 +91,24 @@ export default function AboutPage() {
 
             <section className="wup-page-hero">
                 <div className="container-custom">
-                    <div className="grid gap-px border border-neutral-900/15 bg-neutral-900/15 md:grid-cols-2">
+                    <div className="grid gap-px border border-line bg-line md:grid-cols-2">
                         {principles.map((point) => {
                             const Icon = point.icon;
                             return (
-                                <div key={point.title} className="bg-[#fbfbf4] p-6">
+                                <div key={point.title} className="bg-surface p-6">
                                     <Icon className="h-6 w-6 text-neutral-900" />
-                                    <h3 className="mt-6 text-xl font-semibold text-neutral-950">{point.title}</h3>
-                                    <p className="mt-3 text-sm leading-6 text-neutral-600">{point.description}</p>
+                                    <h3 className="mt-6 text-xl font-semibold text-ink">{point.title}</h3>
+                                    <p className="mt-3 text-sm leading-6 text-muted">{point.description}</p>
                                 </div>
                             );
                         })}
                     </div>
 
-                    <div className="mt-10 flex flex-col justify-between gap-4 border border-neutral-900/15 bg-[#fbfbf4] p-5 md:flex-row md:items-center">
-                        <p className="max-w-2xl text-sm leading-6 text-neutral-600">
+                    <div className="mt-10 flex flex-col justify-between gap-4 border border-line bg-surface p-5 md:flex-row md:items-center">
+                        <p className="max-w-2xl text-sm leading-6 text-muted">
                             Have an idea for a useful developer tool? Share what would help your workflow.
                         </p>
-                        <Link href="/contact" className="inline-flex h-11 items-center gap-2 border border-neutral-950 bg-neutral-950 px-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-white">
+                        <Link href="/contact" className="inline-flex h-11 items-center gap-2 border border-accent bg-accent px-4 text-sm font-semibold text-white">
                             Contact
                             <ArrowRight className="h-4 w-4" />
                         </Link>

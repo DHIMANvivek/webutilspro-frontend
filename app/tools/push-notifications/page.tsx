@@ -4,7 +4,7 @@ import { Bell, Rocket, Code2, Users, BarChart3, Globe, Zap, Shield, ArrowRight, 
 import Breadcrumbs from '@/components/Breadcrumbs';
 
 export const metadata: Metadata = {
-    title: 'Push Notification Manager - WebUtilsPro',
+    title: 'Push Notification Manager',
     description: 'Add web push notifications to your website in minutes. Manage subscribers, send notifications, and track analytics all from one powerful dashboard.',
     keywords: 'push notifications, web push, FCM, Firebase Cloud Messaging, notification service, browser notifications, developer tools',
 };

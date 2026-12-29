@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Shareable Sketch Board | WebUtilsPro',
+    title: 'Shareable Sketch Board',
     description: 'A real-time collaborative whiteboard for sketching ideas with others.',
     keywords: ['whiteboard', 'sketch', 'drawing', 'collaboration', 'real-time', 'canvas'],
 };

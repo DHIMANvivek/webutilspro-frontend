@@ -22,7 +22,9 @@ export default function JwtDecoderPage() {
             description="Decode JWT tokens to view headers and payloads. Generate cryptographic hashes with SHA-1, SHA-256, or SHA-512."
             relatedTools={relatedTools}
         >
-            <section className="card mb-8">
+            <JwtHashTool />
+
+            <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">
                     JWT Decoder & Hash Generator
                 </h2>
@@ -33,8 +35,6 @@ export default function JwtDecoderPage() {
                     The hash generator creates cryptographic hashes using SHA-1, SHA-256, or SHA-512 algorithms. Use it for data integrity verification, creating checksums, or generating unique identifiers. All operations are performed securely in your browser.
                 </p>
             </section>
-
-            <JwtHashTool />
         </ToolLayout>
     );
 }

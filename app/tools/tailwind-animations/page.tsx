@@ -20,7 +20,7 @@ export const metadata = genMeta({
 const jsonLd = generateToolSchema({
     name: 'Tailwind Animation Playground',
     description: 'A visual laboratory for modern Tailwind CSS animations. Design and export premium UI interactions.',
-    url: 'https://webutilspro.com/tools/tailwind-animations'
+    url: '/tools/tailwind-animations'
 });
 
 export default function TailwindAnimationsPage() {

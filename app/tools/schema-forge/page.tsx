@@ -3,7 +3,7 @@ import SchemaForge from '@/components/tools/SchemaForge';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Schema-Forge | JSON to Fullstack Architect | WebUtilsPro',
+    title: 'Schema-Forge | JSON to Fullstack Architect',
     description: 'Transform raw JSON into production-ready software components. Generate TypeScript interfaces, Zod schemas, Database models, and Mock data in seconds.',
     keywords: ['JSON to Typescript', 'JSON to Zod', 'Database Schema Generator', 'Mock Data Generator', 'Prisma Mongoose Typescript', 'Developer Tools'],
     openGraph: {

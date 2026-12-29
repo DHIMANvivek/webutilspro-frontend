@@ -550,7 +550,7 @@ return { total, itemCount: cart.length };`);
                         <span className="h-3 w-3 rounded-full bg-[#ffbd2e]" />
                         <span className="h-3 w-3 rounded-full bg-[#28c840]" />
                         <span className="ml-3 hidden text-slate-400 sm:inline">WebUtilsPro</span>
-                        <span className="hidden text-slate-600 sm:inline">/</span>
+                        <span className="hidden text-slate-400 sm:inline">/</span>
                         <span>script.js</span>
                     </div>
                     <div className="hidden items-center gap-4 text-[11px] uppercase text-slate-500 sm:flex">
