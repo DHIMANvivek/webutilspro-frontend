@@ -11,7 +11,7 @@ const graphite = {
     600: '#4a5d57', 700: '#374742', 800: '#22302c', 900: '#11201c', 950: '#0a1512',
 };
 
-const fontStack = ['var(--font-recursive)', 'system-ui', 'sans-serif'].join(', ');
+const fontStack = ['"Recursive Extra"', 'var(--font-recursive)', 'system-ui', 'sans-serif'].join(', ');
 
 const config: Config = {
     darkMode: 'class',
@@ -40,7 +40,7 @@ const config: Config = {
                 // One variable font does all three jobs: MONO makes it a code face, CASL gives headings their hand-lettered shape.
                 sans: [fontStack, { fontVariationSettings: '"MONO" 0, "CASL" 0' }],
                 display: [fontStack, { fontVariationSettings: '"MONO" 0, "CASL" 1' }],
-                mono: ['var(--font-recursive), ui-monospace, Menlo, monospace', { fontVariationSettings: '"MONO" 1, "CASL" 0' }],
+                mono: ['"Recursive Extra", var(--font-recursive), ui-monospace, Menlo, monospace', { fontVariationSettings: '"MONO" 1, "CASL" 0' }],
             },
             boxShadow: {
                 sheet: '0 1px 0 rgb(17 32 28 / 0.06), 0 18px 36px -22px rgb(8 47 41 / 0.55)',
