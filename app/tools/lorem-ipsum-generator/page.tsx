@@ -22,7 +22,9 @@ export default function LoremIpsumPage() {
             description="Generate placeholder Lorem Ipsum text for your design projects. Fast, customizable, and free."
             relatedTools={relatedTools}
         >
-            <section className="card mb-8">
+            <LoremIpsumGenerator />
+
+            <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">
                     What is Lorem Ipsum?
                 </h2>
@@ -33,8 +35,6 @@ export default function LoremIpsumPage() {
                     Using Lorem Ipsum is standard practice in the design industry because it has a more-or-less normal distribution of letters, making it look like readable English. This helps clients and stakeholders visualize the final product without getting caught up in the actual content during the design phase.
                 </p>
             </section>
-
-            <LoremIpsumGenerator />
 
             <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">

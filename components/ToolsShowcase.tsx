@@ -41,15 +41,6 @@ import {
 const FEATURED_TOOLS = [
 
     {
-        id: 'cloud-lab',
-        name: 'Cloud Lab',
-        description: 'Managed AWS-style workflows in WebUtilsPro.',
-        href: '/tools/cloud-lab',
-        icon: Cloud,
-        color: 'text-slate-700',
-        bg: 'bg-slate-700/10'
-    },
-    {
         id: 'readme-architect',
         name: 'Readme.md Architect',
         description: 'Drag & drop GitHub profile builder.',
@@ -486,9 +477,9 @@ export default function ToolsShowcase() {
         return (
             <button
                 onClick={() => setIsMinimized(false)}
-                className="fixed bottom-5 right-5 z-40 border border-neutral-900 bg-[#fbff5d] p-3 shadow-[4px_4px_0_rgba(20,20,15,0.22)] transition-transform hover:-translate-y-0.5 group hidden md:block"
+                className="fixed bottom-5 right-5 z-40 border border-neutral-900 bg-accent-soft p-3 shadow-sm transition-transform hover:-translate-y-0.5 group hidden md:block"
             >
-                <Maximize2 className="w-5 h-5 text-neutral-950" />
+                <Maximize2 className="w-5 h-5 text-ink" />
             </button>
         );
     }
@@ -497,16 +488,16 @@ export default function ToolsShowcase() {
 
     return (
         <div className="fixed bottom-5 right-5 z-40 w-72 animate-in fade-in duration-500 hidden md:block">
-            <div className="relative group overflow-hidden border border-neutral-900/25 bg-[#fbfbf4]/92 shadow-[8px_10px_0_rgba(20,20,15,0.12)] backdrop-blur-md">
+            <div className="relative group overflow-hidden border border-line bg-surface shadow-sm backdrop-blur-md">
                 {/* Header */}
-                <div className="flex items-center justify-between border-b border-neutral-900/15 bg-[#fbff5d]/45 p-3">
+                <div className="flex items-center justify-between border-b border-line bg-accent-soft p-3">
                     <div className="flex items-center gap-2">
                         {insightData ? (
                             <Lightbulb className="w-3.5 h-3.5 text-neutral-800" />
                         ) : (
                             <Sparkles className="w-3.5 h-3.5 text-neutral-800" />
                         )}
-                        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-neutral-700">
+                        <span className="text-sm font-semibold text-neutral-700">
                             {insightData ? 'Current Tool Info' : 'Featured Discovery'}
                         </span>
                     </div>
@@ -515,13 +506,13 @@ export default function ToolsShowcase() {
                             onClick={() => setIsMinimized(true)}
                             className="p-1 transition-colors hover:bg-neutral-900/10"
                         >
-                            <Minus className="w-3 h-3 text-neutral-600" />
+                            <Minus className="w-3 h-3 text-muted" />
                         </button>
                         <button
                             onClick={() => setIsVisible(false)}
                             className="p-1 transition-colors hover:bg-neutral-900/10"
                         >
-                            <X className="w-3 h-3 text-neutral-600" />
+                            <X className="w-3 h-3 text-muted" />
                         </button>
                     </div>
                 </div>
@@ -531,14 +522,14 @@ export default function ToolsShowcase() {
                     {insightData ? (
                         <div className="space-y-3">
                             <div className="flex items-center gap-3">
-                                <div className="flex h-8 w-8 items-center justify-center border border-neutral-900/15 bg-white">
+                                <div className="flex h-8 w-8 items-center justify-center border border-line bg-white">
                                     <insightData.icon className="w-4 h-4 text-neutral-800" />
                                 </div>
                                 <h4 className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-neutral-900">{insightData.title}</h4>
                             </div>
                             <ul className="space-y-2">
                                 {insightData.features.map((f, i) => (
-                                    <li key={i} className="flex items-center gap-2 text-[10px] font-medium text-neutral-600">
+                                    <li key={i} className="flex items-center gap-2 text-[10px] font-medium text-muted">
                                         <div className="w-1 h-1 rounded-full bg-neutral-900" />
                                         {f}
                                     </li>
@@ -548,15 +539,15 @@ export default function ToolsShowcase() {
                     ) : (
                         <>
                             <div className="flex items-start gap-4 mb-4">
-                                <div className="relative flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden border border-neutral-900/15 bg-white transition-all duration-500">
+                                <div className="relative flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden border border-line bg-white transition-all duration-500">
                                     {(() => {
                                         const ToolIcon = mergedFeatured[currentIndex].icon;
                                         return <ToolIcon className="w-5 h-5 text-neutral-800" />;
                                     })()}
                                 </div>
                                 <div className="min-w-0">
-                                    <h4 className="text-sm font-bold text-neutral-950 truncate leading-tight mb-1">{mergedFeatured[currentIndex].name}</h4>
-                                    <p className="text-[11px] text-neutral-600 font-medium line-clamp-2 leading-tight text-left">
+                                    <h4 className="text-sm font-bold text-ink truncate leading-tight mb-1">{mergedFeatured[currentIndex].name}</h4>
+                                    <p className="text-[11px] text-muted font-medium line-clamp-2 leading-tight text-left">
                                         {mergedFeatured[currentIndex].description}
                                     </p>
                                 </div>
@@ -566,13 +557,13 @@ export default function ToolsShowcase() {
                                 <div className="flex gap-1.5 align-middle">
                                     <button
                                         onClick={prevSlide}
-                                        className="border border-neutral-900/15 p-1.5 transition-colors hover:bg-[#fbff5d]/45"
+                                        className="border border-line p-1.5 transition-colors hover:bg-accent-soft"
                                     >
                                         <ChevronLeft className="w-3.5 h-3.5 text-neutral-700" />
                                     </button>
                                     <button
                                         onClick={nextSlide}
-                                        className="border border-neutral-900/15 p-1.5 transition-colors hover:bg-[#fbff5d]/45"
+                                        className="border border-line p-1.5 transition-colors hover:bg-accent-soft"
                                     >
                                         <ChevronRight className="w-3.5 h-3.5 text-neutral-700" />
                                     </button>
@@ -580,7 +571,7 @@ export default function ToolsShowcase() {
 
                                 <button
                                     onClick={() => router.push(mergedFeatured[currentIndex].href)}
-                                    className="flex-1 border border-neutral-900 bg-[#fbff5d] py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-950 transition-colors hover:bg-[#ffff8f]"
+                                    className="flex-1 border border-neutral-900 bg-accent-soft py-1.5 text-sm font-semibold text-ink transition-colors hover:bg-accent-soft"
                                 >
                                     Try Now
                                 </button>

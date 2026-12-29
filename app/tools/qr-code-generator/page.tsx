@@ -22,7 +22,9 @@ export default function QRCodeGeneratorPage() {
             description="Create custom QR codes for URLs, text, and more. Customize colors, adjust size, and download instantly."
             relatedTools={relatedTools}
         >
-            <section className="card mb-8">
+            <QRCodeGenerator />
+
+            <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">
                     What is a QR Code Generator?
                 </h2>
@@ -33,8 +35,6 @@ export default function QRCodeGeneratorPage() {
                     Perfect for sharing website links, creating business cards, event tickets, product labels, or any situation where you need to quickly share information that can be scanned with a smartphone camera. Customize the appearance to match your brand while maintaining scannability.
                 </p>
             </section>
-
-            <QRCodeGenerator />
         </ToolLayout>
     );
 }

@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { Clock, Calendar, Globe, Copy, Check, ArrowRight } from 'lucide-react';
 
 export default function TimestampConverterClient() {
-    const [currentTime, setCurrentTime] = useState(Date.now());
+    const [currentTime, setCurrentTime] = useState(0);
     const [inputValue, setInputValue] = useState('');
     const [inputFormat, setInputFormat] = useState<'unix' | 'iso'>('unix');
     const [parsedDate, setParsedDate] = useState<Date | null>(null);
@@ -12,6 +12,8 @@ export default function TimestampConverterClient() {
 
     // Update current time every second
     useEffect(() => {
+        // Set in the browser only, so the server and browser never render different times.
+        setCurrentTime(Date.now());
         const interval = setInterval(() => setCurrentTime(Date.now()), 1000);
         return () => clearInterval(interval);
     }, []);

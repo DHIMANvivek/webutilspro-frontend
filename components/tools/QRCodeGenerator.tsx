@@ -210,9 +210,9 @@ export default function QRCodeGenerator() {
             <div className="card">
                 <div className="flex items-center justify-between mb-4">
                     <header>
-                        <h1 className="text-2xl font-bold text-gray-900 underline decoration-blue-500 decoration-4 underline-offset-8">
+                        <h2 className="text-2xl font-bold text-gray-900">
                             Professional QR Code Generator
-                        </h1>
+                        </h2>
                         <p className="text-sm text-slate-500 mt-2">Generate free, secure QR codes for URLs, Text, Image, WiFi & more.</p>
                     </header>
                     <button onClick={loadExample} className="btn-secondary text-sm">

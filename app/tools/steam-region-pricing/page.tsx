@@ -1,122 +1,188 @@
-import React from 'react';
 import { Metadata } from 'next';
+import Link from 'next/link';
 import SteamPricingClient from '@/components/tools/SteamPricing/SteamPricingClient';
-import { Globe, TrendingDown, DollarSign, LayoutGrid } from 'lucide-react';
 import ToolContentSection from '@/components/shared/ToolContentSection';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import RelatedTools from '@/components/RelatedTools';
+import { getGamePrices, getRegionIndex, POPULAR_GAMES, REGIONS, REGION_BY_CODE, type RegionIndexRow } from '@/lib/steam';
+import { generateBreadcrumb, SITE_URL } from '@/lib/seo';
+
+const PATH = '/tools/steam-region-pricing';
+
+// Refresh the prices built into the page every 3 hours.
+export const revalidate = 10800;
 
 export const metadata: Metadata = {
-    title: 'Steam Regional Price Checker | Global Game Comparison',
-    description: 'Compare Steam game prices across Argentina, Turkey, USA, and Europe instantly. Visualize Purchasing Power Parity and find global deals.',
-    keywords: 'steam price history, steamdb alternative, steam regional pricing, cheap steam games, steam turkey price, steam argentina price',
+    title: 'Steam Prices by Country: Regional Price Checker',
+    description: `Compare Steam prices by country for any game. See the price in ${REGIONS.length} regional stores, including Argentina and Turkey, converted to USD with daily exchange rates.`,
+    keywords: 'steam prices by country, steam regional pricing, steam price comparison by country, steam region prices, cheapest steam region, steam turkey price, steam argentina price',
+    alternates: { canonical: PATH },
+    openGraph: {
+        type: 'website',
+        siteName: 'WebUtilsPro',
+        url: PATH,
+        title: 'Steam Prices by Country',
+        description: `Compare any Steam game's price across ${REGIONS.length} regional stores.`,
+        images: ['/og-image.png'],
+    },
 };
 
-export default function SteamPricingPage() {
-    return (
-        <main className="min-h-screen bg-[#f8fafc]">
-            <div className="pt-32 pb-24 container-custom">
-                <div className="max-w-5xl mx-auto px-4 mb-8">
-                    <Breadcrumbs
-                        items={[
-                            { name: 'Tools', href: '/#tools', icon: <LayoutGrid className="w-3.5 h-3.5" /> },
-                            { name: 'Steam Pricing Map', href: '/tools/steam-region-pricing' },
-                        ]}
-                    />
-                </div>
+const versusUs = (ratio: number) => {
+    const percent = Math.round((ratio - 1) * 100);
+    if (percent === 0) return 'Same as US';
+    return percent < 0 ? `${-percent}% cheaper` : `${percent}% dearer`;
+};
 
-                <div className="relative z-10 max-w-5xl mx-auto text-center mb-16 px-4">
-                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 border border-blue-100 text-blue-600 text-[11px] font-black uppercase tracking-widest mb-6 animate-in fade-in slide-in-from-bottom-2">
-                        <Globe size={14} />
-                        Global Market Analysis
-                    </div>
-                    <h1 className="text-5xl md:text-7xl font-black text-slate-900 mb-8 tracking-tighter leading-[0.9]">
-                        Steam <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-cyan-500 animate-gradient">Global Pricing</span> Map
-                    </h1>
-                    <p className="text-lg md:text-xl text-slate-600 font-medium max-w-2xl mx-auto mb-10 leading-relaxed">
-                        Games cost different amounts in different countries. We track the price of any Steam game across 30+ global regions to visualize the spread.
+const versusUsSentence = (row?: RegionIndexRow) => {
+    if (!row) return '';
+    const percent = Math.round((row.ratio - 1) * 100);
+    const name = REGION_BY_CODE[row.code].name;
+    if (percent === 0) return ` Across the popular games we track, ${name} currently averages about the same as the US.`;
+    return ` Across the popular games we track, ${name} currently averages ${Math.abs(percent)}% ${percent < 0 ? 'less' : 'more'} than the US.`;
+};
+
+export default async function SteamPricingPage() {
+    const initialGame = POPULAR_GAMES[0];
+    const [initialData, index] = await Promise.all([getGamePrices(initialGame.id), getRegionIndex()]);
+
+    // Only rank regions where most of the popular games are sold.
+    const ranked = index.rows.filter((row) => row.games >= 6);
+    const row = (code: string) => index.rows.find((item) => item.code === code);
+    const cheapest = ranked.slice(0, 3).map((item) => REGION_BY_CODE[item.code].name);
+
+    return (
+        <div className="wup-page-shell">
+            <section className="wup-page-hero">
+                <div className="container-custom">
+                    <Breadcrumbs items={[{ name: 'Tools', href: '/#tools' }, { name: 'Steam prices by country', href: PATH }]} />
+                    <h1 className="wup-title">Steam Global Pricing Map</h1>
+                    <p className="wup-lead">
+                        Games cost different amounts in different countries. Compare Steam prices by country for any game, across {REGIONS.length} regional stores.
                     </p>
                 </div>
+            </section>
 
-                {/* Tool Interface */}
-                <div id="pricing-explorer" className="relative z-10 mb-24">
-                    <SteamPricingClient />
-                </div>
+            <section id="pricing-explorer" className="container-custom py-6 md:py-8">
+                <SteamPricingClient popular={POPULAR_GAMES} initialGame={initialGame} initialData={initialData} />
+            </section>
 
-                {/* SEO Content */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-24">
-                    <div className="p-8 bg-white rounded-3xl border border-slate-100 shadow-sm">
-                        <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center mb-6">
-                            <DollarSign size={24} />
-                        </div>
-                        <h3 className="text-xl font-black text-slate-900 mb-3">Live Currency Conversion</h3>
-                        <p className="text-slate-600 text-sm leading-relaxed">
-                            We automatically convert prices from Rubles, Lira, Yuan, and Rupees into USD so you can make direct apple-to-apple comparisons.
-                        </p>
-                    </div>
-                    <div className="p-8 bg-white rounded-3xl border border-slate-100 shadow-sm">
-                        <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center mb-6">
-                            <TrendingDown size={24} />
-                        </div>
-                        <h3 className="text-xl font-black text-slate-900 mb-3">Find the Gap</h3>
-                        <p className="text-slate-600 text-sm leading-relaxed">
-                            Discover the difference between "Tier 1" economies (USA, Zurich) and "Tier 3" pricing regions (LATAM, MENA) instantly.
-                        </p>
-                    </div>
-                    <div className="p-8 bg-white rounded-3xl border border-slate-100 shadow-sm">
-                        <div className="w-12 h-12 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center mb-6">
-                            <Globe size={24} />
-                        </div>
-                        <h3 className="text-xl font-black text-slate-900 mb-3">30+ Regions Tracked</h3>
-                        <p className="text-slate-600 text-sm leading-relaxed">
-                            Our engine queries Steam endpoints for USA, UK, EU, Brazil, Turkey, Argentina, India, China, Russia, Japan and 20+ other countries.
-                        </p>
-                    </div>
-                </div>
-            </div>
+            {ranked.length > 0 && (
+                <section id="cheapest-region" className="container-custom py-10 md:py-14">
+                    <h2 className="wup-heading">Which Steam region is the cheapest?</h2>
+                    <p className="mt-3 max-w-3xl text-base leading-7 text-muted">
+                        Right now the lowest regular prices are in {cheapest[0]}, followed by {cheapest[1]} and {cheapest[2]}. This is the average regular price
+                        of {POPULAR_GAMES.length} popular games, before any sale, compared with the US store. A single game can differ a lot, so check yours above.
+                    </p>
+                    <ol className="wup-panel mt-6 columns-1 gap-8 p-4 sm:columns-2 md:p-6 lg:columns-3">
+                        {ranked.map((item, position) => (
+                            <li key={item.code} className="flex break-inside-avoid items-baseline gap-3 border-b border-line/70 py-2.5 text-sm">
+                                <span className="w-6 shrink-0 tabular-nums text-muted">{position + 1}</span>
+                                <span className="flex-1 font-medium text-ink">
+                                    {REGION_BY_CODE[item.code].name} <span className="text-xs font-normal text-muted">{item.currency}</span>
+                                </span>
+                                <span className="tabular-nums text-ink">{item.code === 'US' ? 'US price' : versusUs(item.ratio)}</span>
+                            </li>
+                        ))}
+                    </ol>
+                    <p className="mt-3 text-sm leading-6 text-muted">
+                        Based on {POPULAR_GAMES.map((game) => game.name).join(', ')}. Countries that sell fewer than 6 of these games aren&apos;t ranked.
+                    </p>
+                </section>
+            )}
+
+            <section className="container-custom grid gap-5 pb-14 md:grid-cols-2">
+                <article className="wup-panel p-5 md:p-7">
+                    <h2 className="font-display text-xl font-semibold text-ink">Steam prices in Argentina</h2>
+                    <p className="mt-3 text-base leading-7 text-muted">
+                        Argentina was one of the cheapest Steam regions for years. In November 2023 Steam stopped selling in pesos there and moved the store to
+                        US dollars, with its own Latin America price tier (LATAM-USD). Prices rose for many games, though some publishers still set lower ones.
+                        {versusUsSentence(row('AR'))}
+                    </p>
+                </article>
+                <article className="wup-panel p-5 md:p-7">
+                    <h2 className="font-display text-xl font-semibold text-ink">Steam prices in Turkey</h2>
+                    <p className="mt-3 text-base leading-7 text-muted">
+                        Turkey changed at the same time. Steam replaced the lira with US dollars under a Middle East and North Africa tier (MENA-USD), because the
+                        lira&apos;s value moved too quickly for publishers to keep prices steady.
+                        {versusUsSentence(row('TR'))}
+                    </p>
+                </article>
+            </section>
 
             <ToolContentSection
                 title="Understanding Steam Regional Pricing"
-                intro="Steam games are not priced equally across the globe. Publishers set different prices for different regions based on local purchasing power, economic conditions, and currency stability. This tool helps you visualize these disparities, often revealing that a game costing $60 in the US might be sold for the equivalent of $30 or even $15 in other countries like Argentina, Turkey, or India."
+                intro="Steam games are not priced equally across the globe. Publishers set different prices for different regions based on local purchasing power, economic conditions, and currency stability. This tool helps you visualize these disparities, so you can see at a glance where a game costs far less, or more, than it does in your country."
                 features={[
                     {
-                        title: "Purchasing Power Parity (PPP)",
-                        description: "Valve suggests pricing based on PPP, which means games are cheaper in countries with lower average incomes. This ensures fair access to entertainment globally, but creates significant price arbitrage opportunities."
+                        title: 'Purchasing Power Parity (PPP)',
+                        description: 'Valve suggests regional prices that take local purchasing power into account, so games are often cheaper in countries with lower average incomes. Publishers can follow the suggestion or set their own price.',
                     },
                     {
                         title: "The 'Argentina' & 'Turkey' Effect",
-                        description: "Historically, Argentina and Turkey had the lowest Steam prices due to currency devaluation. However, in late 2023, Steam switched these regions to USD pricing (LATAM-USD and MENA-USD) to stabilize revenue, significantly changing the global pricing landscape."
+                        description: 'Historically, Argentina and Turkey had the lowest Steam prices due to currency devaluation. In late 2023, Steam switched these regions to USD pricing (LATAM-USD and MENA-USD), significantly changing the global pricing landscape.',
                     },
                     {
-                        title: "Region Locking",
-                        description: "To prevent abuse, Steam employs region locking. You typically cannot buy a game in a cheaper region and gift it to a more expensive one, nor can you easily switch your store region without a valid local payment method."
+                        title: 'Region Locking',
+                        description: 'To prevent abuse, Steam restricts gifting between regions with very different prices, and you cannot switch your store region without a valid local payment method.',
                     },
                     {
-                        title: "Currency Conversion Realities",
-                        description: "Our tool updates exchange rates daily. However, banks may charge foreign transaction fees, so the 'real' cost to you might be 2-3% higher than the raw conversion shown here."
-                    }
+                        title: 'Currency Conversion Realities',
+                        description: 'Exchange rates here update daily. Banks may add foreign transaction fees, so the real cost to you can be a few percent higher than the conversion shown.',
+                    },
                 ]}
                 howTo={[
-                    "Enter the name of the game you want to check in the search bar above.",
-                    "Select the correct game from the dropdown results.",
-                    "View the map to see the price distribution relative to the US Base Price.",
-                    "Check the 'League Table' to see a sorted list of the cheapest and most expensive countries.",
-                    "Use the data to understand the global market value of the digital good."
+                    'Type the name of the game you want to check in the search box.',
+                    'Select the correct game from the results.',
+                    'Choose the country you want to compare with. We start with the United States.',
+                    'Read the map: blue countries are cheaper than yours, orange ones cost more.',
+                    'Use the list to see every country from cheapest to most expensive, with the price in its own currency.',
                 ]}
                 faqs={[
                     {
-                        question: "Why are games cheaper in some countries?",
-                        answer: "Publishers lower prices in developing economies to maximize sales volume where disposable income is lower. If they charged US prices everywhere, they would sell very few copies in those regions."
+                        question: 'Are Steam prices different in different countries?',
+                        answer: `Yes. Steam runs separate regional stores, and publishers can set a different price in each one. This page compares ${REGIONS.length} of them.`,
                     },
                     {
-                        question: "Can I use a VPN to buy games cheaper?",
-                        answer: "Technically yes, but it violates Steam's Subscriber Agreement. Valve may ban accounts suspected of region-hopping to evade pricing restrictions. This tool is for educational and market research purposes only."
+                        question: 'Why are games cheaper in some countries?',
+                        answer: 'Publishers lower prices in developing economies to maximize sales volume where disposable income is lower. If they charged US prices everywhere, they would sell very few copies in those regions.',
                     },
                     {
-                        question: "How often is the price data updated?",
-                        answer: "We query Steam's public APIs in real-time for game data, and update our currency exchange rates daily to ensure the converted values are accurate."
-                    }
+                        question: 'How do I check if a Steam game has regional pricing?',
+                        answer: 'Search for the game above. If the USD prices differ between countries by more than a few percent, the publisher is using regional pricing.',
+                    },
+                    {
+                        question: 'Can I use a VPN to buy games cheaper?',
+                        answer: "Doing that breaks Steam's Subscriber Agreement, and Valve can restrict accounts that hide their location to get a lower price. This tool is for price research only.",
+                    },
+                    {
+                        question: 'How often is the price data updated?',
+                        answer: 'Steam prices refresh about every 3 hours, and exchange rates refresh daily.',
+                    },
                 ]}
             />
-        </main>
+
+            <RelatedTools
+                tools={[
+                    { name: 'Passport Visa Map', href: '/tools/passport-visa-map' },
+                    { name: 'QR Code Generator', href: '/tools/qr-code-generator' },
+                    { name: 'Timestamp Converter', href: '/tools/timestamp-converter' },
+                ]}
+            />
+
+            <p className="container-custom pb-10 text-sm text-muted">
+                WebUtilsPro isn&apos;t affiliated with Valve or Steam. See our <Link href="/disclaimer" className="underline underline-offset-2">disclaimer</Link>.
+            </p>
+
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(generateBreadcrumb([
+                        { name: 'Home', url: SITE_URL },
+                        { name: 'Tools', url: `${SITE_URL}/#tools` },
+                        { name: 'Steam prices by country', url: `${SITE_URL}${PATH}` },
+                    ])),
+                }}
+            />
+        </div>
     );
 }

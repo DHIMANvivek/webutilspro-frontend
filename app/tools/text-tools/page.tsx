@@ -22,7 +22,9 @@ export default function TextToolsPage() {
             description="Count characters and words, convert case, and clean up your text with powerful text manipulation tools."
             relatedTools={relatedTools}
         >
-            <section className="card mb-8">
+            <TextTools />
+
+            <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">
                     What are Text Tools?
                 </h2>
@@ -33,8 +35,6 @@ export default function TextToolsPage() {
                     All processing happens instantly in your browser - your text never leaves your device, ensuring complete privacy. Perfect for checking X character limits (280), SMS message lengths (160), essay word counts, or cleaning up text copied from PDFs and websites.
                 </p>
             </section>
-
-            <TextTools />
         </ToolLayout>
     );
 }

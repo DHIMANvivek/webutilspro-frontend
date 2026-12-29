@@ -22,7 +22,9 @@ export default function MinifierPage() {
             description="Minify JavaScript, CSS, and HTML to reduce file size and improve website performance."
             relatedTools={relatedTools}
         >
-            <section className="card mb-8">
+            <Minifier />
+
+            <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">
                     What is Code Minification?
                 </h2>
@@ -33,8 +35,6 @@ export default function MinifierPage() {
                     Our minifier processes your JavaScript, CSS, and HTML files to create production-ready versions that load faster. The tool also includes a beautify option to reverse the process and make minified code readable again. Always keep your original source files for development and use minified versions only in production.
                 </p>
             </section>
-
-            <Minifier />
 
             <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">

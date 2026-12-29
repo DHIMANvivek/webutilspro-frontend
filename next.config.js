@@ -10,6 +10,9 @@ const nextConfig = {
     experimental: {
         serverComponentsExternalPackages: ['pdfjs-dist'],
     },
+    async redirects() {
+        return [{ source: '/tools/cloud-lab', destination: '/', permanent: true }];
+    },
     async rewrites() {
         return [
             {

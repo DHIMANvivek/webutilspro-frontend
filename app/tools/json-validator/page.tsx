@@ -22,7 +22,9 @@ export default function JsonValidatorPage() {
             description="Validate JSON syntax, format with proper indentation, and minify for production. Get detailed error messages with line numbers."
             relatedTools={relatedTools}
         >
-            <section className="card mb-8">
+            <JsonValidator />
+
+            <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">
                     What is a JSON Validator?
                 </h2>
@@ -33,8 +35,6 @@ export default function JsonValidatorPage() {
                     Our JSON validator not only validates your JSON but also formats it with proper indentation for readability and can minify it for production use. It calculates useful statistics like file size, line count, and nesting depth, helping you optimize your JSON data for APIs, configuration files, and data storage.
                 </p>
             </section>
-
-            <JsonValidator />
 
             <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">

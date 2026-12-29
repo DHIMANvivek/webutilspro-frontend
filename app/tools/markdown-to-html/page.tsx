@@ -55,8 +55,11 @@ export default function MarkdownConverterPage() {
             relatedTools={relatedTools}
             schema={[toolSchema, faqSchema]}
         >
+{/* Main Tool */}
+            <MarkdownConverter />
+
             {/* What is This Tool Section */}
-            <section className="card mb-8">
+            <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">
                     What is the Markdown to HTML Converter?
                 </h2>
@@ -81,9 +84,6 @@ export default function MarkdownConverterPage() {
                     </p>
                 </div>
             </section>
-
-            {/* Main Tool */}
-            <MarkdownConverter />
 
             {/* How to Use Section */}
             <section className="card mt-8">

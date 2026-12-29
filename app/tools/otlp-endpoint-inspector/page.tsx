@@ -1,7 +1,7 @@
 import OtlpEndpointInspector from '@/components/tools/OtlpEndpointInspector';
 
 export const metadata = {
-    title: 'OTLP Endpoint Inspector | WebUtilsPro',
+    title: 'OTLP Endpoint Inspector',
     description: 'Capture and inspect OpenTelemetry OTLP HTTP exports with decoded spans, attributes, resources, and headers.',
 };
 

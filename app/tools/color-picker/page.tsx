@@ -22,7 +22,9 @@ export default function ColorPickerPage() {
             description="Pick colors, convert formats (HEX/RGB/HSL), and generate beautiful CSS gradients for your designs."
             relatedTools={relatedTools}
         >
-            <section className="card mb-8">
+            <ColorTool />
+
+            <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">
                     Color Tools for Designers & Developers
                 </h2>
@@ -33,8 +35,6 @@ export default function ColorPickerPage() {
                     All tools provide ready-to-use CSS code that you can copy directly into your stylesheets. Perfect for web designers, developers, and anyone working with colors in digital projects.
                 </p>
             </section>
-
-            <ColorTool />
         </ToolLayout>
     );
 }

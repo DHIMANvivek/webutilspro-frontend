@@ -7,14 +7,14 @@ export const metadata: Metadata = genMeta({
     title: 'Timestamp Converter - Unix, ISO, UTC Time Converter',
     description: 'Convert between Unix timestamps, ISO 8601, UTC, and local time formats instantly. Free online timestamp converter with timezone support and relative time formatting.',
     keywords: ['timestamp converter', 'unix timestamp', 'epoch converter', 'iso 8601 converter', 'time zone converter', 'utc converter'],
-    canonical: 'https://webutilspro.com/tools/timestamp-converter'
+    canonical: '/tools/timestamp-converter'
 });
 
 export default function TimestampConverterPage() {
     const toolSchema = generateToolSchema({
         name: 'Timestamp Converter',
         description: 'Convert between Unix timestamps, ISO 8601, UTC, and local time formats with timezone support',
-        url: 'https://webutilspro.com/tools/timestamp-converter'
+        url: '/tools/timestamp-converter'
     });
 
     const relatedTools = [
@@ -33,7 +33,7 @@ export default function TimestampConverterPage() {
             <TimestampConverterClient />
 
             {/* SEO Content */}
-            <section className="mt-10 border border-neutral-900/15 bg-[#fbfbf4] p-5 md:p-6">
+            <section className="mt-10 border border-line bg-surface p-5 md:p-6">
                 <div className="wup-prose">
                     <h2>About Timestamp Converter</h2>
                     <p>

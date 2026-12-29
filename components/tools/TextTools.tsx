@@ -68,10 +68,10 @@ export default function TextTools() {
                     <h2 className="text-2xl font-bold text-gray-900">Text Input</h2>
                     <div className="flex gap-2">
                         <button onClick={copyText} className="btn-secondary text-sm" disabled={!text}>
-                            📋 Copy
+                            Copy
                         </button>
                         <button onClick={clearText} className="btn-secondary text-sm" disabled={!text}>
-                            🗑️ Clear
+                            Clear
                         </button>
                     </div>
                 </div>

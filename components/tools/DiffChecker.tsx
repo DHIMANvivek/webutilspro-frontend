@@ -213,7 +213,7 @@ export default function DiffChecker() {
 
                 {/* Compare Button */}
                 <button onClick={comparTexts} className="btn-primary w-full md:w-auto mb-4">
-                    🔍 Compare Texts
+                    Compare Texts
                 </button>
 
                 {/* Stats */}

@@ -81,7 +81,7 @@ export default function UuidGenerator() {
 
                 {/* Generate Button */}
                 <button onClick={generateUuids} className="btn-primary w-full md:w-auto mb-4">
-                    🔄 Generate UUID{count > 1 ? 's' : ''}
+                    Generate UUID{count > 1 ? 's' : ''}
                 </button>
 
                 {/* Results */}
@@ -90,7 +90,7 @@ export default function UuidGenerator() {
                         <div className="flex items-center justify-between mb-3">
                             <h3 className="font-semibold text-gray-900">Generated UUIDs</h3>
                             <button onClick={copyAll} className="btn-secondary text-sm">
-                                📋 Copy All
+                                Copy All
                             </button>
                         </div>
 

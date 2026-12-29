@@ -209,7 +209,7 @@ export default function JwtAuditClient() {
 
                 <div className="space-y-4 flex-1 overflow-y-auto relative z-10">
                     {auditLog.length === 0 && (
-                        <div className="text-slate-600 text-sm">Waiting for target token...</div>
+                        <div className="text-slate-400 text-sm">Waiting for a token...</div>
                     )}
                     {auditLog.map((step) => (
                         <div key={step.id} className="flex gap-3 text-xs items-start">

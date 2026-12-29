@@ -161,7 +161,7 @@ export default function HtmlEncoder() {
                                     onClick={copyOutput}
                                     className="text-sm text-primary-600 hover:text-primary-700 font-medium"
                                 >
-                                    📋 Copy
+                                    Copy
                                 </button>
                             )}
                         </div>

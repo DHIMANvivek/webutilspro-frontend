@@ -328,7 +328,7 @@ export default function AlgoRhythm() {
                             <span>Comparisons:</span> <span className="font-bold text-pink-500">{stats.comparisons}</span>
                         </div>
                         <div className="flex justify-between text-slate-600">
-                            <span>Swaps:</span> <span className="font-bold text-amber-500">{stats.swaps}</span>
+                            <span>Swaps:</span> <span className="font-bold text-amber-700">{stats.swaps}</span>
                         </div>
                     </div>
                 </div>

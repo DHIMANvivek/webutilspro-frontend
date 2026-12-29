@@ -22,7 +22,9 @@ export default function XmlFormatterPage() {
             description="Format, validate, minify, and convert XML documents. Find syntax errors with detailed error messages."
             relatedTools={relatedTools}
         >
-            <section className="card mb-8">
+            <XmlTools />
+
+            <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">
                     What is XML?
                 </h2>
@@ -33,8 +35,6 @@ export default function XmlFormatterPage() {
                     Our XML tool provides comprehensive functionality including formatting with proper indentation, syntax validation with error detection, minification for production use, and conversion to JSON format. All processing happens client-side, ensuring your data remains private and secure.
                 </p>
             </section>
-
-            <XmlTools />
 
             <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">

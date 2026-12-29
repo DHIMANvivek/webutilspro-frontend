@@ -226,7 +226,7 @@ export default function CodeFormatter() {
                             {formatted && (
                                 <div className="flex gap-2">
                                     <button onClick={copyFormatted} className="text-sm text-primary-600 hover:text-primary-700 font-medium">
-                                        📋 Copy
+                                        Copy
                                     </button>
                                     <button onClick={downloadFormatted} className="text-sm text-primary-600 hover:text-primary-700 font-medium">
                                         ⬇️ Download
@@ -268,7 +268,7 @@ export default function CodeFormatter() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div className="card bg-blue-50 border-blue-200 text-sm">
                     <h3 className="font-semibold text-gray-900 mb-2">⚡ Powered by Prettier</h3>
-                    <p className="text-gray-600">Industry-standard code formatter used by millions of developers worldwide.</p>
+                    <p className="text-gray-600">Format and tidy your code in the browser.</p>
                 </div>
                 <div className="card bg-green-50 border-green-200 text-sm">
                     <h3 className="font-semibold text-gray-900 mb-2">🎯 Consistent Style</h3>

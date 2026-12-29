@@ -264,8 +264,8 @@ export const useGet${typeName} = (id: string) => {
                             </div>
                         )}
                         {parsedData && (
-                            <div className="absolute top-4 right-4 bg-green-500/20 text-green-400 text-[10px] px-2 py-1 rounded border border-green-500/40 font-bold backdrop-blur-sm animate-pulse">
-                                READY TO FORGE
+                            <div className="absolute top-4 right-4 bg-green-100 text-green-800 text-xs px-2 py-1 rounded font-semibold">
+                                Valid JSON
                             </div>
                         )}
                     </div>

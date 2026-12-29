@@ -55,8 +55,11 @@ export default function PromptOptimizerPage() {
             relatedTools={relatedTools}
             schema={[toolSchema, faqSchema]}
         >
+{/* Main Tool */}
+            <PromptOptimizer />
+
             {/* What is This Tool Section */}
-            <section className="card mb-8">
+            <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">
                     What is the Prompt Optimizer?
                 </h2>
@@ -81,9 +84,6 @@ export default function PromptOptimizerPage() {
                     </p>
                 </div>
             </section>
-
-            {/* Main Tool */}
-            <PromptOptimizer />
 
             {/* How to Use Section */}
             <section className="card mt-8">

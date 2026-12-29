@@ -22,7 +22,9 @@ export default function DiffCheckerPage() {
             description="Compare two text files and find differences instantly. Perfect for code reviews, document comparison, and version tracking."
             relatedTools={relatedTools}
         >
-            <section className="card mb-8">
+            <DiffChecker />
+
+            <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">
                     What is a Diff Checker?
                 </h2>
@@ -33,8 +35,6 @@ export default function DiffCheckerPage() {
                     Our diff checker provides both unified and side-by-side views, supports line-by-line, word-by-word, and character-by-character comparison modes, and offers options to ignore whitespace and case differences for more flexible comparisons.
                 </p>
             </section>
-
-            <DiffChecker />
 
             <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">

@@ -22,7 +22,9 @@ export default function PasswordGeneratorPage() {
             description="Generate cryptographically secure passwords and analyze password strength with our free online tool."
             relatedTools={relatedTools}
         >
-            <section className="card mb-8">
+            <PasswordGenerator />
+
+            <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">
                     Why Use a Password Generator?
                 </h2>
@@ -33,8 +35,6 @@ export default function PasswordGeneratorPage() {
                     The built-in Password Strength Checker analyzes your passwords in real-time, evaluating length, character variety, and complexity to give you instant feedback. All password generation and analysis happens locally in your browser - we never see or store your passwords, ensuring complete privacy and security.
                 </p>
             </section>
-
-            <PasswordGenerator />
         </ToolLayout>
     );
 }

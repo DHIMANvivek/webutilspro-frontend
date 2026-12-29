@@ -22,7 +22,9 @@ export default function YamlToolsPage() {
             description="Convert between YAML and JSON, validate YAML syntax, and format YAML files. Complete YAML toolkit for developers."
             relatedTools={relatedTools}
         >
-            <section className="card mb-8">
+            <YamlTools />
+
+            <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">
                     What is YAML?
                 </h2>
@@ -33,8 +35,6 @@ export default function YamlToolsPage() {
                     Our YAML tools provide comprehensive functionality including bidirectional conversion between YAML and JSON formats, syntax validation with error detection, automatic formatting with proper indentation, and a complete syntax guide. All processing is done client-side for maximum privacy and security.
                 </p>
             </section>
-
-            <YamlTools />
 
             <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">

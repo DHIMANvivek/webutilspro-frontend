@@ -15,7 +15,7 @@ export default function JwtAuditPage() {
     return (
         <main className="min-h-screen bg-slate-50 text-slate-900 selection:bg-emerald-100 selection:text-emerald-900">
 
-            <div className="pt-24 pb-24 container-custom">
+            <div className="pt-10 pb-20 container-custom">
                 <div className="max-w-5xl mx-auto px-4 mb-8">
                     <Breadcrumbs
                         items={[
@@ -26,10 +26,6 @@ export default function JwtAuditPage() {
                 </div>
 
                 <div className="relative z-10 max-w-5xl mx-auto text-center mb-16 px-4">
-                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-50 border border-red-100 text-red-600 text-[11px] font-black uppercase tracking-widest mb-6 animate-in fade-in slide-in-from-bottom-2">
-                        <ShieldAlert size={14} />
-                        Security Operations
-                    </div>
                     <h1 className="text-5xl md:text-7xl font-black text-slate-900 mb-8 tracking-tighter leading-[0.9]">
                         JWT <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-600 via-orange-600 to-red-600 animate-gradient">Breach Simulator</span>
                     </h1>

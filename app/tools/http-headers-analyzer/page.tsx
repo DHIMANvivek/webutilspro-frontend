@@ -3,7 +3,7 @@ import HttpHeadersAnalyzerClient from '@/components/tools/HttpHeadersAnalyzer/Ht
 import ToolLayout from '@/components/ToolLayout';
 
 export const metadata = genMeta({
-    title: 'HTTP Headers Analyzer & Security Scanner | WebUtilsPro',
+    title: 'HTTP Headers Analyzer & Security Scanner',
     description: 'Analyze website HTTP headers for security vulnerabilities. Check for HSTS, CSP, X-Frame-Options and get a security grade.',
     keywords: [
         'http headers analyzer',
@@ -19,7 +19,7 @@ export const metadata = genMeta({
 const jsonLd = generateToolSchema({
     name: 'HTTP Headers Analyzer',
     description: 'Scan website HTTP headers for security best practices and vulnerabilities.',
-    url: 'https://webutilspro.com/tools/http-headers-analyzer'
+    url: '/tools/http-headers-analyzer'
 });
 
 export default function HttpHeadersAnalyzerPage() {

@@ -107,7 +107,7 @@ export default function ColorTool() {
                                     onClick={() => copyToClipboard(color)}
                                     className="text-sm text-primary-600 hover:text-primary-700"
                                 >
-                                    📋 Copy
+                                    Copy
                                 </button>
                             </div>
                             <code className="text-lg font-mono text-gray-900">{color.toUpperCase()}</code>
@@ -121,7 +121,7 @@ export default function ColorTool() {
                                         onClick={() => copyToClipboard(`rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`)}
                                         className="text-sm text-primary-600 hover:text-primary-700"
                                     >
-                                        📋 Copy
+                                        Copy
                                     </button>
                                 </div>
                                 <code className="text-lg font-mono text-gray-900">
@@ -138,7 +138,7 @@ export default function ColorTool() {
                                         onClick={() => copyToClipboard(`hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`)}
                                         className="text-sm text-primary-600 hover:text-primary-700"
                                     >
-                                        📋 Copy
+                                        Copy
                                     </button>
                                 </div>
                                 <code className="text-lg font-mono text-gray-900">
@@ -225,7 +225,7 @@ export default function ColorTool() {
                                     onClick={() => copyToClipboard(gradientCSS)}
                                     className="text-sm text-primary-600 hover:text-primary-700"
                                 >
-                                    📋 Copy
+                                    Copy
                                 </button>
                             </div>
                             <code className="text-sm font-mono text-gray-900 break-all">

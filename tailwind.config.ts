@@ -10,6 +10,12 @@ const config: Config = {
     theme: {
         extend: {
             colors: {
+                canvas: '#f3f5fb',
+                surface: '#ffffff',
+                ink: '#0f1733',
+                muted: '#525d78',
+                line: '#dbe1ee',
+                accent: { DEFAULT: '#2747e8', strong: '#1b33b8', soft: '#e7ecff' },
                 primary: {
                     50: '#f0f9ff',
                     100: '#e0f2fe',
@@ -38,7 +44,9 @@ const config: Config = {
                 },
             },
             fontFamily: {
-                sans: ['Inter', 'system-ui', 'sans-serif'],
+                sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+                display: ['var(--font-display)', 'var(--font-sans)', 'system-ui', 'sans-serif'],
+                mono: ['var(--font-mono)', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
             },
             animation: {
                 'fade-in': 'fadeIn 0.5s ease-in-out',

@@ -55,8 +55,11 @@ export default function RegexTesterPage() {
             relatedTools={relatedTools}
             schema={[toolSchema, faqSchema]}
         >
+{/* Main Tool */}
+            <RegexTester />
+
             {/* What is This Tool Section */}
-            <section className="card mb-12">
+            <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">
                     What is the Regex Tester?
                 </h2>
@@ -82,9 +85,6 @@ export default function RegexTesterPage() {
                     </p>
                 </div>
             </section>
-
-            {/* Main Tool */}
-            <RegexTester />
 
             {/* How to Use Section */}
             <section className="card mb-12">

@@ -21,7 +21,7 @@ export default function GitPlatformAuth({ onLogin }: GitPlatformAuthProps) {
                     </div>
                     <div className="relative text-left">
                         <span className="block text-lg">GitHub</span>
-                        <span className="text-xs text-slate-400 font-medium">Analyze GitHub repos</span>
+                        <span className="text-xs text-inherit font-medium">Analyze GitHub repos</span>
                     </div>
                 </button>
 

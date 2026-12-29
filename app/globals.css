@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap');
-
 html {
   scroll-behavior: smooth;
 }
@@ -10,8 +8,7 @@ html {
 
 @layer base {
   body {
-    @apply bg-[#f7f7f1] text-gray-900;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    @apply bg-canvas font-sans text-ink antialiased;
     font-feature-settings: "rlig" 1, "calt" 1;
     min-height: 100vh;
 
@@ -20,79 +17,88 @@ html {
 
   code,
   pre {
-    font-family: 'Fira Code', 'Monaco', 'Courier New', monospace;
+    @apply font-mono;
+  }
+
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-accent;
   }
 }
 
-@layer utilities {
-  .wup-paper-grid {
-    background-color: #f7f7f1;
-    background-image:
-      linear-gradient(to right, rgba(22, 22, 18, 0.055) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(22, 22, 18, 0.055) 1px, transparent 1px);
-    background-size: 18px 18px;
-  }
-
+@layer components {
+  .wup-paper-grid,
   .wup-diagonal-grid {
-    background-image:
-      repeating-linear-gradient(154deg, rgba(31, 31, 26, 0.08) 0 1px, transparent 1px 138px),
-      repeating-linear-gradient(64deg, rgba(31, 31, 26, 0.06) 0 1px, transparent 1px 118px);
+    @apply bg-canvas;
   }
 
   .wup-panel {
-    @apply border border-neutral-900/15 bg-[#fbfbf4];
+    @apply rounded-xl border border-line bg-surface;
   }
 
   .wup-panel-grid {
-    @apply border border-neutral-900/15 bg-neutral-900/15;
+    @apply overflow-hidden rounded-xl border border-line bg-line;
   }
 
   .wup-kicker {
-    @apply inline-flex items-center gap-2 border border-neutral-900/15 bg-[#fbff5d] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.16em] text-neutral-800;
+    @apply inline-flex items-center gap-2 text-sm font-semibold text-accent-strong;
+  }
+
+  .wup-title {
+    @apply font-display text-[2rem] font-semibold leading-[1.1] tracking-[-0.02em] text-ink md:text-5xl md:leading-[1.05];
+    text-wrap: balance;
+  }
+
+  .wup-lead {
+    @apply mt-3 max-w-3xl text-base leading-7 text-muted md:text-lg md:leading-8;
+  }
+
+  .wup-heading {
+    @apply font-display text-2xl font-semibold tracking-[-0.01em] text-ink md:text-3xl;
+    text-wrap: balance;
   }
 
   .wup-page-shell {
-    @apply min-h-screen bg-[#f7f7f1] text-neutral-950;
+    @apply min-h-screen bg-canvas text-ink;
   }
 
   .wup-page-hero {
-    @apply wup-paper-grid border-b border-neutral-900/10 py-12 md:py-16;
+    @apply border-b border-line bg-surface py-6 md:py-9;
   }
 
   .wup-section {
-    @apply border-b border-neutral-900/10 bg-[#fbfbf4] py-12 md:py-14;
+    @apply py-10 md:py-14;
   }
 
   .wup-stat-grid {
-    @apply grid gap-px border border-neutral-900/15 bg-neutral-900/15;
+    @apply grid gap-px overflow-hidden rounded-xl border border-line bg-line;
   }
 
   .wup-stat-cell {
-    @apply bg-[#fbfbf4] p-4;
+    @apply bg-surface p-4;
   }
 
   .wup-prose {
-    @apply max-w-none text-neutral-600;
+    @apply max-w-none text-muted;
   }
 
   .wup-prose h2 {
-    @apply mt-10 border-t border-neutral-900/10 pt-8 text-2xl font-semibold text-neutral-950 first:mt-0 first:border-t-0 first:pt-0;
+    @apply mt-10 border-t border-line pt-8 text-2xl font-semibold text-ink first:mt-0 first:border-t-0 first:pt-0;
   }
 
   .wup-prose h3 {
-    @apply mt-6 text-lg font-semibold text-neutral-950;
+    @apply mt-6 text-lg font-semibold text-ink;
   }
 
   .wup-prose p {
-    @apply mt-3 leading-7 text-neutral-600;
+    @apply mt-3 leading-7 text-muted;
   }
 
   .wup-prose ul {
-    @apply mt-3 list-disc space-y-2 pl-6 text-neutral-600;
+    @apply mt-3 list-disc space-y-2 pl-6 text-muted;
   }
 
   .wup-prose a {
-    @apply font-semibold text-neutral-950 underline decoration-neutral-900/25 underline-offset-4 hover:decoration-neutral-950;
+    @apply font-semibold text-ink underline decoration-neutral-900/25 underline-offset-4 hover:decoration-neutral-950;
   }
 
   .wup-prose strong {
@@ -106,16 +112,16 @@ html {
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center border border-neutral-950 bg-neutral-950 px-6 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-white transition-colors hover:bg-neutral-800;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-accent bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-accent-strong hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center border border-neutral-900 bg-[#fbff5d] px-6 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-950 transition-colors hover:bg-[#ffff8f];
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-accent disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   /* Clean Tool Card Design */
   .card {
-    @apply relative border border-neutral-900/15 bg-[#fbfbf4] p-5 transition-colors duration-200;
+    @apply relative rounded-xl border border-line bg-surface p-5 md:p-6;
     background-clip: padding-box;
   }
 
@@ -124,116 +130,112 @@ html {
     background-clip: padding-box;
   }
 
-  .card:hover {
-    @apply border-neutral-900/35 bg-white;
-  }
-
   .dark .card:hover {
     @apply border-white/25 bg-neutral-900;
   }
 
   /* Clean Icon Container */
   .tool-icon {
-    @apply flex h-12 w-12 items-center justify-center border border-neutral-900/15 bg-[#fbff5d] text-2xl transition-colors duration-200;
+    @apply flex h-11 w-11 items-center justify-center rounded-lg bg-accent-soft text-2xl text-accent-strong;
   }
 
   .dark .tool-icon {
-    @apply border-white/15 bg-[#fbff5d] text-neutral-950;
+    @apply border-white/15 bg-accent-soft text-ink;
   }
 
   .group:hover .tool-icon {
-    @apply bg-[#ffff8f];
+    @apply bg-accent-soft;
   }
 
   .dark .group:hover .tool-icon {
-    @apply bg-[#ffff8f];
+    @apply bg-accent-soft;
   }
 
   .input-field {
-    @apply w-full border border-neutral-900/20 bg-white px-4 py-3 text-neutral-950 placeholder-neutral-400 outline-none transition-colors duration-200 focus:border-neutral-950;
+    @apply w-full rounded-lg border border-line bg-surface px-4 py-3 text-ink placeholder-neutral-500 outline-none transition-colors focus:border-accent;
   }
 
   .textarea-field {
-    @apply min-h-32 w-full resize-y border border-neutral-900/20 bg-white px-4 py-3 text-neutral-950 placeholder-neutral-400 outline-none transition-colors duration-200 focus:border-neutral-950;
+    @apply min-h-32 w-full resize-y rounded-lg border border-line bg-surface px-4 py-3 text-ink placeholder-neutral-500 outline-none transition-colors focus:border-accent;
   }
 
   /* Clean Category Badges */
   .category-badge {
-    @apply inline-flex items-center border border-neutral-900/15 bg-[#fbff5d] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-neutral-800;
+    @apply inline-flex items-center rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent-strong;
   }
 
   .category-text-processing,
   .category-utilities,
   .category-text {
-    @apply border-neutral-900/15 bg-[#fbff5d] text-neutral-800;
+    @apply bg-accent-soft text-accent-strong;
   }
 
   .dark .category-text-processing,
   .dark .category-utilities,
   .dark .category-text {
-    @apply border-white/15 bg-[#fbff5d] text-neutral-950;
+    @apply border-white/15 bg-accent-soft text-ink;
   }
 
   .category-data-conversion,
   .category-data {
-    @apply border-neutral-900/15 bg-[#fbff5d] text-neutral-800;
+    @apply bg-accent-soft text-accent-strong;
   }
 
   .dark .category-data-conversion,
   .dark .category-data {
-    @apply border-white/15 bg-[#fbff5d] text-neutral-950;
+    @apply border-white/15 bg-accent-soft text-ink;
   }
 
   .category-content,
   .category-web {
-    @apply border-neutral-900/15 bg-[#fbff5d] text-neutral-800;
+    @apply bg-accent-soft text-accent-strong;
   }
 
   .dark .category-content,
   .dark .category-web {
-    @apply border-white/15 bg-[#fbff5d] text-neutral-950;
+    @apply border-white/15 bg-accent-soft text-ink;
   }
 
   .category-ai-powered {
-    @apply border-neutral-900/15 bg-[#fbff5d] text-neutral-800;
+    @apply bg-accent-soft text-accent-strong;
   }
 
   .dark .category-ai-powered {
-    @apply border-white/15 bg-[#fbff5d] text-neutral-950;
+    @apply border-white/15 bg-accent-soft text-ink;
   }
 
   .category-code-tools {
-    @apply border-neutral-900/15 bg-[#fbff5d] text-neutral-800;
+    @apply bg-accent-soft text-accent-strong;
   }
 
   .dark .category-code-tools {
-    @apply border-white/15 bg-[#fbff5d] text-neutral-950;
+    @apply border-white/15 bg-accent-soft text-ink;
   }
 
   .category-encoding,
   .category-security {
-    @apply border-neutral-900/15 bg-[#fbff5d] text-neutral-800;
+    @apply bg-accent-soft text-accent-strong;
   }
 
   .dark .category-encoding,
   .dark .category-security {
-    @apply border-white/15 bg-[#fbff5d] text-neutral-950;
+    @apply border-white/15 bg-accent-soft text-ink;
   }
 
   .category-design,
   .category-media {
-    @apply border-neutral-900/15 bg-[#fbff5d] text-neutral-800;
+    @apply bg-accent-soft text-accent-strong;
   }
 
   .dark .category-design,
   .dark .category-media {
-    @apply border-white/15 bg-[#fbff5d] text-neutral-950;
+    @apply border-white/15 bg-accent-soft text-ink;
   }
 }
 
 @layer utilities {
   .text-gradient {
-    @apply text-neutral-950;
+    @apply text-accent;
   }
 
   .dark .text-gradient {
@@ -249,15 +251,11 @@ html {
   }
 
   .gradient-bg {
-    @apply bg-[#f7f7f1];
-    background-image:
-      linear-gradient(to right, rgba(22, 22, 18, 0.055) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(22, 22, 18, 0.055) 1px, transparent 1px);
-    background-size: 18px 18px;
+    @apply bg-canvas;
   }
 
   .gradient-bg-light {
-    @apply bg-[#fbfbf4];
+    @apply bg-surface;
   }
 
   /* Animated Gradient Border */
@@ -338,7 +336,7 @@ html {
 
   /* Clean Panel Design */
   .glass-panel {
-    @apply border border-neutral-900/15 bg-[#fbfbf4];
+    @apply rounded-xl border border-line bg-surface;
     background-clip: padding-box;
   }
 
@@ -355,7 +353,7 @@ html {
 }
 
 ::-webkit-scrollbar-track {
-  @apply bg-[#f7f7f1];
+  @apply bg-canvas;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -376,148 +374,149 @@ html {
 
 /* Selection */
 ::selection {
-  @apply bg-[#fbff5d] text-neutral-950;
+  @apply bg-accent-soft text-ink;
 }
 
-/* Tool theme normalization: keeps older tool internals aligned with the homepage shell. */
-.wup-tools-route {
-  color: #0a0a0a;
+/* Older tool components carry their own Tailwind colours. This maps them onto the site palette. */
+:where(.border.border-line, .card, .glass-panel) {
+  border-radius: 12px;
 }
 
-.wup-tools-route .card,
-.wup-tools-route .glass-panel,
-.wup-tools-route .bg-white,
-.wup-tools-route [class*="bg-gray-50"],
-.wup-tools-route [class*="bg-slate-50"] {
-  background: #fbfbf4 !important;
-  border-color: rgba(23, 23, 20, 0.15) !important;
-  box-shadow: none !important;
+:where(.gap-px.border) {
+  overflow: hidden;
 }
 
-.wup-tools-route [class*="bg-blue-50"],
-.wup-tools-route [class*="bg-indigo-50"],
-.wup-tools-route [class*="bg-purple-50"],
-.wup-tools-route [class*="bg-pink-50"],
-.wup-tools-route [class*="bg-cyan-50"],
-.wup-tools-route [class*="bg-primary-50"],
-.wup-tools-route [class*="bg-secondary-50"] {
-  background: #fbff5d !important;
-  border-color: rgba(23, 23, 20, 0.18) !important;
+:where(.wup-tools-route :is(button, a.border)) {
+  border-radius: 8px;
 }
 
-.wup-tools-route [class*="from-blue"],
-.wup-tools-route [class*="from-indigo"],
-.wup-tools-route [class*="from-purple"],
-.wup-tools-route [class*="from-primary"],
-.wup-tools-route [class*="from-slate"],
-.wup-tools-route [class*="to-blue"],
-.wup-tools-route [class*="to-indigo"],
-.wup-tools-route [class*="to-purple"],
-.wup-tools-route [class*="to-primary"],
-.wup-tools-route [class*="to-slate"] {
+.wup-tools-route h1 {
+  @apply font-display;
+  font-size: clamp(2rem, 1.4rem + 2vw, 3rem) !important;
+  font-weight: 600 !important;
+  line-height: 1.08 !important;
+  letter-spacing: -0.02em !important;
+  text-wrap: balance;
+}
+
+.wup-tools-route :is(h2, h3) {
+  @apply font-display;
+  letter-spacing: -0.01em;
+}
+
+.wup-tools-route .font-black {
+  font-weight: 700;
+}
+
+.wup-tools-route :is(.card, .glass-panel, .bg-white, [class*="bg-gray-50"], [class*="bg-slate-50"]) {
+  border-color: theme('colors.line') !important;
+}
+
+.wup-tools-route :is([class*="bg-gray-50"], [class*="bg-slate-50"]) {
+  background: theme('colors.canvas') !important;
+}
+
+.wup-tools-route :is([class*="bg-blue-50"], [class*="bg-indigo-50"], [class*="bg-purple-50"], [class*="bg-pink-50"], [class*="bg-cyan-50"], [class*="bg-primary-50"], [class*="bg-secondary-50"]):not([class*="bg-blue-500"], [class*="bg-indigo-500"], [class*="bg-purple-500"], [class*="bg-pink-500"], [class*="bg-cyan-500"], [class*="bg-primary-500"], [class*="bg-secondary-500"]) {
+  background: theme('colors.accent.soft') !important;
+  border-color: #cdd6fb !important;
+}
+
+.wup-tools-route :is([class*="from-blue"], [class*="from-indigo"], [class*="from-purple"], [class*="from-primary"], [class*="from-slate"], [class*="to-blue"], [class*="to-indigo"], [class*="to-purple"], [class*="to-primary"], [class*="to-slate"]) {
   background-image: none !important;
 }
 
-.wup-tools-route [class*="bg-gradient-to-b"],
-.wup-tools-route [class*="bg-gradient-to-br"] {
-  background-color: #f7f7f1 !important;
-  color: #0a0a0a !important;
+.wup-tools-route :is([class*="bg-gradient-to-b"], [class*="bg-gradient-to-br"]) {
+  background-color: theme('colors.canvas') !important;
+  color: theme('colors.ink') !important;
 }
 
-.wup-tools-route [class*="bg-gradient-to-r"] {
-  background-color: #0a0a0a !important;
-  color: #f8f8ef !important;
+.wup-tools-route [class*="bg-gradient-to-r"]:not(.bg-clip-text) {
+  background-color: theme('colors.accent.DEFAULT') !important;
+  color: #ffffff !important;
 }
 
-.wup-tools-route [class*="bg-blue-500"],
-.wup-tools-route [class*="bg-blue-600"],
-.wup-tools-route [class*="bg-blue-700"],
-.wup-tools-route [class*="bg-indigo-500"],
-.wup-tools-route [class*="bg-indigo-600"],
-.wup-tools-route [class*="bg-indigo-700"],
-.wup-tools-route [class*="bg-purple-500"],
-.wup-tools-route [class*="bg-purple-600"],
-.wup-tools-route [class*="bg-purple-700"],
-.wup-tools-route [class*="bg-primary-500"],
-.wup-tools-route [class*="bg-primary-600"],
-.wup-tools-route [class*="bg-primary-700"] {
-  background-color: #0a0a0a !important;
+/* Gradient headline text becomes solid accent text. */
+.wup-tools-route .bg-clip-text {
+  background: none !important;
+  color: theme('colors.accent.DEFAULT') !important;
+  -webkit-text-fill-color: currentColor;
 }
 
-.wup-tools-route [class*="text-blue"],
-.wup-tools-route [class*="text-indigo"],
-.wup-tools-route [class*="text-purple"],
-.wup-tools-route [class*="text-cyan"],
-.wup-tools-route [class*="text-primary"],
-.wup-tools-route [class*="text-secondary"] {
-  color: #0a0a0a !important;
+.wup-tools-route :is(.bg-blue-500, .bg-blue-600, .bg-blue-700, .bg-indigo-500, .bg-indigo-600, .bg-indigo-700, .bg-purple-500, .bg-purple-600, .bg-purple-700, .bg-primary-500, .bg-primary-600, .bg-primary-700) {
+  background-color: theme('colors.accent.DEFAULT') !important;
 }
 
-.wup-tools-route [class*="bg-gradient-to-b"] .text-white,
-.wup-tools-route [class*="bg-gradient-to-br"] .text-white,
-.wup-tools-route [class*="bg-gradient-to-b"] [class*="text-slate-"],
-.wup-tools-route [class*="bg-gradient-to-br"] [class*="text-slate-"] {
-  color: #0a0a0a !important;
+/* Text sitting on a dark or accent fill keeps its own light colour. */
+.wup-tools-route :is([class*="text-blue"], [class*="text-indigo"], [class*="text-purple"], [class*="text-cyan"], [class*="text-primary"], [class*="text-secondary"]):not([class*="text-white"], :is(.bg-blue-500, .bg-blue-600, .bg-blue-700, .bg-indigo-500, .bg-indigo-600, .bg-indigo-700, .bg-purple-500, .bg-purple-600, .bg-purple-700, .bg-primary-500, .bg-primary-600, .bg-primary-700, .bg-black, [class^="bg-slate-9"], [class*=" bg-slate-9"], [class^="bg-gray-9"], [class*=" bg-gray-9"], [class^="bg-slate-8"], [class*=" bg-slate-8"], [class^="bg-gray-8"], [class*=" bg-gray-8"], [class*="bg-gradient-to-r"]:not(.bg-clip-text), [class^="bg-[#0"], [class*=" bg-[#0"], [class^="bg-[#1"], [class*=" bg-[#1"], [class^="bg-[#2"], [class*=" bg-[#2"]) *) {
+  color: theme('colors.accent.strong') !important;
 }
 
-.wup-tools-route [class*="bg-gradient-to-r"] .text-white,
-.wup-tools-route [class*="bg-gradient-to-r"][class*="text-white"],
-.wup-tools-route [class*="bg-blue-500"][class*="text-white"],
-.wup-tools-route [class*="bg-blue-600"][class*="text-white"],
-.wup-tools-route [class*="bg-indigo-600"][class*="text-white"],
-.wup-tools-route [class*="bg-purple-600"][class*="text-white"],
-.wup-tools-route [class*="bg-primary-600"][class*="text-white"] {
-  color: #f8f8ef !important;
+.wup-tools-route :is([class*="bg-gradient-to-b"], [class*="bg-gradient-to-br"]) :is(.text-white, [class*="text-slate-"]):not([class*="bg-"], :is(.bg-blue-500, .bg-blue-600, .bg-blue-700, .bg-indigo-500, .bg-indigo-600, .bg-indigo-700, .bg-purple-500, .bg-purple-600, .bg-purple-700, .bg-primary-500, .bg-primary-600, .bg-primary-700, .bg-black, [class^="bg-slate-9"], [class*=" bg-slate-9"], [class^="bg-gray-9"], [class*=" bg-gray-9"], [class^="bg-slate-8"], [class*=" bg-slate-8"], [class^="bg-gray-8"], [class*=" bg-gray-8"], [class*="bg-gradient-to-r"]:not(.bg-clip-text), [class^="bg-[#0"], [class*=" bg-[#0"], [class^="bg-[#1"], [class*=" bg-[#1"], [class^="bg-[#2"], [class*=" bg-[#2"]) *) {
+  color: theme('colors.ink') !important;
 }
 
-.wup-tools-route [class*="border-blue"],
-.wup-tools-route [class*="border-indigo"],
-.wup-tools-route [class*="border-purple"],
-.wup-tools-route [class*="border-primary"],
-.wup-tools-route [class*="border-secondary"],
-.wup-tools-route [class*="border-slate"],
-.wup-tools-route [class*="border-gray"] {
-  border-color: rgba(23, 23, 20, 0.16) !important;
+.wup-tools-route :is([class*="border-blue"], [class*="border-indigo"], [class*="border-purple"], [class*="border-primary"], [class*="border-secondary"], [class*="border-slate"], [class*="border-gray"]) {
+  border-color: theme('colors.line') !important;
 }
 
-.wup-tools-route [class*="rounded"] {
-  border-radius: 0 !important;
+.wup-tools-route :is(.rounded-2xl, .rounded-3xl, [class*="rounded-[2"], [class*="rounded-[3"], [class*="rounded-[4"]) {
+  border-radius: 14px !important;
 }
 
-.wup-tools-route [class*="shadow"] {
-  box-shadow: none !important;
+.wup-tools-route :is(.shadow-lg, .shadow-xl, .shadow-2xl) {
+  box-shadow: 0 1px 2px rgb(15 23 51 / 0.05) !important;
 }
 
-.wup-tools-route input,
-.wup-tools-route textarea,
-.wup-tools-route select {
-  border-color: rgba(23, 23, 20, 0.2) !important;
-  background: #fffefa !important;
-  color: #0a0a0a !important;
+/* Fields on dark tools (editor, trace, sketch board) keep their own colours. */
+.wup-tools-route :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), textarea, select):not(:is(.bg-black, [class^="bg-slate-9"], [class*=" bg-slate-9"], [class^="bg-gray-9"], [class*=" bg-gray-9"], [class^="bg-[#0"], [class*=" bg-[#0"], [class^="bg-[#1"], [class*=" bg-[#1"], [class^="bg-[#2"], [class*=" bg-[#2"], [class^="bg-[#3"], [class*=" bg-[#3"]), :is(.bg-black, [class^="bg-slate-9"], [class*=" bg-slate-9"], [class^="bg-gray-9"], [class*=" bg-gray-9"], [class^="bg-[#0"], [class*=" bg-[#0"], [class^="bg-[#1"], [class*=" bg-[#1"], [class^="bg-[#2"], [class*=" bg-[#2"], [class^="bg-[#3"], [class*=" bg-[#3"]) *) {
+  border-color: #b9c3d8 !important;
+  border-radius: 8px;
+  background-color: #ffffff !important;
+  color: theme('colors.ink') !important;
 }
 
-.wup-tools-route input:focus,
-.wup-tools-route textarea:focus,
-.wup-tools-route select:focus {
-  border-color: #0a0a0a !important;
-  box-shadow: none !important;
+.wup-tools-route :is(input, textarea, select):focus {
+  border-color: theme('colors.accent.DEFAULT') !important;
+  box-shadow: 0 0 0 3px rgb(39 71 232 / 0.16) !important;
   outline: none !important;
 }
 
-.wup-tools-route button:not(:disabled),
-.wup-tools-route a[role="button"]:not(:disabled) {
-  border-radius: 0 !important;
+.wup-tools-route :is(input[type="checkbox"], input[type="radio"], input[type="range"]) {
+  accent-color: theme('colors.accent.DEFAULT');
 }
 
-.wup-tools-route pre,
-.wup-tools-route code {
-  border-radius: 0 !important;
+.wup-tools-route :is(.bg-black, [class^="bg-slate-900"], [class*=" bg-slate-900"], [class^="bg-slate-950"], [class*=" bg-slate-950"], [class^="bg-gray-900"], [class*=" bg-gray-900"], [class^="bg-gray-950"], [class*=" bg-gray-950"]) {
+  color: #f4f6fc;
 }
 
-.wup-tools-route .bg-black,
-.wup-tools-route [class*="bg-slate-900"],
-.wup-tools-route [class*="bg-slate-950"],
-.wup-tools-route [class*="bg-gray-900"],
-.wup-tools-route [class*="bg-gray-950"] {
-  color: #f8f8ef;
+/* Small print: readable size, sentence case, enough contrast. */
+.wup-tools-route :is([class*="text-[8px]"], [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"]) {
+  font-size: 12px !important;
+}
+
+.wup-tools-route :is(.tracking-widest, .tracking-wider, [class*="tracking-[0."]) {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+.wup-tools-route :is(.text-slate-400, .text-gray-400, .text-slate-300, .text-gray-300, .text-slate-200):not(:is(.bg-black, .bg-slate-900, .bg-slate-950, .bg-gray-900, .bg-gray-950, [class^="bg-slate-9"], [class*=" bg-slate-9"], [class^="bg-gray-9"], [class*=" bg-gray-9"], [class^="bg-[#0"], [class*=" bg-[#0"], [class^="bg-[#1"], [class*=" bg-[#1"], [class^="bg-[#2"], [class*=" bg-[#2"]) *, :is(.bg-black, .bg-slate-900, .bg-slate-950, .bg-gray-900, .bg-gray-950, [class^="bg-slate-9"], [class*=" bg-slate-9"], [class^="bg-gray-9"], [class*=" bg-gray-9"], [class^="bg-[#0"], [class*=" bg-[#0"], [class^="bg-[#1"], [class*=" bg-[#1"], [class^="bg-[#2"], [class*=" bg-[#2"])) {
+  color: #5c6784 !important;
+}
+
+.wup-tools-route :is(.bg-emerald-500, .bg-green-500) {
+  background-color: #047857 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

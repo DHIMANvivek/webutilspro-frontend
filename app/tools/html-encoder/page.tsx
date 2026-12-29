@@ -22,7 +22,9 @@ export default function HtmlEncoderPage() {
             description="Encode HTML special characters to entities and decode HTML entities back to characters. Essential for web security and displaying code."
             relatedTools={relatedTools}
         >
-            <section className="card mb-8">
+            <HtmlEncoder />
+
+            <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">
                     What is HTML Encoding?
                 </h2>
@@ -33,8 +35,6 @@ export default function HtmlEncoderPage() {
                     When user input or code examples need to be displayed on a web page, encoding ensures that the browser interprets them as text rather than executable HTML or JavaScript. Our tool makes it easy to encode and decode HTML entities instantly and includes a reference of common HTML entities.
                 </p>
             </section>
-
-            <HtmlEncoder />
 
             <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">

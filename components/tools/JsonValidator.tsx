@@ -135,7 +135,7 @@ export default function JsonValidator() {
 
                 {/* Validate Button */}
                 <button onClick={validateAndFormat} className="btn-primary w-full md:w-auto mb-4">
-                    ✅ Validate & Format JSON
+                    Validate & Format JSON
                 </button>
 
                 {/* Validation Result */}
@@ -190,7 +190,7 @@ export default function JsonValidator() {
                                     Formatted JSON
                                 </label>
                                 <button onClick={copyFormatted} className="text-sm text-primary-600 hover:text-primary-700 font-medium">
-                                    📋 Copy
+                                    Copy
                                 </button>
                             </div>
                             <textarea
@@ -207,7 +207,7 @@ export default function JsonValidator() {
                                     Minified JSON
                                 </label>
                                 <button onClick={copyMinified} className="text-sm text-primary-600 hover:text-primary-700 font-medium">
-                                    📋 Copy
+                                    Copy
                                 </button>
                             </div>
                             <textarea

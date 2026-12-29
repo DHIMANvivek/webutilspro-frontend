@@ -257,7 +257,7 @@ export default function RegexTester() {
                             }}
                             className="btn-secondary text-sm mt-3"
                         >
-                            📋 Copy Result
+                            Copy Result
                         </button>
                     </div>
                 )}

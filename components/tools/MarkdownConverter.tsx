@@ -240,7 +240,7 @@ That's it! Start writing your Markdown above.`);
                 {html && (
                     <div className="flex gap-3 mt-6">
                         <button onClick={copyToClipboard} className="btn-secondary">
-                            📋 Copy HTML
+                            Copy HTML
                         </button>
                         <button onClick={downloadHtml} className="btn-secondary">
                             ⬇️ Download HTML File

@@ -168,7 +168,7 @@ export default function PromptOptimizer() {
                         <div className="flex items-center justify-between mb-3">
                             <h3 className="text-xl font-bold text-gray-900">Optimized Prompt</h3>
                             <button onClick={copyOptimized} className="btn-secondary text-sm">
-                                📋 Copy
+                                Copy
                             </button>
                         </div>
                         <div className="bg-white border border-green-200 rounded-lg p-4">

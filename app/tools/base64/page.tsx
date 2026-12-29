@@ -22,7 +22,9 @@ export default function Base64Page() {
             description="Encode text to Base64 or decode Base64 strings back to readable text. Fast and secure."
             relatedTools={relatedTools}
         >
-            <section className="card mb-8">
+            <Base64Tool />
+
+            <section className="card mt-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">
                     What is Base64 Encoding?
                 </h2>
@@ -33,8 +35,6 @@ export default function Base64Page() {
                     Our Base64 encoder/decoder lets you quickly convert between plain text and Base64 format. All conversions happen in your browser for maximum privacy and security.
                 </p>
             </section>
-
-            <Base64Tool />
         </ToolLayout>
     );
 }

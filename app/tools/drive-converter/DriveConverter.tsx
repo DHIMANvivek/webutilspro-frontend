@@ -198,10 +198,6 @@ export default function DriveConverter() {
                 </div>
                 {/* Header */}
                 <motion.div variants={itemVariants} className="text-center mb-16">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-100 text-blue-600 text-xs font-bold tracking-widest uppercase mb-6 shadow-sm">
-                        <Globe className="w-3 h-3" />
-                        Drive Uploader
-                    </div>
                     <h1 className="text-5xl md:text-7xl font-black text-slate-900 mb-6 tracking-tight">
                         Upload to Drive. <br />
                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-green-600">Get Link.</span>

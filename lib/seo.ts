@@ -1,5 +1,7 @@
 import { Metadata } from 'next';
 
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.webutilspro.com';
+
 export interface SEOConfig {
     title: string;
     description: string;
@@ -18,11 +20,12 @@ export function generateMetadata(config: SEOConfig): Metadata {
     } = config;
 
     const fullTitle = `${title} | WebUtilsPro`;
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://webutilspro.com';
-    const canonicalUrl = canonical || siteUrl;
+    // './' resolves to the current page's own path, not the homepage
+    const canonicalUrl = canonical || './';
 
     return {
-        title: fullTitle,
+        // The root layout adds "| WebUtilsPro"; adding it here too would repeat it.
+        title,
         description,
         keywords: keywords.join(', '),
         authors: [{ name: 'WebUtilsPro' }],
