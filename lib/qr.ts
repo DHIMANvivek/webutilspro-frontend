@@ -70,8 +70,11 @@ export function qrText(kind: QrKind, values: Record<string, string>): string {
 export type ScanResult = 'yes' | 'no';
 export interface ScanReport { clean: ScanResult; far: ScanResult; damaged: ScanResult }
 
-/** Reads the finished picture the way a phone does, also when it is small and blurry or partly covered. */
-export async function testScan(code: HTMLCanvasElement, expected: string, cells: number): Promise<ScanReport> {
+/** Empty squares around the code. */
+export const QR_MARGIN = 4;
+
+/** Reads the finished picture the way a phone does, also when it is small and blurry or stained. `stain` is the share of the code it covers, from 0 to 1. */
+export async function testScan(code: HTMLCanvasElement, expected: string, cells: number, stain: number): Promise<ScanReport> {
     const { default: jsQR } = await import('jsqr');
     const read = (size: number, change?: (pen: CanvasRenderingContext2D) => void): ScanResult => {
         const canvas = document.createElement('canvas');
@@ -98,11 +101,14 @@ export async function testScan(code: HTMLCanvasElement, expected: string, cells:
             inner.drawImage(code, 0, 0, small.width, small.height);
             pen.drawImage(small, 0, 0, size, size);
         }),
-        // A sticker over the lower right, 6% of the area.
+        // A white stain at the right edge, just below the corner square. Further down lies a small square for orientation:
+        // without it this reader gives up at every level, although others still read the code.
         damaged: read(size, (pen) => {
+            const square = size / cells;
+            const side = Math.sqrt(stain) * (cells - 2 * QR_MARGIN) * square;
             pen.drawImage(code, 0, 0, size, size);
             pen.fillStyle = '#fff';
-            pen.fillRect(size * 0.6, size * 0.6, size * 0.245, size * 0.245);
+            pen.fillRect((cells - QR_MARGIN) * square - side, (QR_MARGIN + 8) * square, side, side);
         }),
     };
 }
