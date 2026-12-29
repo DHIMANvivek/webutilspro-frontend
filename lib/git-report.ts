@@ -164,6 +164,7 @@ export type Report = ReturnType<typeof report>;
 
 export function duration(hours: number) {
     if (hours < 1) return `${Math.max(1, Math.round(hours * 60))} min`;
+    if (hours < 1.05) return '1 hour';
     if (hours < 48) return `${+hours.toFixed(hours < 10 ? 1 : 0)} hours`;
     if (hours < 24 * 60) return `${Math.round(hours / 24)} days`;
     return hours < 24 * 730 ? `${Math.round(hours / 730)} months` : `${+(hours / 8766).toFixed(1)} years`;

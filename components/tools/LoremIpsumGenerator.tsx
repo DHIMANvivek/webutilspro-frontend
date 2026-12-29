@@ -60,7 +60,7 @@ export default function LoremIpsumGenerator() {
                 </div>
                 <button type="button" onClick={make} className="btn-primary"><RefreshCw className="h-4 w-4" aria-hidden="true" /> New text</button>
             </div>
-            <ResultPane label={`${words} words, ${text.length.toLocaleString('en')} characters`} text={text} fileName={html ? 'lorem.html' : 'lorem.txt'} empty="" />
+            <ResultPane label={`${words} word${words === 1 ? '' : 's'}, ${text.length.toLocaleString('en')} characters`} text={text} fileName={html ? 'lorem.html' : 'lorem.txt'} empty="" />
         </div>
     );
 }

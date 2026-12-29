@@ -81,7 +81,7 @@ function Result({ history }: { history: History }) {
     const { pulls } = result;
     const busiest = Math.max(...result.days);
 
-    if (!result.total) return <div className="wup-sheet mt-4 p-5"><p>All of the last {history.commits.length} commits are merges or were made by bots, so there is nothing to score.</p></div>;
+    if (!result.total) return <div className="wup-sheet mt-4 p-5"><p>There is nothing to score. All of these commits ({history.commits.length}) are merges or were made by bots.</p></div>;
     return (
         <div className="mt-4 space-y-4">
             <div className="wup-bench md:!grid-cols-[17rem_1fr]">
@@ -125,7 +125,7 @@ function Result({ history }: { history: History }) {
                 {result.authors.length > 0 && (
                     <section className="wup-sheet p-5">
                         <h2 className="font-display text-[1.0625rem] font-bold">{result.authors.length === 1 ? 'One person wrote all of it' : result.half === 1 ? 'One person wrote half of these commits' : `${result.half} of ${result.authors.length} people wrote half of these commits`}</h2>
-                        <p className="mb-3 mt-1 text-[0.9375rem] leading-6 text-muted">{result.merges} merges are counted here too{result.bots ? `, and ${result.bots} commits by bots are left out` : ''}.</p>
+                        <p className="mb-3 mt-1 text-[0.9375rem] leading-6 text-muted">Merges are counted here too ({result.merges}){result.bots ? `, and commits by bots are left out (${result.bots})` : ''}.</p>
                         {result.authors.slice(0, 8).map(([name, count]) => <Bar key={name} label={name} value={count} max={result.authors[0][1]} text={String(count)} />)}
                     </section>
                 )}

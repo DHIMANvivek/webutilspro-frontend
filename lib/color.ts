@@ -11,7 +11,7 @@ export function parseColor(text: string): Rgb | null {
         return [0, 2, 4].map((at) => parseInt(full.slice(at, at + 2), 16)) as Rgb;
     }
     const call = input.match(/^(rgb|hsl|oklch)a?\(([^)]+)\)$/);
-    if (!call) return null;
+    if (!call) return named(input);
     const parts = call[2].split(/[\s,/]+/).filter(Boolean).slice(0, 3);
     const numbers = parts.map(parseFloat);
     if (numbers.length !== 3 || numbers.some(Number.isNaN)) return null;
@@ -19,6 +19,17 @@ export function parseColor(text: string): Rgb | null {
     if (call[1] === 'rgb') return numbers.map((n, i) => Math.round(clamp(parts[i].endsWith('%') ? n * 2.55 : n, 0, 255))) as Rgb;
     if (call[1] === 'hsl') return hslToRgb(a, clamp(b, 0, 100), clamp(c, 0, 100));
     return oklchToRgb(parts[0].endsWith('%') ? a / 100 : a, parts[1].endsWith('%') ? (b / 100) * 0.4 : b, c);
+}
+
+/** Names such as "tomato" or "teal". The browser knows them all, so there is no list here. */
+function named(input: string): Rgb | null {
+    if (typeof document === 'undefined' || !/^[a-z]{3,20}$/.test(input) || input === 'currentcolor') return null;
+    const pen = document.createElement('canvas').getContext('2d');
+    if (!pen) return null;
+    // An unknown name leaves the old value in place. Two different ones tell "unknown" from a colour that happens to be the same.
+    const read = (before: string) => { pen.fillStyle = before; pen.fillStyle = input; return String(pen.fillStyle); };
+    const found = read('#000000');
+    return found === read('#ffffff') && /^#[0-9a-f]{6}$/.test(found) ? parseColor(found) : null;
 }
 
 export const toHex = (rgb: Rgb) => `#${rgb.map((n) => Math.round(n).toString(16).padStart(2, '0')).join('')}`;

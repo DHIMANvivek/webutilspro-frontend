@@ -72,7 +72,7 @@ function typed(text: string): unknown {
 export function csvToJson(text: string): Row[] {
     const [header, ...rows] = parseCsv(text, guessSeparator(text));
     return rows.map((cells, index) => {
-        if (cells.length > header.length) throw new Error(`Row ${index + 2} has ${cells.length} values, but there are only ${header.length} column names.`);
+        if (cells.length > header.length) throw new Error(`Row ${index + 2} has ${cells.length} values, but the first row has only ${header.length}.`);
         // Without a prototype, a column called __proto__ is only a column.
         const item: Row = Object.create(null);
         header.forEach((name, at) => {

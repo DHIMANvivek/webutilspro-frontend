@@ -13,7 +13,7 @@ This page reads your prompt, finds the kind of task, and shows the questions tha
 
 **Before:** `write a good email to my customers about the new opening hours`
 
-Five of the seven points for a piece of writing are missing, and two words could mean anything: *good* and *new*. After five short answers, the prompt reads:
+Six of the seven points for a piece of writing are missing, and two words could mean anything: *good* and *new*. After five short answers, the prompt reads:
 
 ```
 Write a good email to my customers about the new opening hours.

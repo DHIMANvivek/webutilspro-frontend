@@ -77,7 +77,7 @@ export function measurePassword(password: string): Strength {
         guesses = Math.min(guesses, 5 + (password.length - rest.length));
         reasons.add('If this is a word, a name or a place, it is in the lists that attackers try first.');
     }
-    if (password.length < 10) reasons.add(`${password.length} characters is short. Every extra one multiplies the work.`);
+    if (password.length < 10) reasons.add(`Only ${password.length} character${password.length === 1 ? '' : 's'}. Every extra one multiplies the work.`);
     return { guesses, reasons: Array.from(reasons) };
 }
 

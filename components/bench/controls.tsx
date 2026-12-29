@@ -126,7 +126,7 @@ export function RangeField({ label, value, onChange, min, max, step = 1, unit = 
         <label className={`block min-w-0 ${className}`}>
             <span className={`field-label flex justify-between gap-3 ${onSheet ? '' : '!text-white'}`}>
                 {label}
-                <output className="font-mono tabular-nums">{value}{unit}</output>
+                <span className="font-mono tabular-nums">{value}{unit}</span>
             </span>
             <input type="range" min={min} max={max} step={step} value={value} onChange={(event) => onChange(Number(event.target.value))} className={`h-11 w-full cursor-pointer ${onSheet ? 'accent-mat' : 'accent-rule'}`} />
         </label>

@@ -29,6 +29,7 @@ const nextConfig = {
                     { key: 'Permissions-Policy', value: 'camera=(), geolocation=(), payment=(), usb=()' },
                 ],
             },
+            { source: '/videos/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }] },
         ];
     },
     async rewrites() {

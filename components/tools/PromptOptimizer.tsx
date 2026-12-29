@@ -41,7 +41,7 @@ export default function PromptOptimizer() {
             {isReady && (
                 <div className="wup-sheet mt-4 p-5 md:p-6">
                     <h2 className="font-display text-xl font-bold">{open.length ? 'What the AI would have to guess' : 'Your prompt covers everything on the list'}</h2>
-                    <p className="mt-1 text-[0.9375rem] leading-6 text-muted">{done} of {report.parts.length} points are clear. Skip what doesn&apos;t matter to you.</p>
+                    <p className="mt-1 text-[0.9375rem] leading-6 text-muted">{done} of {report.parts.length} points {done === 1 ? 'is' : 'are'} clear. Skip what doesn&apos;t matter to you.</p>
                     <div className="mt-5 grid gap-x-10 gap-y-6 lg:grid-cols-2">
                         {open.map((part) => (
                             <div key={part.id}>
