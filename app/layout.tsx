@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Recursive } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -11,7 +11,8 @@ import GoogleAnalytics from '@/components/GoogleAnalytics';
 import GoogleTagManager, { GoogleTagManagerNoScript } from '@/components/GoogleTagManager';
 import { TOOLS } from '@/lib/tools';
 
-const recursive = Recursive({ subsets: ['latin'], axes: ['CASL', 'MONO'], variable: '--font-recursive' });
+// The font lies in the project, so that a build doesn't depend on another server. Rarer letters are in globals.css.
+const recursive = localFont({ src: './fonts/recursive-latin.woff2', weight: '300 1000', variable: '--font-recursive' });
 
 export const metadata: Metadata = {
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://www.webutilspro.com'),
