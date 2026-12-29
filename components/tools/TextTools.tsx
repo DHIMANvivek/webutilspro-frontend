@@ -1,161 +1,72 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import toast from 'react-hot-toast';
+import { useMemo, useState } from 'react';
+import { ArrowUpDown } from 'lucide-react';
+import { measureText, TEXT_ACTIONS } from '@/lib/text';
+import { InputPane, ResultPane } from '@/components/bench/panes';
+
+const EXAMPLE = `the  quick brown fox jumps over the lazy dog.
+it was — frankly — “not impressed”…
+
+userFirstName
+userFirstName`;
+
+const GROUPS = Array.from(new Set(TEXT_ACTIONS.map((action) => action.group)));
+
+const readingTime = (minutes: number) => (minutes === 0 ? '0' : minutes < 1 ? `${Math.max(1, Math.round(minutes * 60))} sec` : `${Math.round(minutes)} min`);
 
 export default function TextTools() {
     const [text, setText] = useState('');
-    const [stats, setStats] = useState({
-        characters: 0,
-        charactersNoSpaces: 0,
-        words: 0,
-        lines: 0,
-        sentences: 0,
-    });
+    const [actionId, setActionId] = useState('title');
+    const action = TEXT_ACTIONS.find((item) => item.id === actionId)!;
+    const stats = useMemo(() => measureText(text), [text]);
+    const output = useMemo(() => (text ? action.run(text) : ''), [text, action]);
 
-    useEffect(() => {
-        const characters = text.length;
-        const charactersNoSpaces = text.replace(/\s/g, '').length;
-        const words = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
-        const lines = text === '' ? 0 : text.split('\n').length;
-        const sentences = text.trim() === '' ? 0 : text.split(/[.!?]+/).filter(s => s.trim().length > 0).length;
-
-        setStats({ characters, charactersNoSpaces, words, lines, sentences });
-    }, [text]);
-
-    const convertToUpperCase = () => {
-        setText(text.toUpperCase());
-        toast.success('Converted to uppercase');
-    };
-    const convertToLowerCase = () => {
-        setText(text.toLowerCase());
-        toast.success('Converted to lowercase');
-    };
-    const convertToTitleCase = () => {
-        setText(text.replace(/\w\S*/g, (txt) => txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase()));
-        toast.success('Converted to title case');
-    };
-    const convertToSentenceCase = () => {
-        setText(text.toLowerCase().replace(/(^\s*\w|[.!?]\s*\w)/g, (c) => c.toUpperCase()));
-        toast.success('Converted to sentence case');
-    };
-    const removeExtraSpaces = () => {
-        setText(text.replace(/\s+/g, ' ').trim());
-        toast.success('Extra spaces removed');
-    };
-    const removeAllSpaces = () => {
-        setText(text.replace(/\s/g, ''));
-        toast.success('All spaces removed');
-    };
-    const removeLineBreaks = () => {
-        setText(text.replace(/\n/g, ' ').replace(/\s+/g, ' '));
-        toast.success('Line breaks removed');
-    };
-    const copyText = () => {
-        navigator.clipboard.writeText(text);
-        toast.success('Text copied!');
-    };
-    const clearText = () => {
-        setText('');
-        toast.success('Text cleared');
-    };
+    const numbers: [string, string][] = [
+        ['Words', stats.words.toLocaleString('en')],
+        ['Characters', stats.characters.toLocaleString('en')],
+        ['Without spaces', stats.noSpaces.toLocaleString('en')],
+        ['Sentences', stats.sentences.toLocaleString('en')],
+        ['Paragraphs', stats.paragraphs.toLocaleString('en')],
+        ['Time to read', readingTime(stats.minutes)],
+    ];
 
     return (
-        <div className="space-y-4">
-            {/* Text Input */}
-            <div className="card">
-                <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-2xl font-bold text-gray-900">Text Input</h2>
-                    <div className="flex gap-2">
-                        <button onClick={copyText} className="btn-secondary text-sm" disabled={!text}>
-                            Copy
-                        </button>
-                        <button onClick={clearText} className="btn-secondary text-sm" disabled={!text}>
-                            Clear
-                        </button>
+        <div>
+            <dl className="mb-5 grid grid-cols-3 gap-x-5 gap-y-4 sm:grid-cols-6" aria-live="polite">
+                {numbers.map(([label, value]) => (
+                    <div key={label} className="flex flex-col-reverse border-t-4 border-rule pt-2">
+                        <dt className="text-sm text-mat-text">{label}</dt>
+                        <dd className="font-display text-2xl font-extrabold tabular-nums md:text-[1.75rem]">{value}</dd>
+                    </div>
+                ))}
+            </dl>
+            <div className="wup-bench">
+                <InputPane label="Your text" value={text} onChange={setText} example={EXAMPLE} accept=".txt,.md,.csv,.log" placeholder="Type or paste text" />
+                <div className="flex min-w-0 flex-col">
+                    <label className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 pt-4">
+                        <span className="font-display text-[1.0625rem] font-bold">Change it to</span>
+                        <select value={actionId} onChange={(event) => setActionId(event.target.value)} className="input-field h-11 w-auto min-w-0 flex-1 py-0">
+                            {GROUPS.map((group) => (
+                                <optgroup key={group} label={group}>
+                                    {TEXT_ACTIONS.filter((item) => item.group === group).map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+                                </optgroup>
+                            ))}
+                        </select>
+                    </label>
+                    <div className="mt-2 flex flex-1 [&>*]:flex-1">
+                        <ResultPane
+                            label="Result"
+                            text={output}
+                            fileName="text.txt"
+                            actions={
+                                <button type="button" onClick={() => setText(output)} className="btn-small">
+                                    <ArrowUpDown className="h-4 w-4 md:rotate-90" aria-hidden="true" /> Use as text
+                                </button>
+                            }
+                        />
                     </div>
                 </div>
-
-                <textarea
-                    value={text}
-                    onChange={(e) => setText(e.target.value)}
-                    className="textarea-field"
-                    placeholder="Type or paste your text here..."
-                    rows={12}
-                />
-            </div>
-
-            {/* Statistics */}
-            <div className="card bg-blue-50 border-blue-200">
-                <h3 className="text-xl font-bold text-gray-900 mb-4">Text Statistics</h3>
-                <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-                    <div className="text-center p-4 bg-white rounded-lg">
-                        <div className="text-3xl font-bold text-primary-600">{stats.characters}</div>
-                        <div className="text-sm text-gray-600 mt-1">Characters</div>
-                    </div>
-                    <div className="text-center p-4 bg-white rounded-lg">
-                        <div className="text-3xl font-bold text-primary-600">{stats.charactersNoSpaces}</div>
-                        <div className="text-sm text-gray-600 mt-1">No Spaces</div>
-                    </div>
-                    <div className="text-center p-4 bg-white rounded-lg">
-                        <div className="text-3xl font-bold text-secondary-600">{stats.words}</div>
-                        <div className="text-sm text-gray-600 mt-1">Words</div>
-                    </div>
-                    <div className="text-center p-4 bg-white rounded-lg">
-                        <div className="text-3xl font-bold text-secondary-600">{stats.lines}</div>
-                        <div className="text-sm text-gray-600 mt-1">Lines</div>
-                    </div>
-                    <div className="text-center p-4 bg-white rounded-lg">
-                        <div className="text-3xl font-bold text-secondary-600">{stats.sentences}</div>
-                        <div className="text-sm text-gray-600 mt-1">Sentences</div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Case Conversion */}
-            <div className="card">
-                <h3 className="text-xl font-bold text-gray-900 mb-4">Case Conversion</h3>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                    <button onClick={convertToUpperCase} className="btn-secondary" disabled={!text}>
-                        UPPER CASE
-                    </button>
-                    <button onClick={convertToLowerCase} className="btn-secondary" disabled={!text}>
-                        lower case
-                    </button>
-                    <button onClick={convertToTitleCase} className="btn-secondary" disabled={!text}>
-                        Title Case
-                    </button>
-                    <button onClick={convertToSentenceCase} className="btn-secondary" disabled={!text}>
-                        Sentence case
-                    </button>
-                </div>
-            </div>
-
-            {/* Text Cleanup */}
-            <div className="card">
-                <h3 className="text-xl font-bold text-gray-900 mb-4">Text Cleanup</h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <button onClick={removeExtraSpaces} className="btn-secondary" disabled={!text}>
-                        Remove Extra Spaces
-                    </button>
-                    <button onClick={removeAllSpaces} className="btn-secondary" disabled={!text}>
-                        Remove All Spaces
-                    </button>
-                    <button onClick={removeLineBreaks} className="btn-secondary" disabled={!text}>
-                        Remove Line Breaks
-                    </button>
-                </div>
-            </div>
-
-            {/* Tips */}
-            <div className="card bg-green-50 border-green-200">
-                <h3 className="text-lg font-semibold text-gray-900 mb-3">💡 Use Cases</h3>
-                <ul className="text-sm text-gray-600 space-y-2">
-                    <li>• Check character limits for social media posts (X: 280, SMS: 160)</li>
-                    <li>• Count words for essays, articles, or blog posts</li>
-                    <li>• Clean up messy text copied from PDFs or websites</li>
-                    <li>• Convert text case for consistent formatting</li>
-                </ul>
             </div>
         </div>
     );

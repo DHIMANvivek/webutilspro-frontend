@@ -1,17 +1,73 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import ToolDirectory from '@/components/home/ToolDirectory';
+import PasteBench from '@/components/home/PasteBench';
+import ToolIndex from '@/components/home/ToolIndex';
+import { GUIDES } from '@/content/guides';
+import { TOOL_NOTES } from '@/content/tool-notes';
 import { getGamePrices, POPULAR_GAMES, REGION_BY_CODE, REGIONS } from '@/lib/steam';
+import { TOOLS } from '@/lib/tools';
 
 // Refresh the Steam price preview every 3 hours.
 export const revalidate = 10800;
 
 const PREVIEW_REGIONS = ['US', 'GB', 'BR', 'IN', 'TR', 'CH'];
+const ON_DEVICE = TOOLS.filter((tool) => TOOL_NOTES[tool.id].runs === 'device').length;
 
 export default async function HomePage() {
     return (
         <div className="wup-page-shell">
-            <ToolDirectory feature={<SteamFeature />} />
+            <section className="wup-mat">
+                <div className="container-custom pb-12 pt-10 md:pb-16 md:pt-16">
+                    <h1 className="max-w-[15ch] font-display text-[2.75rem] font-extrabold leading-[1] tracking-[-0.035em] md:text-[4.5rem]">
+                        Free online tools for developers
+                    </h1>
+                    <p className="mt-5 max-w-[40rem] text-lg leading-8 text-mat-text md:text-xl md:leading-9">
+                        Paste something and see what it is. Then open it in the right tool, already filled in.
+                    </p>
+                    <div className="mt-8 md:mt-10"><PasteBench /></div>
+                </div>
+                <div className="wup-ruler" aria-hidden="true" />
+            </section>
+
+            <ToolIndex />
+            <SteamFeature />
+
+            <section className="container-custom py-12 md:py-16">
+                <div className="flex items-baseline justify-between gap-4">
+                    <h2 className="wup-heading">Things we measured</h2>
+                    <Link href="/guides" className="shrink-0 font-bold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent-strong">All guides</Link>
+                </div>
+                <ul className="mt-6 grid gap-x-8 gap-y-8 md:grid-cols-3">
+                    {GUIDES.slice(0, 3).map((guide) => (
+                        <li key={guide.slug} className="border-t-4 border-rule pt-4">
+                            <Link href={`/guides/${guide.slug}`} className="group block">
+                                <span className="block font-display text-[2.5rem] font-extrabold leading-none tracking-[-0.03em] text-accent-strong">{guide.finding.value}</span>
+                                <span className="mt-1.5 block text-[0.9375rem] leading-6 text-muted">{guide.finding.label}</span>
+                                <span className="mt-4 block font-display text-xl font-bold leading-snug group-hover:underline group-hover:underline-offset-4">{guide.title}</span>
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            </section>
+
+            <section className="border-t border-line bg-surface">
+                <div className="container-custom grid gap-x-16 gap-y-8 py-12 md:grid-cols-2 md:py-16">
+                    <div>
+                        <h2 className="wup-heading">Where your data goes</h2>
+                        <p className="mt-4 text-lg leading-8 text-muted">
+                            {ON_DEVICE} of the {TOOLS.length} tools work without our server. What you type stays in your browser, or goes straight to the service you ask for, such as GitHub.
+                            The other {TOOLS.length - ON_DEVICE} need our server, for example to open a website or to receive a webhook. One line below each tool says where your data goes.
+                        </p>
+                    </div>
+                    <div>
+                        <h2 className="wup-heading">Who makes this</h2>
+                        <p className="mt-4 text-lg leading-8 text-muted">
+                            WebUtilsPro is built by Vivek Dhiman, a software developer. There is no account to make and nothing to install. If a tool gives you a
+                            wrong answer or you need one that isn&apos;t here, <Link href="/contact" className="font-bold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent-strong">send a message</Link>.
+                        </p>
+                    </div>
+                </div>
+            </section>
         </div>
     );
 }
@@ -23,32 +79,32 @@ async function SteamFeature() {
     const highest = preview[preview.length - 1]?.usdPrice;
 
     return (
-        <section className="container-custom pt-10 md:pt-14">
-            <Link href="/tools/steam-region-pricing" className="group grid gap-7 rounded-2xl bg-ink p-6 text-white md:grid-cols-2 md:items-center md:gap-12 md:p-10">
+        <section className="wup-mat">
+            <div className="container-custom grid gap-8 py-12 md:grid-cols-2 md:items-center md:gap-14 md:py-16">
                 <div>
-                    <h2 className="font-display text-3xl font-semibold tracking-tight md:text-4xl">Steam prices by country</h2>
-                    <p className="mt-3 max-w-md text-base leading-7 text-[#c5cde4]">
-                        The same game can cost half as much in another country. Compare any Steam game across {REGIONS.length} regional stores.
+                    <h2 className="font-display text-[2rem] font-extrabold leading-[1.05] tracking-[-0.025em] md:text-[2.75rem]">Steam prices by country</h2>
+                    <p className="mt-4 max-w-md text-lg leading-8 text-mat-text">
+                        The same game can cost far less one border over. Look up any Steam game and compare {REGIONS.length} regional stores in US dollars.
                     </p>
-                    <span className="mt-6 inline-flex h-12 items-center gap-2 rounded-lg bg-white px-5 font-semibold text-ink">
-                        Compare prices <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    </span>
+                    <Link href="/tools/steam-region-pricing" className="btn-rule mt-6">
+                        Compare a game <ArrowRight className="h-4 w-4" />
+                    </Link>
                 </div>
                 {highest && (
-                    <div>
-                        <p className="text-sm text-[#c5cde4]">{game.name} right now, in US dollars</p>
-                        <ul className="mt-3 space-y-2.5">
+                    <div className="wup-sheet p-5 md:p-6">
+                        <p className="font-bold">{game.name}, right now</p>
+                        <ul className="mt-4 space-y-3">
                             {preview.map((price) => (
-                                <li key={price.code} className="grid grid-cols-[7.5rem_1fr_3.75rem] items-center gap-3 text-sm">
+                                <li key={price.code} className="grid grid-cols-[7.5rem_1fr_4rem] items-center gap-3 text-[0.9375rem]">
                                     <span className="truncate">{REGION_BY_CODE[price.code].name}</span>
-                                    <span className="h-2.5 rounded-r bg-[#8fa3ff]" style={{ width: `${(price.usdPrice / highest) * 100}%` }} aria-hidden="true" />
-                                    <span className="text-right font-semibold tabular-nums">${price.usdPrice.toFixed(2)}</span>
+                                    <span className="h-4 rounded-r-sm bg-accent" style={{ width: `${(price.usdPrice / highest) * 100}%` }} aria-hidden="true" />
+                                    <span className="text-right font-bold tabular-nums">${price.usdPrice.toFixed(2)}</span>
                                 </li>
                             ))}
                         </ul>
                     </div>
                 )}
-            </Link>
+            </div>
         </section>
     );
 }

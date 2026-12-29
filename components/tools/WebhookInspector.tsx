@@ -1,418 +1,161 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
-import { io } from 'socket.io-client';
-import {
-    Terminal,
-    Copy,
-    RefreshCw,
-    Trash2,
-    ExternalLink,
-    Clock,
-    Globe,
-    Database,
-    Eye,
-    ChevronRight,
-    Search,
-    AlertCircle,
-    CheckCircle2,
-    ArrowRight,
-    Plus,
-    LayoutGrid
-} from 'lucide-react';
-import toast from 'react-hot-toast';
-import Breadcrumbs from '@/components/Breadcrumbs';
+import { useEffect, useMemo, useState } from 'react';
+import { CheckCircle2, XCircle } from 'lucide-react';
+import { useInbox, WEBHOOKS } from '@/hooks/useInbox';
+import { byteLength, formatBytes } from '@/lib/browser';
+import { fitsSecret, readBody, signatureOf, type Signature } from '@/lib/webhook';
+import { Choice, CopyButton, TextField } from '@/components/bench/controls';
+import InboxHead, { dayOf, Pairs, timeOf } from '@/components/bench/Inbox';
 
-interface CapturedRequest {
+interface WebhookRequest {
     _id: string;
     method: string;
     headers: Record<string, string>;
-    body: any;
-    query: Record<string, string>;
-    ip: string;
+    /** Exactly the text that was sent. Older requests only have `body`. */
+    raw?: string;
+    body?: unknown;
+    query?: Record<string, unknown>;
+    ip?: string;
     receivedAt: string;
 }
 
+/** Added on the way by the web server here, not by the sender. */
+const ADDED = new Set(['host', 'connection', 'x-real-ip', 'x-forwarded-for', 'x-forwarded-proto', 'x-forwarded-host']);
+const isEmpty = (value: unknown) => value === undefined || value === null || value === '' || (typeof value === 'object' && !Object.keys(value as object).length);
+const asText = (value: unknown) => (isEmpty(value) ? '' : typeof value === 'string' ? value : JSON.stringify(value, null, 2));
+const rawOf = (request: WebhookRequest) => request.raw ?? asText(request.body);
+
+/** Header names that say which service is calling. */
+const SENDERS: [string, string][] = [['stripe-signature', 'Stripe'], ['x-github-event', 'GitHub'], ['x-gitlab-event', 'GitLab'], ['x-shopify-topic', 'Shopify'], ['x-slack-signature', 'Slack'], ['x-twilio-signature', 'Twilio'], ['paypal-transmission-id', 'PayPal'], ['x-razorpay-signature', 'Razorpay'], ['linear-event', 'Linear'], ['x-wc-webhook-topic', 'WooCommerce']];
+const senderOf = (headers: Record<string, string>) => SENDERS.find(([name]) => headers?.[name])?.[1];
+
+/** Behind a proxy the server only knows its own address, and that says nothing about the sender. */
+const senderIp = (ip?: string) => { const plain = ip?.replace(/^::ffff:/, ''); return plain && !/^127\.|^::1$/.test(plain) ? plain : undefined; };
+
 export default function WebhookInspector() {
-    const [bucketId, setBucketId] = useState<string | null>(null);
-    const [requests, setRequests] = useState<CapturedRequest[]>([]);
-    const [selectedRequest, setSelectedRequest] = useState<CapturedRequest | null>(null);
-    const [isLoading, setIsLoading] = useState(false);
-    const [isPolling, setIsPolling] = useState(false); // This state is no longer used for polling logic, but might be used elsewhere.
-    const [searchQuery, setSearchQuery] = useState('');
-    const [socket, setSocket] = useState<any>(null);
+    const inbox = useInbox<WebhookRequest>(WEBHOOKS);
+    const [chosen, setChosen] = useState<string | null>(null);
+    const [query, setQuery] = useState('');
+    const [sending, setSending] = useState(false);
 
-    const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000';
-    const WEBHOOK_BASE_URL = `${BACKEND_URL}/api/webhooks/receive`;
+    const shown = useMemo(() => (query.trim() ? inbox.items.filter((item) => [item.method, rawOf(item), JSON.stringify([item.headers, item.query])].join('\n').toLowerCase().includes(query.trim().toLowerCase())) : inbox.items), [inbox.items, query]);
+    // The newest one opens by itself until a request is picked.
+    const open = shown.find((item) => item._id === chosen) ?? shown[0];
 
-    const createBucket = async () => {
-        setIsLoading(true);
+    const sendTest = async () => {
+        setSending(true);
         try {
-            const res = await fetch(`${BACKEND_URL}/api/webhooks/create`, { method: 'POST' });
-            const data = await res.json();
-            setBucketId(data.bucketId);
-            setRequests([]);
-            setSelectedRequest(null);
-            // setIsPolling(true); // Removed as polling is replaced by Socket.io
-            toast.success('New Webhook Bucket created!');
-        } catch (error) {
-            toast.error('Failed to create bucket');
+            await fetch(`${inbox.address}?source=test`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'order.paid', order: { id: 1042, total: 24.5, currency: 'EUR' }, sentAt: new Date().toISOString() }) });
+            setChosen(null);
+        } catch {
+            // The list simply stays as it is. The dot above shows whether there is a connection.
         } finally {
-            setIsLoading(false);
+            setSending(false);
         }
     };
-
-    const fetchRequests = useCallback(async () => {
-        if (!bucketId) return;
-        try {
-            const res = await fetch(`${BACKEND_URL}/api/webhooks/requests/${bucketId}`);
-            const data = await res.json();
-            setRequests(data);
-        } catch (error) {
-            console.error('Failed to fetch requests', error);
-        }
-    }, [bucketId, BACKEND_URL]);
-
-    const clearRequests = async () => {
-        if (!bucketId) return;
-        if (!confirm('Clear all captured requests?')) return;
-        try {
-            await fetch(`${BACKEND_URL}/api/webhooks/requests/${bucketId}`, { method: 'DELETE' });
-            setRequests([]);
-            setSelectedRequest(null);
-            toast.success('Bucket cleared');
-        } catch (error) {
-            toast.error('Failed to clear bucket');
-        }
-    };
-
-    // Removed the old polling useEffect
-    // useEffect(() => {
-    //     let interval: NodeJS.Timeout;
-    //     if (isPolling && bucketId) {
-    //         fetchRequests();
-    //         interval = setInterval(fetchRequests, 5000);
-    //     }
-    //     return () => clearInterval(interval);
-    // }, [isPolling, bucketId, fetchRequests]);
-
-    useEffect(() => {
-        if (!bucketId) return;
-
-        const newSocket = io(BACKEND_URL, {
-            withCredentials: true,
-            transports: ['websocket', 'polling']
-        });
-
-        newSocket.on('connect', () => {
-            console.log('Connected to socket');
-            newSocket.emit('join-room', bucketId);
-        });
-
-        newSocket.on('new-request', (newReq: CapturedRequest) => {
-            setRequests(prev => [newReq, ...prev]);
-            toast.success('New request captured!', { icon: '⚡' });
-        });
-
-        setSocket(newSocket);
-        fetchRequests(); // Initial fetch
-
-        return () => {
-            newSocket.disconnect();
-        };
-    }, [bucketId, BACKEND_URL, fetchRequests]);
-
-    const copyToClipboard = (text: string) => {
-        navigator.clipboard.writeText(text);
-        toast.success('Copied to clipboard!');
-    };
-
-    const filteredRequests = requests.filter(req =>
-        req.method.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (req.body ? JSON.stringify(req.body).toLowerCase() : '').includes(searchQuery.toLowerCase()) ||
-        (req.query ? JSON.stringify(req.query).toLowerCase() : '').includes(searchQuery.toLowerCase())
-    );
+    const curl = `curl -X POST '${inbox.address}' \\\n  -H 'Content-Type: application/json' \\\n  -d '{"event":"order.paid","id":1042}'`;
 
     return (
-        <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
-            <Breadcrumbs
-                items={[
-                    { name: 'Tools', href: '/#tools', icon: <LayoutGrid className="w-3.5 h-3.5" /> },
-                    { name: 'Webhook Inspector', href: '/tools/webhook-inspector' },
-                ]}
-            />
-            <header className="card p-8 bg-gradient-to-br from-slate-900 to-indigo-950 text-white relative overflow-hidden group shadow-2xl">
-                <div className="absolute top-0 right-0 p-4 animate-pulse opacity-20">
-                    <Terminal className="w-32 h-32 text-indigo-400/20" />
+        <div className="space-y-4">
+            <InboxHead
+                address={inbox.address} label="Your address" state={inbox.state} problem={inbox.problem} onCreate={inbox.create} start="Create an address"
+                about="You get an address that only you know. Everything sent to it shows up here at once, with all its headers and its body."
+            >
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <button type="button" onClick={sendTest} disabled={sending} className="btn-primary">{sending ? 'Sending…' : 'Send a test request'}</button>
+                    <CopyButton text={curl} label="Copy a curl command" className="btn-secondary" />
+                    <button type="button" onClick={inbox.create} className="btn-small">New address</button>
                 </div>
-                <div className="relative z-10">
-                    <div className="flex items-center gap-3 mb-2">
-                        <span className="bg-emerald-600 text-[10px] font-bold px-2 py-0.5 rounded-full tracking-widest uppercase shadow-lg">DEBUGGER</span>
-                        <h1 className="text-4xl font-black tracking-tighter">Webhook Inspector</h1>
-                    </div>
-                    <p className="text-indigo-200 text-lg max-w-2xl font-medium">
-                        Instant webhook buckets for debugging HTTP requests. Capture payloads, headers, and query params in real-time.
-                    </p>
-                </div>
-            </header>
+            </InboxHead>
 
-            {!bucketId ? (
-                <div className="card p-12 flex flex-col items-center justify-center text-center space-y-6 border-2 border-dashed border-slate-200 bg-slate-50/50">
-                    <div className="w-20 h-20 bg-indigo-100 rounded-3xl flex items-center justify-center animate-bounce">
-                        <Globe className="w-10 h-10 text-indigo-600" />
-                    </div>
-                    <div className="max-w-md">
-                        <h2 className="text-2xl font-bold text-slate-800 mb-2">Ready to debug?</h2>
-                        <p className="text-slate-500 text-sm">Generate a unique URL to start receiving and inspecting incoming HTTP requests instantly.</p>
-                    </div>
-                    <button
-                        onClick={createBucket}
-                        disabled={isLoading}
-                        className="btn btn-primary px-8 py-4 rounded-2xl font-bold flex items-center gap-3 shadow-xl shadow-indigo-200 hover:scale-105 transition-all"
-                    >
-                        {isLoading ? <RefreshCw className="w-5 h-5 animate-spin" /> : <Plus className="w-5 h-5" />}
-                        Create Webhook URL
-                    </button>
-                </div>
-            ) : (
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[700px]">
-                    {/* Sidebar: Request List */}
-                    <div className="lg:col-span-4 flex flex-col card p-0 border-slate-200 overflow-hidden bg-slate-50/30 shadow-xl">
-                        <div className="p-4 border-b border-slate-200 bg-white">
-                            <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
-                                    <Clock className="w-3 h-3" /> Latest Activity
-                                </h3>
-                                <div className="flex items-center gap-2">
-                                    <button onClick={fetchRequests} className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-500 transition-colors">
-                                        <RefreshCw className="w-4 h-4" />
-                                    </button>
-                                    <button onClick={clearRequests} className="p-1.5 hover:bg-red-50 rounded-lg text-red-400 transition-colors">
-                                        <Trash2 className="w-4 h-4" />
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div className="relative mb-2">
-                                <Search className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
-                                <input
-                                    type="text"
-                                    placeholder="Search requests..."
-                                    value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                    className="w-full pl-10 pr-4 py-2 bg-slate-100 border-none rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 transition-all shadow-inner"
-                                />
-                            </div>
-
-                            <div className="p-3 bg-indigo-50 rounded-xl border border-indigo-100 flex flex-col gap-2">
-                                <div className="text-[10px] font-bold text-indigo-400 uppercase tracking-widest">Your Private URL</div>
-                                <div className="flex items-center gap-2">
-                                    <input
-                                        readOnly
-                                        value={`${WEBHOOK_BASE_URL}/${bucketId}`}
-                                        className="flex-1 bg-transparent border-none text-[11px] font-mono text-indigo-700 outline-none overflow-hidden text-ellipsis"
-                                    />
-                                    <button onClick={() => copyToClipboard(`${WEBHOOK_BASE_URL}/${bucketId}`)} className="p-1.5 bg-indigo-600 text-white rounded-lg shadow-sm hover:bg-indigo-700 transition-colors">
-                                        <Copy className="w-3.5 h-3.5" />
-                                    </button>
-                                </div>
-                            </div>
+            {inbox.address && (
+                <div className="wup-bench md:!grid-cols-[19rem_1fr]">
+                    <div className="flex min-w-0 flex-col">
+                        <div className="flex items-center justify-between pl-5 pr-2 pt-2">
+                            <h2 className="font-display text-[1.0625rem] font-bold">{inbox.items.length} {inbox.items.length === 1 ? 'request' : 'requests'}</h2>
+                            <button type="button" onClick={inbox.clear} disabled={!inbox.items.length} className="btn-small">Delete all</button>
                         </div>
-
-                        <div className="flex-1 overflow-y-auto custom-scrollbar p-2 space-y-2">
-                            {filteredRequests.length === 0 ? (
-                                <div className="flex flex-col items-center justify-center p-8 text-center space-y-3 opacity-40">
-                                    <div className="w-12 h-12 bg-slate-200 rounded-2xl flex items-center justify-center">
-                                        <RefreshCw className="w-6 h-6 animate-spin-slow" />
-                                    </div>
-                                    <p className="text-xs font-bold uppercase tracking-widest">Waiting for data...</p>
-                                </div>
-                            ) : (
-                                filteredRequests.map((req) => (
-                                    <button
-                                        key={req._id}
-                                        onClick={() => setSelectedRequest(req)}
-                                        className={`w-full p-4 rounded-2xl text-left border transition-all flex items-center justify-between group
-                                            ${selectedRequest?._id === req._id
-                                                ? 'bg-indigo-600 border-indigo-500 shadow-lg shadow-indigo-100'
-                                                : 'bg-white border-slate-100 hover:border-indigo-300 hover:shadow-md'
-                                            }
-                                        `}
-                                    >
-                                        <div className="flex flex-col gap-1 min-w-0">
-                                            <div className="flex items-center gap-2">
-                                                <span className={`text-[10px] font-black px-1.5 py-0.5 rounded-md
-                                                    ${selectedRequest?._id === req._id
-                                                        ? 'bg-white/20 text-white'
-                                                        : 'bg-indigo-100 text-indigo-700'
-                                                    }
-                                                `}>
-                                                    {req.method}
-                                                </span>
-                                                <span className={`text-[10px] font-mono truncate
-                                                    ${selectedRequest?._id === req._id ? 'text-indigo-100' : 'text-slate-400'}
-                                                `}>
-                                                    {new Date(req.receivedAt).toLocaleTimeString()}
-                                                </span>
-                                            </div>
-                                            <div className={`text-xs font-medium truncate
-                                                ${selectedRequest?._id === req._id ? 'text-white' : 'text-slate-700'}
-                                            `}>
-                                                {req.body && Object.keys(req.body).length > 0
-                                                    ? JSON.stringify(req.body)
-                                                    : (req.query && Object.keys(req.query).length > 0
-                                                        ? `Query: ${JSON.stringify(req.query)}`
-                                                        : 'No payload')}
-                                            </div>
-                                        </div>
-                                        <ChevronRight className={`w-4 h-4 transition-transform group-hover:translate-x-1
-                                            ${selectedRequest?._id === req._id ? 'text-white' : 'text-slate-300'}
-                                        `} />
+                        {inbox.items.length > 3 && <div className="px-4 pb-2"><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search in all of them" aria-label="Search requests" className="input-field h-11 py-0" /></div>}
+                        <ul className="max-h-[18rem] overflow-y-auto px-2 pb-3 md:max-h-[36rem]">
+                            {shown.map((item) => (
+                                <li key={item._id}>
+                                    <button type="button" onClick={() => setChosen(item._id)} aria-current={item === open ? 'true' : undefined} className={`flex w-full items-baseline gap-3 rounded-md px-3 py-2.5 text-left ${item === open ? 'bg-mat text-white' : 'hover:bg-accent-soft'}`}>
+                                        <span className="w-14 shrink-0 font-mono text-sm font-bold">{item.method}</span>
+                                        <span className="min-w-0 flex-1 truncate text-[0.9375rem]">{senderOf(item.headers) ?? item.headers?.['user-agent']?.split(/[\s/]/)[0] ?? senderIp(item.ip)}</span>
+                                        <span className="shrink-0 font-mono text-sm">{timeOf(item.receivedAt)}</span>
                                     </button>
-                                ))
-                            )}
-                        </div>
+                                </li>
+                            ))}
+                        </ul>
+                        {!shown.length && <p className="px-5 pb-6 pt-1 text-[0.9375rem] leading-6 text-muted">{query ? 'Nothing contains that.' : 'Nothing has arrived yet. Send a test request, or paste the address into the app that sends webhooks.'}</p>}
                     </div>
-
-                    {/* Content: Request Detail */}
-                    <div className="lg:col-span-8 card p-0 border-slate-200 overflow-hidden flex flex-col bg-white shadow-2xl">
-                        {selectedRequest ? (
-                            <>
-                                <div className="p-6 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
-                                    <div className="flex items-center gap-4">
-                                        <div className="bg-indigo-600 text-white px-3 py-1 rounded-lg font-black text-sm">
-                                            {selectedRequest.method}
-                                        </div>
-                                        <div className="flex flex-col">
-                                            <div className="text-sm font-bold text-slate-800">Captured Request Details</div>
-                                            <div className="text-[10px] text-slate-400 font-mono uppercase tracking-widest">{selectedRequest._id}</div>
-                                        </div>
-                                    </div>
-                                    <div className="flex items-center gap-3">
-                                        <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-bold border border-emerald-100">
-                                            <CheckCircle2 className="w-3 h-3" />
-                                            STATUS: 200 OK
-                                        </div>
-                                        <div className="text-[10px] text-slate-400 font-mono">
-                                            IP: {selectedRequest.ip}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-8">
-                                    {/* Body */}
-                                    {selectedRequest.body && Object.keys(selectedRequest.body).length > 0 && (
-                                        <section className="space-y-3">
-                                            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
-                                                <Database className="w-3 h-3" /> Payload (Body)
-                                            </h4>
-                                            <div className="bg-slate-900 rounded-2xl p-6 font-mono text-sm text-indigo-300 shadow-inner group relative">
-                                                <button
-                                                    onClick={() => copyToClipboard(JSON.stringify(selectedRequest.body, null, 2))}
-                                                    className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity p-2 bg-white/10 hover:bg-white/20 rounded-lg"
-                                                >
-                                                    <Copy className="w-4 h-4" />
-                                                </button>
-                                                <pre className="whitespace-pre-wrap">
-                                                    {JSON.stringify(selectedRequest.body, null, 2)}
-                                                </pre>
-                                            </div>
-                                        </section>
-                                    )}
-
-                                    {/* Query Parameters */}
-                                    {selectedRequest.query && Object.keys(selectedRequest.query).length > 0 && (
-                                        <section className="space-y-3">
-                                            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
-                                                <Globe className="w-3 h-3" /> Query Parameters
-                                            </h4>
-                                            <div className="bg-slate-50 border border-slate-100 rounded-2xl p-6 font-mono text-sm text-slate-600 shadow-inner group relative">
-                                                <button
-                                                    onClick={() => copyToClipboard(JSON.stringify(selectedRequest.query, null, 2))}
-                                                    className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity p-2 bg-slate-200/50 hover:bg-slate-200 rounded-lg"
-                                                >
-                                                    <Copy className="w-4 h-4" />
-                                                </button>
-                                                <pre className="whitespace-pre-wrap">
-                                                    {JSON.stringify(selectedRequest.query, null, 2)}
-                                                </pre>
-                                            </div>
-                                        </section>
-                                    )}
-
-                                    {(!selectedRequest.body || Object.keys(selectedRequest.body).length === 0) &&
-                                        (!selectedRequest.query || Object.keys(selectedRequest.query).length === 0) && (
-                                            <div className="flex flex-col items-center justify-center p-12 text-center space-y-4 opacity-30 border-2 border-dashed border-slate-100 rounded-3xl">
-                                                <div className="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center">
-                                                    <Database className="w-8 h-8 text-slate-400" />
-                                                </div>
-                                                <p className="text-sm font-bold text-slate-800">No Payload or Query Data</p>
-                                            </div>
-                                        )}
-
-                                    {/* Headers */}
-                                    <section className="space-y-3">
-                                        <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
-                                            <AlertCircle className="w-3 h-3" /> Headers
-                                        </h4>
-                                        <div className="border border-slate-100 rounded-2xl overflow-hidden shadow-sm">
-                                            <table className="w-full text-left border-collapse">
-                                                <thead>
-                                                    <tr className="bg-slate-50">
-                                                        <th className="px-4 py-2 text-[10px] font-black text-slate-500 border-b border-slate-100">KEY</th>
-                                                        <th className="px-4 py-2 text-[10px] font-black text-slate-500 border-b border-slate-100">VALUE</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody className="divide-y divide-slate-100 text-xs font-mono">
-                                                    {Object.entries(selectedRequest.headers || {}).map(([k, v]) => (
-                                                        <tr key={k} className="hover:bg-slate-50/50 transition-colors">
-                                                            <td className="px-4 py-3 text-indigo-600 font-bold whitespace-nowrap">{k}</td>
-                                                            <td className="px-4 py-3 text-slate-600 break-all">{v}</td>
-                                                        </tr>
-                                                    ))}
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </section>
-                                </div>
-                            </>
-                        ) : (
-                            <div className="flex-1 flex flex-col items-center justify-center p-12 text-center space-y-6 opacity-30">
-                                <div className="w-32 h-32 bg-slate-100 rounded-[40px] flex items-center justify-center">
-                                    <Eye className="w-16 h-16 text-slate-400" />
-                                </div>
-                                <div className="max-w-xs">
-                                    <p className="text-lg font-bold text-slate-800">Select a request</p>
-                                    <p className="text-sm">Click on a request in the sidebar to inspect its full details, headers, and payload.</p>
-                                </div>
-                            </div>
-                        )}
-                    </div>
+                    <div className="min-w-0 p-5 md:p-6" aria-live="polite">{open ? <Details request={open} /> : <p className="text-[0.9375rem] leading-6 text-muted">The request opens here, with its headers and body.</p>}</div>
                 </div>
             )}
+        </div>
+    );
+}
 
-            <style jsx>{`
-                .animate-spin-slow {
-                    animation: spin 3s linear infinite;
-                }
-                @keyframes spin {
-                    from { transform: rotate(0deg); }
-                    to { transform: rotate(360deg); }
-                }
-                .custom-scrollbar::-webkit-scrollbar {
-                    width: 6px;
-                }
-                .custom-scrollbar::-webkit-scrollbar-track {
-                    background: transparent;
-                }
-                .custom-scrollbar::-webkit-scrollbar-thumb {
-                    background: rgba(0, 0, 0, 0.05);
-                    border-radius: 10px;
-                }
-                .custom-scrollbar:hover::-webkit-scrollbar-thumb {
-                    background: rgba(0, 0, 0, 0.1);
-                }
-            `}</style>
+function Details({ request }: { request: WebhookRequest }) {
+    const [view, setView] = useState<'read' | 'raw'>('read');
+    const raw = rawOf(request);
+    const { readable, fields } = readBody(raw, request.headers?.['content-type']);
+    const body = view === 'raw' ? raw : readable;
+    // The server turns bytes that aren't text into this sign.
+    const broken = raw.includes('\uFFFD');
+    const headers = Object.entries(request.headers ?? {}).filter(([name]) => !ADDED.has(name)).sort(([a], [b]) => a.localeCompare(b));
+    const query = Object.entries(request.query ?? {});
+    const sender = senderOf(request.headers);
+    const signature = request.raw === undefined || broken ? null : signatureOf(request.headers, request.raw);
+
+    return (
+        <>
+            <p className="font-display text-2xl font-extrabold leading-tight">{request.method}{sender ? ` from ${sender}` : ''}</p>
+            <p className="mt-1 text-[0.9375rem] text-muted">{dayOf(request.receivedAt)}, {timeOf(request.receivedAt)}{senderIp(request.ip) && `, from ${senderIp(request.ip)}`}</p>
+            <div className="mt-4 rounded-md bg-rule-soft p-4 pt-2">
+                <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3">
+                    <h3 className="font-bold">Body{raw && <span className="font-normal text-[#5b5335]">, {formatBytes(broken ? Number(request.headers['content-length']) || byteLength(raw) : byteLength(raw))}</span>}</h3>
+                    {raw && (
+                        <div className="flex items-center gap-1">
+                            {readable !== raw && <Choice label="How to show the body" options={[['read', 'Readable'], ['raw', 'As sent']]} value={view} onChange={setView} onSheet />}
+                            <CopyButton text={body} />
+                        </div>
+                    )}
+                </div>
+                {raw ? <pre className="mt-1 max-h-[26rem] overflow-auto whitespace-pre-wrap break-words font-mono text-sm leading-6" tabIndex={0}>{body}</pre> : <p className="pb-1 text-[0.9375rem] text-[#5b5335]">This request had no body.</p>}
+                {broken && <p className="mt-2 text-sm leading-5 text-[#5b5335]">Parts of this body aren&apos;t text, for example because it contains a file. They are shown as {'\uFFFD'}.</p>}
+            </div>
+            {signature && <SignatureCheck key={request._id} signature={signature} />}
+            <Pairs title="Form fields" rows={fields} />
+            {query.length > 0 && <Pairs title="Address parameters" rows={query.map(([name, value]) => [name, asText(value) || String(value)])} />}
+            <Pairs title="Headers" rows={headers} />
+        </>
+    );
+}
+
+function SignatureCheck({ signature }: { signature: Signature }) {
+    const [secret, setSecret] = useState('');
+    const [fits, setFits] = useState<boolean | null>(null);
+
+    useEffect(() => {
+        let stop = false;
+        setFits(null);
+        if (secret.trim()) fitsSecret(signature, secret).then((result) => !stop && setFits(result));
+        return () => { stop = true; };
+        // The signature belongs to one request and never changes.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [secret]);
+
+    return (
+        <div className="mt-5">
+            <h3 className="font-bold">Is the signature right?</h3>
+            <p className="mt-1 text-[0.9375rem] leading-6 text-muted">This request is signed in the header <code className="break-all font-mono text-sm">{signature.header}</code>. Enter the signing secret from {signature.service}, and your browser checks it. The secret isn&apos;t sent anywhere.</p>
+            <TextField label="Signing secret" onSheet mono autoComplete="off" value={secret} onChange={setSecret} className="mt-2 max-w-md" />
+            <div aria-live="polite">
+                {fits === true && <p className="mt-3 flex gap-2 font-bold text-accent-strong"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" /> It fits. This is the right secret, and the body arrived unchanged.</p>}
+                {fits === false && <p className="mt-3 flex gap-2 text-[#7a1f16]"><XCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" /> <span><strong>It doesn&apos;t fit.</strong> Check that the secret belongs to this address, and to the same mode, test or live.</span></p>}
+            </div>
         </div>
     );
 }

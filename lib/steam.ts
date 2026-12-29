@@ -10,6 +10,10 @@ export interface Region {
     /** Position on the tile map (12 columns, 6 rows). */
     col: number;
     row: number;
+    /** The name of this price list, when it is a group. */
+    tier?: string;
+    /** The other countries that get this price. Found by asking Steam for 8 games in all 249 countries on 29 December 2026. */
+    countries?: string[];
 }
 
 export interface RegionPrice {
@@ -28,6 +32,8 @@ export interface GamePrices {
     prices: RegionPrice[];
     /** When the exchange rates were published. Null when only the backup rates were available. */
     ratesUpdated: string | null;
+    /** Only when it was asked for. */
+    name?: string;
 }
 
 export interface RegionIndexRow {
@@ -43,8 +49,11 @@ export interface PopularGame {
     name: string;
 }
 
+/** Everybody without a price list of their own and outside the groups below. */
+const US_PRICE = 'AF AG AI AO AQ AS AW BB BF BI BJ BL BM BN BQ BS BV BW CC CD CF CG CI CK CM CU CV CW CX DJ DM DO EH ER ET FJ FK FM GA GD GH GL GM GN GQ GU GW HM HT IO IR IS JM KE KH KI KM KN KP KY LA LC LR LS MF MG MH ML MM MN MO MP MR MS MU MV MW MZ NA NE NF NG NR NU PG PM PN PR PW RW SB SC SH SL SN SO SS ST SX SZ TC TD TF TG TK TL TO TT TV TZ UG UM VC VG VI VU WF WS YT ZM ZW';
+
 export const REGIONS: Region[] = [
-    { code: 'US', name: 'United States', flag: '🇺🇸', group: 'Americas', col: 1, row: 2 },
+    { code: 'US', name: 'United States', flag: '🇺🇸', group: 'Americas', col: 1, row: 2, countries: US_PRICE.split(' ') },
     { code: 'CA', name: 'Canada', flag: '🇨🇦', group: 'Americas', col: 1, row: 1 },
     { code: 'MX', name: 'Mexico', flag: '🇲🇽', group: 'Americas', col: 1, row: 3 },
     { code: 'CR', name: 'Costa Rica', flag: '🇨🇷', group: 'Americas', col: 2, row: 3 },
@@ -53,24 +62,24 @@ export const REGIONS: Region[] = [
     { code: 'PE', name: 'Peru', flag: '🇵🇪', group: 'Americas', col: 2, row: 5 },
     { code: 'UY', name: 'Uruguay', flag: '🇺🇾', group: 'Americas', col: 3, row: 5 },
     { code: 'CL', name: 'Chile', flag: '🇨🇱', group: 'Americas', col: 2, row: 6 },
-    { code: 'AR', name: 'Argentina', flag: '🇦🇷', group: 'Americas', col: 3, row: 6 },
+    { code: 'AR', name: 'Argentina', flag: '🇦🇷', group: 'Americas', col: 3, row: 6, tier: 'LATAM-USD', countries: ['BO', 'BZ', 'EC', 'GT', 'GY', 'HN', 'NI', 'PA', 'PY', 'SR', 'SV', 'VE'] },
     { code: 'NO', name: 'Norway', flag: '🇳🇴', group: 'Europe', col: 6, row: 1 },
-    { code: 'GB', name: 'United Kingdom', flag: '🇬🇧', group: 'Europe', col: 5, row: 2 },
-    { code: 'DE', name: 'Eurozone', flag: '🇪🇺', group: 'Europe', col: 6, row: 2 },
+    { code: 'GB', name: 'United Kingdom', flag: '🇬🇧', group: 'Europe', col: 5, row: 2, tier: 'pound', countries: ['GG', 'GS', 'IM', 'JE'] },
+    { code: 'DE', name: 'Eurozone', flag: '🇪🇺', group: 'Europe', col: 6, row: 2, tier: 'euro', countries: ['AD', 'AL', 'AT', 'AX', 'BA', 'BE', 'BG', 'CY', 'CZ', 'DK', 'EE', 'ES', 'FI', 'FO', 'FR', 'GF', 'GI', 'GP', 'GR', 'HR', 'HU', 'IE', 'IT', 'LT', 'LU', 'LV', 'MC', 'ME', 'MK', 'MQ', 'MT', 'NC', 'NL', 'PF', 'PT', 'RE', 'RO', 'RS', 'SE', 'SI', 'SJ', 'SK', 'SM', 'VA'] },
     { code: 'PL', name: 'Poland', flag: '🇵🇱', group: 'Europe', col: 7, row: 2 },
-    { code: 'CH', name: 'Switzerland', flag: '🇨🇭', group: 'Europe', col: 6, row: 3 },
+    { code: 'CH', name: 'Switzerland', flag: '🇨🇭', group: 'Europe', col: 6, row: 3, tier: 'Swiss franc', countries: ['LI'] },
     { code: 'UA', name: 'Ukraine', flag: '🇺🇦', group: 'Europe', col: 8, row: 2 },
     { code: 'RU', name: 'Russia', flag: '🇷🇺', group: 'CIS', col: 9, row: 1 },
     { code: 'KZ', name: 'Kazakhstan', flag: '🇰🇿', group: 'CIS', col: 9, row: 2 },
-    { code: 'AZ', name: 'Azerbaijan', flag: '🇦🇿', group: 'CIS', col: 8, row: 3 },
-    { code: 'TR', name: 'Turkey', flag: '🇹🇷', group: 'Middle East & Africa', col: 7, row: 3 },
+    { code: 'AZ', name: 'Azerbaijan', flag: '🇦🇿', group: 'CIS', col: 8, row: 3, tier: 'CIS-USD', countries: ['AM', 'BY', 'GE', 'KG', 'MD', 'TJ', 'TM', 'UZ'] },
+    { code: 'TR', name: 'Turkey', flag: '🇹🇷', group: 'Middle East & Africa', col: 7, row: 3, tier: 'MENA-USD', countries: ['BH', 'DZ', 'EG', 'IQ', 'JO', 'LB', 'LY', 'MA', 'OM', 'PS', 'SD', 'SY', 'TN', 'YE'] },
     { code: 'IL', name: 'Israel', flag: '🇮🇱', group: 'Middle East & Africa', col: 7, row: 4 },
     { code: 'KW', name: 'Kuwait', flag: '🇰🇼', group: 'Middle East & Africa', col: 8, row: 4 },
     { code: 'QA', name: 'Qatar', flag: '🇶🇦', group: 'Middle East & Africa', col: 9, row: 4 },
     { code: 'SA', name: 'Saudi Arabia', flag: '🇸🇦', group: 'Middle East & Africa', col: 8, row: 5 },
     { code: 'AE', name: 'UAE', flag: '🇦🇪', group: 'Middle East & Africa', col: 9, row: 5 },
     { code: 'ZA', name: 'South Africa', flag: '🇿🇦', group: 'Middle East & Africa', col: 7, row: 6 },
-    { code: 'PK', name: 'Pakistan', flag: '🇵🇰', group: 'Asia-Pacific', col: 9, row: 3 },
+    { code: 'PK', name: 'Pakistan', flag: '🇵🇰', group: 'Asia-Pacific', col: 9, row: 3, tier: 'SASIA-USD', countries: ['BD', 'BT', 'LK', 'NP'] },
     { code: 'IN', name: 'India', flag: '🇮🇳', group: 'Asia-Pacific', col: 10, row: 3 },
     { code: 'CN', name: 'China', flag: '🇨🇳', group: 'Asia-Pacific', col: 10, row: 2 },
     { code: 'KR', name: 'South Korea', flag: '🇰🇷', group: 'Asia-Pacific', col: 11, row: 2 },
@@ -88,6 +97,20 @@ export const REGIONS: Region[] = [
 ];
 
 export const REGION_BY_CODE: Record<string, Region> = Object.fromEntries(REGIONS.map((r) => [r.code, r]));
+
+const STORES: Record<string, string> = Object.fromEntries(REGIONS.flatMap((region) => [region.code, ...(region.countries ?? [])].map((country) => [country, region.code])));
+
+/** The region whose prices a country gets. Steam charges the United States price wherever it has no other. */
+export const storeOf = (country: string) => STORES[country] ?? 'US';
+
+/** What people also type when they look for a country. */
+export const OTHER_NAMES: Record<string, string> = {
+    US: 'usa america', GB: 'uk great britain england scotland wales northern ireland', DE: 'deutschland europe', AE: 'united arab emirates dubai',
+    TR: 'turkiye', KR: 'korea', CZ: 'czech republic', NL: 'holland', CI: 'ivory coast', CD: 'dr congo', CV: 'cape verde', MM: 'burma', SZ: 'swaziland', MO: 'macao', HK: 'hongkong', BR: 'brasil', VA: 'holy see',
+};
+
+/** These use their group's price, but some games aren't sold there at all. */
+export const PARTLY_SOLD = ['BY', 'VE'];
 
 export const POPULAR_GAMES: PopularGame[] = [
     { id: 1245620, name: 'ELDEN RING' },
@@ -193,6 +216,16 @@ export async function getGamePrices(id: number | string): Promise<GamePrices> {
     }).sort((a, b) => a.usdPrice - b.usdPrice);
 
     return { prices, ratesUpdated: updated };
+}
+
+/** The title of a game, for links that only carry its number. */
+export async function getGameName(id: string): Promise<string | undefined> {
+    try {
+        const res = await fetch(`https://store.steampowered.com/api/appdetails?appids=${id}&filters=basic&l=english`, { next: { revalidate: 60 * 60 * 24 * 7 }, signal: AbortSignal.timeout(8000) });
+        return (await res.json())?.[id]?.data?.name;
+    } catch {
+        return undefined;
+    }
 }
 
 /** Average regular price in each region compared with the US, across the popular games. */

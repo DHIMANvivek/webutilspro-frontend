@@ -1,281 +1,102 @@
 'use client';
 
-import { useState } from 'react';
-import { diffLines, diffWords, diffChars, Change } from 'diff';
-import CustomSelect from '@/components/ui/CustomSelect';
+import { useDeferredValue, useMemo, useState } from 'react';
+import { createTwoFilesPatch } from 'diff';
+import { compareTexts, foldRows } from '@/lib/diff';
+import { CopyButton, SaveButton, Tick } from '@/components/bench/controls';
+import { InputPane } from '@/components/bench/panes';
 
-type DiffMode = 'lines' | 'words' | 'characters';
+const OLD = `server:
+  host: localhost
+  port: 80
+  timeout: 30s
+
+logging:
+  level: info
+  file: app.log`;
+const NEW = `server:
+  host: localhost
+  port: 8080
+  timeout: 30s
+  compress: true
+
+logging:
+  level: warn
+  file: app.log`;
 
 export default function DiffChecker() {
-    const [text1, setText1] = useState('');
-    const [text2, setText2] = useState('');
-    const [mode, setMode] = useState<DiffMode>('lines');
-    const [ignoreWhitespace, setIgnoreWhitespace] = useState(false);
+    const [before, setBefore] = useState('');
+    const [after, setAfter] = useState('');
     const [ignoreCase, setIgnoreCase] = useState(false);
-    const [differences, setDifferences] = useState<Change[]>([]);
-    const [stats, setStats] = useState({ additions: 0, deletions: 0, unchanged: 0 });
+    const [ignoreSpaces, setIgnoreSpaces] = useState(false);
+    const [showAll, setShowAll] = useState(false);
+    const old = useDeferredValue(before);
+    const fresh = useDeferredValue(after);
 
-    const modeOptions = [
-        { value: 'lines', label: 'Line by Line' },
-        { value: 'words', label: 'Word by Word' },
-        { value: 'characters', label: 'Character by Character' },
-    ];
+    const rows = useMemo(() => (old || fresh ? compareTexts(old, fresh, { ignoreCase, ignoreSpaces }) : []), [old, fresh, ignoreCase, ignoreSpaces]);
+    const added = rows.filter((row) => row.kind === 'added').length;
+    const removed = rows.filter((row) => row.kind === 'removed').length;
+    const shown = useMemo(() => (showAll ? rows : foldRows(rows)), [rows, showAll]);
+    const patch = useMemo(() => (added || removed ? createTwoFilesPatch('old.txt', 'new.txt', old, fresh) : ''), [added, removed, old, fresh]);
+    const lines = (count: number) => `${count} ${count === 1 ? 'line' : 'lines'}`;
 
-    const comparTexts = () => {
-        let processedText1 = text1;
-        let processedText2 = text2;
-
-        if (ignoreCase) {
-            processedText1 = text1.toLowerCase();
-            processedText2 = text2.toLowerCase();
-        }
-
-        if (ignoreWhitespace) {
-            processedText1 = processedText1.replace(/\s+/g, ' ').trim();
-            processedText2 = processedText2.replace(/\s+/g, ' ').trim();
-        }
-
-        let diff: Change[];
-        switch (mode) {
-            case 'characters':
-                diff = diffChars(processedText1, processedText2);
-                break;
-            case 'words':
-                diff = diffWords(processedText1, processedText2);
-                break;
-            default:
-                diff = diffLines(processedText1, processedText2);
-        }
-
-        setDifferences(diff);
-
-        // Calculate stats
-        const additions = diff.filter(d => d.added).reduce((sum, d) => sum + (d.value.length || 0), 0);
-        const deletions = diff.filter(d => d.removed).reduce((sum, d) => sum + (d.value.length || 0), 0);
-        const unchanged = diff.filter(d => !d.added && !d.removed).reduce((sum, d) => sum + (d.value.length || 0), 0);
-
-        setStats({ additions, deletions, unchanged });
-    };
-
-    const loadExample = () => {
-        setText1('The quick brown fox jumps over the lazy dog.\nThis is the first version.\nSome text here.');
-        setText2('The quick brown fox leaps over the lazy dog.\nThis is the second version.\nSome text here.\nNew line added.');
-    };
-
-    const clearAll = () => {
-        setText1('');
-        setText2('');
-        setDifferences([]);
-        setStats({ additions: 0, deletions: 0, unchanged: 0 });
-    };
-
-    const renderDiff = () => {
-        if (differences.length === 0) return null;
-
-        return (
-            <div className="space-y-2">
-                {differences.map((part, index) => (
-                    <span
-                        key={index}
-                        className={`${part.added
-                            ? 'bg-green-200 text-green-900'
-                            : part.removed
-                                ? 'bg-red-200 text-red-900 line-through'
-                                : 'bg-gray-50 text-gray-700'
-                            } px-1 rounded`}
-                        style={{ whiteSpace: mode === 'lines' ? 'pre-wrap' : 'pre' }}
-                    >
-                        {part.value}
-                    </span>
-                ))}
-            </div>
-        );
-    };
-
-    const renderSideBySide = () => {
-        if (differences.length === 0) return null;
-
-        const leftParts: string[] = [];
-        const rightParts: string[] = [];
-
-        differences.forEach((part) => {
-            if (part.removed) {
-                leftParts.push(part.value);
-            } else if (part.added) {
-                rightParts.push(part.value);
-            } else {
-                leftParts.push(part.value);
-                rightParts.push(part.value);
-            }
-        });
-
-        return (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                    <h4 className="text-sm font-semibold text-red-900 mb-2">Original</h4>
-                    <div className="text-sm text-red-800 whitespace-pre-wrap font-mono">
-                        {leftParts.join('')}
-                    </div>
-                </div>
-                <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                    <h4 className="text-sm font-semibold text-green-900 mb-2">Modified</h4>
-                    <div className="text-sm text-green-800 whitespace-pre-wrap font-mono">
-                        {rightParts.join('')}
-                    </div>
-                </div>
-            </div>
-        );
-    };
+    const example = () => { setBefore(OLD); setAfter(NEW); };
+    const swap = () => { setBefore(after); setAfter(before); };
 
     return (
-        <div className="space-y-4">
-            <div className="card">
-                <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-2xl font-bold text-gray-900">Text Diff Checker</h2>
-                    <div className="flex gap-2">
-                        <button onClick={loadExample} className="btn-secondary text-sm">
-                            Load Example
-                        </button>
-                        <button onClick={clearAll} className="btn-secondary text-sm">
-                            Clear All
-                        </button>
-                    </div>
-                </div>
-
-                {/* Options */}
-                <div className="mb-6 p-4 bg-gray-50 rounded-lg">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                        <div>
-                            <CustomSelect
-                                label="Comparison Mode"
-                                value={mode}
-                                onChange={(val) => setMode(val as DiffMode)}
-                                options={modeOptions}
-                            />
-                        </div>
-
-                        <div className="flex items-end">
-                            <label className="flex items-center cursor-pointer">
-                                <input
-                                    type="checkbox"
-                                    checked={ignoreWhitespace}
-                                    onChange={(e) => setIgnoreWhitespace(e.target.checked)}
-                                    className="w-4 h-4 text-primary-600 rounded mr-2"
-                                />
-                                <span className="text-sm text-gray-700">Ignore Whitespace</span>
-                            </label>
-                        </div>
-
-                        <div className="flex items-end">
-                            <label className="flex items-center cursor-pointer">
-                                <input
-                                    type="checkbox"
-                                    checked={ignoreCase}
-                                    onChange={(e) => setIgnoreCase(e.target.checked)}
-                                    className="w-4 h-4 text-primary-600 rounded mr-2"
-                                />
-                                <span className="text-sm text-gray-700">Ignore Case</span>
-                            </label>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Input Texts */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
-                    <div>
-                        <label htmlFor="text1" className="block text-sm font-medium text-gray-700 mb-2">
-                            Original Text
-                        </label>
-                        <textarea
-                            id="text1"
-                            value={text1}
-                            onChange={(e) => setText1(e.target.value)}
-                            className="textarea-field font-mono text-sm"
-                            placeholder="Paste your original text here..."
-                            rows={12}
-                        />
-                    </div>
-
-                    <div>
-                        <label htmlFor="text2" className="block text-sm font-medium text-gray-700 mb-2">
-                            Modified Text
-                        </label>
-                        <textarea
-                            id="text2"
-                            value={text2}
-                            onChange={(e) => setText2(e.target.value)}
-                            className="textarea-field font-mono text-sm"
-                            placeholder="Paste your modified text here..."
-                            rows={12}
-                        />
-                    </div>
-                </div>
-
-                {/* Compare Button */}
-                <button onClick={comparTexts} className="btn-primary w-full md:w-auto mb-4">
-                    Compare Texts
-                </button>
-
-                {/* Stats */}
-                {differences.length > 0 && (
-                    <div className="grid grid-cols-3 gap-4 mb-4">
-                        <div className="text-center p-4 bg-green-50 rounded-lg border border-green-200">
-                            <div className="text-2xl font-bold text-green-600">{stats.additions}</div>
-                            <div className="text-sm text-gray-600">Additions</div>
-                        </div>
-                        <div className="text-center p-4 bg-red-50 rounded-lg border border-red-200">
-                            <div className="text-2xl font-bold text-red-600">{stats.deletions}</div>
-                            <div className="text-sm text-gray-600">Deletions</div>
-                        </div>
-                        <div className="text-center p-4 bg-gray-50 rounded-lg border border-gray-200">
-                            <div className="text-2xl font-bold text-gray-600">{stats.unchanged}</div>
-                            <div className="text-sm text-gray-600">Unchanged</div>
-                        </div>
-                    </div>
-                )}
-
-                {/* Results - Unified View */}
-                {differences.length > 0 && (
-                    <div>
-                        <h3 className="text-lg font-semibold text-gray-900 mb-3">Unified Diff View</h3>
-                        <div className="bg-white border border-gray-200 rounded-lg p-4 mb-6 font-mono text-sm overflow-x-auto">
-                            {renderDiff()}
-                        </div>
-
-                        <h3 className="text-lg font-semibold text-gray-900 mb-3">Side-by-Side View</h3>
-                        {renderSideBySide()}
-                    </div>
-                )}
+        <div>
+            <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-1">
+                <Tick checked={ignoreSpaces} onChange={setIgnoreSpaces}>Ignore spaces</Tick>
+                <Tick checked={ignoreCase} onChange={setIgnoreCase}>Ignore capitals</Tick>
+                <span className="flex gap-1 sm:ml-auto">
+                    <button type="button" onClick={example} className="btn-small !text-white hover:!bg-white/10">Example</button>
+                    <button type="button" onClick={swap} disabled={!before && !after} className="btn-small !text-white hover:!bg-white/10">Swap sides</button>
+                </span>
+            </div>
+            <div className="wup-bench [&_.wup-field]:md:min-h-[16rem]">
+                <InputPane label="Old version" value={before} onChange={setBefore} accept="*" placeholder="Paste the old text, or drop a file" />
+                <InputPane label="New version" value={after} onChange={setAfter} accept="*" placeholder="Paste the new text, or drop a file" paste={false} />
             </div>
 
-            {/* Info */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="card bg-blue-50 border-blue-200 text-sm">
-                    <h3 className="font-semibold text-gray-900 mb-2">What is a Diff Checker?</h3>
-                    <p className="text-gray-600">
-                        A diff checker compares two text files and highlights the differences, showing additions, deletions, and unchanged content.
-                    </p>
-                </div>
-
-                <div className="card bg-green-50 border-green-200 text-sm">
-                    <h3 className="font-semibold text-gray-900 mb-2">Common Uses</h3>
-                    <ul className="text-gray-600 space-y-1">
-                        <li>• Code reviews</li>
-                        <li>• Document comparison</li>
-                        <li>• Version tracking</li>
-                        <li>• Plagiarism detection</li>
-                    </ul>
-                </div>
-
-                <div className="card bg-purple-50 border-purple-200 text-sm">
-                    <h3 className="font-semibold text-gray-900 mb-2">Color Legend</h3>
-                    <ul className="text-gray-600 space-y-1">
-                        <li><span className="bg-green-200 px-1 rounded">Green</span> - Added text</li>
-                        <li><span className="bg-red-200 px-1 rounded line-through">Red</span> - Removed text</li>
-                        <li><span className="bg-gray-100 px-1 rounded">Gray</span> - Unchanged</li>
-                    </ul>
-                </div>
-            </div>
+            {rows.length > 0 && (
+                <section className="wup-sheet mt-4" aria-live="polite">
+                    <div className="flex flex-wrap items-center justify-between gap-x-4 px-5 pt-2">
+                        <h2 className="py-2.5 font-display text-[1.0625rem] font-bold">
+                            {added || removed ? <>{lines(added)} added, {lines(removed)} removed</> : 'No differences'}
+                        </h2>
+                        {patch && (
+                            <div className="flex flex-wrap items-center">
+                                {rows.length > shown.length || showAll ? <button type="button" onClick={() => setShowAll(!showAll)} className="btn-small">{showAll ? 'Only show changes' : 'Show every line'}</button> : null}
+                                <CopyButton text={patch} label="Copy as patch" />
+                                <SaveButton text={patch} fileName="changes.patch" />
+                            </div>
+                        )}
+                    </div>
+                    {(added > 0 || removed > 0) && (
+                        <div className="overflow-x-auto pb-3" tabIndex={0}>
+                            <table className="min-w-full border-collapse font-mono text-sm leading-6">
+                                <tbody>
+                                    {shown.map((row) => (row.kind === 'fold' ? (
+                                        <tr key={`fold-${row.at}`}><td colSpan={4} className="bg-canvas px-5 py-1 font-sans text-muted">{lines(row.count)} without changes</td></tr>
+                                    ) : (
+                                        <tr key={`${row.kind}-${row.from}-${row.to}`} className={row.kind === 'added' ? 'bg-[#dff3e4]' : row.kind === 'removed' ? 'bg-[#fdeceb]' : ''}>
+                                            <td className="w-px select-none whitespace-nowrap py-0 pl-5 pr-2 text-right text-muted">{row.from}</td>
+                                            <td className="w-px select-none whitespace-nowrap px-2 py-0 text-right text-muted">{row.to}</td>
+                                            <td className="w-px select-none px-2 py-0 font-bold"><span aria-hidden="true">{row.kind === 'added' ? '+' : row.kind === 'removed' ? '−' : ''}</span><span className="sr-only">{row.kind === 'same' ? '' : row.kind}</span></td>
+                                            <td className="whitespace-pre-wrap break-words py-0 pr-5">
+                                                {row.parts.map((part, index) => (part.marked
+                                                    ? <mark key={index} className={`rounded-sm text-ink ${row.kind === 'added' ? 'bg-[#9fdcb0]' : 'bg-[#f6b8b1]'}`}>{part.text}</mark>
+                                                    : <span key={index}>{part.text}</span>))}
+                                                {row.parts.every((part) => !part.text) && '\u00a0'}
+                                            </td>
+                                        </tr>
+                                    )))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                </section>
+            )}
         </div>
     );
 }

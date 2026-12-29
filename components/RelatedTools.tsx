@@ -1,23 +1,20 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
-import { TOOLS } from '@/lib/tools';
+import { getTool } from '@/lib/tools';
+import ToolSample from './ToolSample';
 
-export default function RelatedTools({ tools }: { tools: { name: string; href: string }[] }) {
+export default function RelatedTools({ ids }: { ids: string[] }) {
     return (
-        <section className="container-custom py-10 md:py-14">
-            <div className="flex items-baseline justify-between gap-4">
-                <h2 className="wup-heading">Related tools</h2>
-                <Link href="/#tools" className="shrink-0 text-sm font-semibold text-accent-strong hover:underline">See all tools</Link>
-            </div>
-            <ul className="mt-5 grid gap-3 md:grid-cols-3">
-                {tools.map((tool) => (
-                    <li key={tool.href}>
-                        <Link href={tool.href} className="wup-panel group flex h-full items-start justify-between gap-4 p-5 transition-colors hover:border-accent">
+        <section className="container-custom pb-14 pt-4 md:pb-20">
+            <h2 className="wup-heading">Goes well with</h2>
+            <ul className="wup-panel mt-5 divide-y divide-line">
+                {ids.map(getTool).map((tool) => (
+                    <li key={tool.id}>
+                        <Link href={tool.href} className="group grid gap-x-8 gap-y-2 px-4 py-4 transition-colors hover:bg-accent-soft md:grid-cols-2 md:items-center md:px-5">
                             <span>
-                                <span className="font-display text-lg font-semibold text-ink">{tool.name}</span>
-                                <span className="mt-1 block text-sm leading-6 text-muted">{TOOLS.find((item) => item.href === tool.href)?.description}</span>
+                                <span className="block font-bold text-ink group-hover:underline group-hover:underline-offset-4">{tool.name}</span>
+                                <span className="block text-[0.9375rem] leading-6 text-muted">{tool.description}</span>
                             </span>
-                            <ArrowRight className="mt-1.5 h-4 w-4 shrink-0 text-accent transition-transform group-hover:translate-x-1" />
+                            <ToolSample sample={tool.sample} />
                         </Link>
                     </li>
                 ))}

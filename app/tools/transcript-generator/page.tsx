@@ -1,24 +1,22 @@
-import React from 'react';
-import { Metadata } from 'next';
-import TranscriptGenerator from '@/components/tools/TranscriptGenerator';
+import dynamic from 'next/dynamic';
 import ToolLayout from '@/components/ToolLayout';
+import { generateMetadata as genMeta } from '@/lib/seo';
 
-export const metadata: Metadata = {
-    title: 'Real-Time Transcript Generator',
-    description: 'Free browser-based speech-to-text tool. Transcribe audio from your microphone in real-time with zero server data transfer. Secure and private.',
-    keywords: 'speech to text, transcript generator, real time transcription, web speech api, privacy first speech tool',
-};
+const TranscriptGenerator = dynamic(() => import('@/components/tools/TranscriptGenerator'), { ssr: false, loading: () => <div className="wup-sheet p-6">Loading the tool…</div> });
 
-export default function TranscriptGeneratorPage() {
+export const metadata = genMeta({
+    title: 'Free Transcript Generator - Speech to Text Online',
+    description: 'Turn a recording or your voice into text, with times or as subtitles. The speech is recognised on your own device, so nothing is uploaded.',
+    canonical: '/tools/transcript-generator',
+});
+
+export default function Page() {
     return (
         <ToolLayout
-            title="Real-Time Speech Scribe"
-            description="A privacy-first transcription tool that runs entirely in your browser. No audio is ever uploaded to the cloud."
-            relatedTools={[
-                { name: 'Text Tools', href: '/tools/text-tools' },
-                { name: 'Markdown to HTML', href: '/tools/markdown-to-html' },
-                { name: 'AI Error Explainer', href: '/tools/ai-error-explainer' }
-            ]}
+            id="transcript-generator"
+            title="Transcript Generator"
+            description="Turn a recording into text or subtitles. The speech is recognised on your own device, so the file is never uploaded."
+            related={['text-tools', 'pdf-extractor', 'redact-text']}
         >
             <TranscriptGenerator />
         </ToolLayout>

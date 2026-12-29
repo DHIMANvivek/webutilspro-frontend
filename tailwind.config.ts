@@ -1,76 +1,63 @@
 import type { Config } from "tailwindcss";
 
+// The look is a cutting mat: green mat, yellow folding ruler, white sheets laid on top.
+const mat = {
+    50: '#eef6f3', 100: '#dcebe6', 200: '#b9d8cf', 300: '#8abfb1', 400: '#52a08e', 500: '#1f7d6b',
+    600: '#0f6a5a', 700: '#0f5147', 800: '#0b3f37', 900: '#082f29', 950: '#051f1b',
+};
+
+const graphite = {
+    50: '#f5f8f6', 100: '#eaefec', 200: '#d0dad5', 300: '#b0bfb8', 400: '#7f928b', 500: '#5f736c',
+    600: '#4a5d57', 700: '#374742', 800: '#22302c', 900: '#11201c', 950: '#0a1512',
+};
+
+const fontStack = ['var(--font-recursive)', 'system-ui', 'sans-serif'].join(', ');
+
 const config: Config = {
     darkMode: 'class',
     content: [
-        "./pages/**/*.{js,ts,jsx,tsx,mdx}",
         "./components/**/*.{js,ts,jsx,tsx,mdx}",
         "./app/**/*.{js,ts,jsx,tsx,mdx}",
+        "./lib/**/*.{ts,tsx}",
+        "./content/**/*.{ts,tsx}",
     ],
     theme: {
         extend: {
             colors: {
-                canvas: '#f3f5fb',
+                canvas: '#eff3f1',
                 surface: '#ffffff',
-                ink: '#0f1733',
-                muted: '#525d78',
-                line: '#dbe1ee',
-                accent: { DEFAULT: '#2747e8', strong: '#1b33b8', soft: '#e7ecff' },
-                primary: {
-                    50: '#f0f9ff',
-                    100: '#e0f2fe',
-                    200: '#bae6fd',
-                    300: '#7dd3fc',
-                    400: '#38bdf8',
-                    500: '#0ea5e9',
-                    600: '#0284c7',
-                    700: '#0369a1',
-                    800: '#075985',
-                    900: '#0c4a6e',
-                    950: '#082f49',
-                },
-                secondary: {
-                    50: '#faf5ff',
-                    100: '#f3e8ff',
-                    200: '#e9d5ff',
-                    300: '#d8b4fe',
-                    400: '#c084fc',
-                    500: '#a855f7',
-                    600: '#9333ea',
-                    700: '#7e22ce',
-                    800: '#6b21a8',
-                    900: '#581c87',
-                    950: '#3b0764',
-                },
+                ink: '#11201c',
+                muted: '#4a5d57',
+                line: '#d0dad5',
+                accent: { DEFAULT: '#0f6a5a', strong: '#0b4f44', soft: '#dcebe6' },
+                mat: { ...mat, DEFAULT: '#0f5147', deep: '#0b3f37', text: '#d3e6e0' },
+                rule: { DEFAULT: '#ffcc1a', soft: '#fff1b8' },
+                // Older tools were written with Tailwind's blues and greys. These ramps bring them onto the mat.
+                primary: mat, secondary: mat, blue: mat, indigo: mat, violet: mat, purple: mat, fuchsia: mat, sky: mat, cyan: mat, teal: mat,
+                slate: graphite, gray: graphite, zinc: graphite, neutral: graphite, stone: graphite,
             },
             fontFamily: {
-                sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
-                display: ['var(--font-display)', 'var(--font-sans)', 'system-ui', 'sans-serif'],
-                mono: ['var(--font-mono)', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+                // One variable font does all three jobs: MONO makes it a code face, CASL gives headings their hand-lettered shape.
+                sans: [fontStack, { fontVariationSettings: '"MONO" 0, "CASL" 0' }],
+                display: [fontStack, { fontVariationSettings: '"MONO" 0, "CASL" 1' }],
+                mono: ['var(--font-recursive), ui-monospace, Menlo, monospace', { fontVariationSettings: '"MONO" 1, "CASL" 0' }],
+            },
+            boxShadow: {
+                sheet: '0 1px 0 rgb(17 32 28 / 0.06), 0 18px 36px -22px rgb(8 47 41 / 0.55)',
             },
             animation: {
-                'fade-in': 'fadeIn 0.5s ease-in-out',
-                'slide-up': 'slideUp 0.5s ease-out',
+                'fade-in': 'fadeIn 0.3s ease-out',
+                'slide-up': 'slideUp 0.3s ease-out',
                 'marquee': 'marquee 25s linear infinite',
             },
             keyframes: {
-                fadeIn: {
-                    '0%': { opacity: '0' },
-                    '100%': { opacity: '1' },
-                },
-                slideUp: {
-                    '0%': { transform: 'translateY(20px)', opacity: '0' },
-                    '100%': { transform: 'translateY(0)', opacity: '1' },
-                },
-                marquee: {
-                    '0%': { transform: 'translateX(100%)' },
-                    '100%': { transform: 'translateX(-100%)' },
-                }
+                fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+                slideUp: { '0%': { transform: 'translateY(8px)', opacity: '0' }, '100%': { transform: 'translateY(0)', opacity: '1' } },
+                marquee: { '0%': { transform: 'translateX(100%)' }, '100%': { transform: 'translateX(-100%)' } },
             },
         },
     },
     plugins: [
-        require('@tailwindcss/typography'),
     ],
 };
 

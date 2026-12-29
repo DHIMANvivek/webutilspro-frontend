@@ -1,344 +1,151 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
-import { Play, Pause, RotateCcw, Volume2, VolumeX } from 'lucide-react';
-
-import { ALGORITHMS, ALGORITHM_INFO, SortStep } from '@/lib/algorithms/SortingAlgorithms';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import { ALGORITHM_INFO, ALGORITHMS, SortStep } from '@/lib/algorithms/SortingAlgorithms';
 import { useAudioSynth } from '@/hooks/useAudioSynth';
-import CustomSelect from '@/components/ui/CustomSelect';
-import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { randomBelow, shuffle } from '@/lib/random';
+import { Choice, RangeField, SelectField } from '@/components/bench/controls';
+
+const NAMES = Object.keys(ALGORITHMS);
+const COLOURS = { idle: '#a9c2b9', look: '#ffcc1a', move: '#b42318', done: '#0f6a5a' };
+type Order = 'random' | 'nearly' | 'reversed' | 'few';
+
+interface Runner { name: string; steps: Generator<SortStep>; now: SortStep; looks: number; moves: number; place: number }
+
+function values(order: Order, size: number) {
+    const even = Array.from({ length: size }, (_, index) => Math.round(((index + 1) / size) * 100));
+    if (order === 'random') return shuffle(even);
+    if (order === 'reversed') return even.reverse();
+    if (order === 'few') return shuffle(even.map((value) => Math.ceil(value / 25) * 25));
+    // A handful of neighbours change places.
+    for (let round = 0; round < Math.max(2, size / 12); round += 1) {
+        const index = randomBelow(size - 3);
+        [even[index], even[index + 3]] = [even[index + 3], even[index]];
+    }
+    return even;
+}
+
+function draw(canvas: HTMLCanvasElement, { now, place }: Runner) {
+    const ratio = window.devicePixelRatio || 1;
+    const [width, height] = [canvas.clientWidth, canvas.clientHeight];
+    if (canvas.width !== Math.round(width * ratio)) { canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio); }
+    const context = canvas.getContext('2d')!;
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    context.clearRect(0, 0, width, height);
+    const step = width / now.array.length;
+    const gap = step > 5 ? 2 : step > 2.5 ? 1 : 0;
+    const [look, move, done] = [new Set(now.activeIndices), new Set(now.swapIndices), new Set(now.sortedIndices)];
+    if (now.pivotIndex !== undefined) look.add(now.pivotIndex);
+    now.array.forEach((value, index) => {
+        context.fillStyle = place || done.has(index) ? COLOURS.done : move.has(index) ? COLOURS.move : look.has(index) ? COLOURS.look : COLOURS.idle;
+        const tall = (value / 100) * (height - 4);
+        context.fillRect(index * step, height - tall, step - gap, tall);
+    });
+}
 
 export default function AlgoRhythm() {
-    // --- STATE ---
-    const [algoName, setAlgoName] = useState('Bubble Sort');
-    const [arraySize, setArraySize] = useState(50);
+    const [mode, setMode] = useState<'one' | 'race'>('one');
+    const [name, setName] = useState(NAMES[0]);
+    const [order, setOrder] = useState<Order>('random');
+    const [size, setSize] = useState(40);
     const [speed, setSpeed] = useState(50);
-    const [isPlaying, setIsPlaying] = useState(false);
-    const [isMuted, setIsMuted] = useState(false);
-    const [stats, setStats] = useState({ comparisons: 0, swaps: 0, steps: 0 });
-
-    const [array, setArray] = useState<number[]>([]);
-    const [activeIndices, setActiveIndices] = useState<number[]>([]);
-    const [swapIndices, setSwapIndices] = useState<number[]>([]);
-    const [sortedIndices, setSortedIndices] = useState<number[]>([]);
-    const [pivotIndex, setPivotIndex] = useState<number | undefined>(undefined);
-    const [isFinished, setIsFinished] = useState(false);
-
-    // Refs
-    const containerRef = useRef<HTMLDivElement>(null);
-    const generatorRef = useRef<Generator<SortStep, void, unknown> | null>(null);
-    const intervalRef = useRef<NodeJS.Timeout | null>(null);
-    const audioContextInitRef = useRef(false);
+    const [muted, setMuted] = useState(false);
+    const [playing, setPlaying] = useState(false);
+    const [, redraw] = useState(0);
+    const runners = useRef<Runner[]>([]);
+    const boards = useRef(new Map<string, HTMLCanvasElement>());
     const { initAudio, playTone } = useAudioSynth({ volume: 0.1 });
 
-    // Three.js Refs
-    const sceneRef = useRef<THREE.Scene | null>(null);
-    const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
-    const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
-    const pillarsRef = useRef<THREE.Mesh[]>([]);
-    const controlsRef = useRef<OrbitControls | null>(null);
-    const reqIdRef = useRef<number | null>(null);
-
-    // --- LOGIC ---
-    const generateArray = () => {
-        const newArr = Array.from({ length: arraySize }, () => Math.floor(Math.random() * 100) + 1);
-        setArray(newArr);
-        setActiveIndices([]);
-        setSwapIndices([]);
-        setSortedIndices([]);
-        setPivotIndex(undefined);
-        setStats({ comparisons: 0, swaps: 0, steps: 0 });
-        setIsFinished(false);
-        setIsPlaying(false);
-        generatorRef.current = null;
-        if (intervalRef.current) clearInterval(intervalRef.current);
-    };
-
-    // Initial Array Gen
-    useEffect(() => {
-        generateArray();
-    }, [arraySize, algoName]);
-
-    // --- THREE.JS SETUP ---
-    useEffect(() => {
-        if (!containerRef.current) return;
-
-        // 1. Scene - LIGHT THEME
-        const scene = new THREE.Scene();
-        scene.background = new THREE.Color('#f8fafc'); // Slate-50
-        // scene.fog = new THREE.Fog('#f8fafc', 20, 90);
-        sceneRef.current = scene;
-
-        // 2. Camera
-        const camera = new THREE.PerspectiveCamera(50, containerRef.current.clientWidth / containerRef.current.clientHeight, 0.1, 1000);
-        camera.position.set(0, 15, 30);
-        cameraRef.current = camera;
-
-        // 3. Renderer
-        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-        renderer.setSize(containerRef.current.clientWidth, containerRef.current.clientHeight);
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-        containerRef.current.appendChild(renderer.domElement);
-        rendererRef.current = renderer;
-
-        // 4. Lights - Bright Studio Lighting
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
-        scene.add(ambientLight);
-
-        const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
-        dirLight.position.set(10, 20, 10);
-        dirLight.castShadow = true;
-        dirLight.shadow.mapSize.width = 1024;
-        dirLight.shadow.mapSize.height = 1024;
-        scene.add(dirLight);
-
-        const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.5); // Light blue fill
-        fillLight.position.set(-10, 5, -10);
-        scene.add(fillLight);
-
-        // 5. Grid - Subtle Light Grid
-        const gridHelper = new THREE.GridHelper(50, 50, 0xcbd5e1, 0xe2e8f0); // Slate-300 / Slate-200
-        scene.add(gridHelper);
-
-        // 6. Controls
-        const controls = new OrbitControls(camera, renderer.domElement);
-        controls.enableDamping = true;
-        controls.dampingFactor = 0.05;
-        controls.maxPolarAngle = Math.PI / 2 - 0.1;
-        controls.autoRotate = false;
-        controls.autoRotateSpeed = 0.5;
-        controlsRef.current = controls;
-
-        // Render Loop
-        const animate = () => {
-            reqIdRef.current = requestAnimationFrame(animate);
-            if (controlsRef.current) controlsRef.current.update();
-            if (rendererRef.current && sceneRef.current && cameraRef.current) {
-                rendererRef.current.render(sceneRef.current, cameraRef.current);
-            }
-        };
-        animate();
-
-        // Resize
-        const handleResize = () => {
-            if (!containerRef.current || !cameraRef.current || !rendererRef.current) return;
-            cameraRef.current.aspect = containerRef.current.clientWidth / containerRef.current.clientHeight;
-            cameraRef.current.updateProjectionMatrix();
-            rendererRef.current.setSize(containerRef.current.clientWidth, containerRef.current.clientHeight);
-        };
-        window.addEventListener('resize', handleResize);
-
-        // Cleanup
-        return () => {
-            window.removeEventListener('resize', handleResize);
-            if (reqIdRef.current) cancelAnimationFrame(reqIdRef.current);
-            if (containerRef.current && rendererRef.current) {
-                containerRef.current.removeChild(rendererRef.current.domElement);
-            }
-            renderer.dispose();
-        };
+    const paint = useCallback(() => {
+        runners.current.forEach((runner) => { const canvas = boards.current.get(runner.name); if (canvas) draw(canvas, runner); });
+        redraw((count) => count + 1);
     }, []);
 
-    // --- THREE.JS UPDATES (Sync Pillars) ---
+    const reset = useCallback(() => {
+        const array = values(order, size);
+        const still: SortStep = { array, activeIndices: [], swapIndices: [], sortedIndices: [] };
+        runners.current = (mode === 'race' ? NAMES : [name]).map((title) => ({ name: title, steps: ALGORITHMS[title]([...array]), now: still, looks: 0, moves: 0, place: 0 }));
+        setPlaying(false);
+        redraw((count) => count + 1);
+    }, [mode, name, order, size]);
+
+    useEffect(reset, [reset]);
+    useEffect(() => { paint(); window.addEventListener('resize', paint); return () => window.removeEventListener('resize', paint); }, [paint, mode, name, order, size]);
+
     useEffect(() => {
-        if (!sceneRef.current) return;
-        const scene = sceneRef.current;
-        const total = array.length;
-
-        // Clear old
-        pillarsRef.current.forEach(mesh => {
-            scene.remove(mesh);
-            (mesh.geometry as THREE.BoxGeometry).dispose();
-            (mesh.material as THREE.MeshStandardMaterial).dispose();
-        });
-        pillarsRef.current = [];
-
-        array.forEach((val, idx) => {
-            const height = Math.max(0.5, (val / 100) * 15);
-            const width = Math.min(0.8, 25 / total);
-            const x = (idx - total / 2) * (width + 0.1);
-
-            // COLORS - Light Theme
-            let colorHex = '#bae6fd'; // Sky-200 (Default)
-            let emissiveIntensity = 0;
-            let emissiveColor = '#000000';
-
-            if (sortedIndices.includes(idx)) {
-                colorHex = '#86efac'; // Green-300
-            } else if (swapIndices.includes(idx)) {
-                colorHex = '#fde047'; // Yellow-300
-                // emissiveIntensity = 0.2;
-                // emissiveColor = colorHex;
-            } else if (activeIndices.includes(idx)) {
-                colorHex = '#fca5a5'; // Red-300
-            } else if (idx === pivotIndex) {
-                colorHex = '#d8b4fe'; // Purple-300
-            }
-
-            const geometry = new THREE.BoxGeometry(width, height, width);
-            // Move pivot to bottom so it scales up from floor
-            geometry.translate(0, height / 2, 0);
-
-            const material = new THREE.MeshStandardMaterial({
-                color: new THREE.Color(colorHex),
-                roughness: 0.3, // Glossy plastic
-                metalness: 0.1,
-            });
-
-            const mesh = new THREE.Mesh(geometry, material);
-            mesh.position.set(x, 0, 0); // Position at floor (y=0) because we translated geometry
-            mesh.castShadow = true;
-            mesh.receiveShadow = true;
-
-            scene.add(mesh);
-            pillarsRef.current.push(mesh);
-        });
-
-    }, [array, activeIndices, swapIndices, sortedIndices, pivotIndex]);
-
-    // Update autoRotate
-    useEffect(() => {
-        if (controlsRef.current) {
-            controlsRef.current.autoRotate = isPlaying;
-        }
-    }, [isPlaying]);
-
-    // --- SORTING LOOP ---
-    useEffect(() => {
-        if (isPlaying && !isFinished) {
-            if (!generatorRef.current) {
-                const genFunc = ALGORITHMS[algoName];
-                if (genFunc) generatorRef.current = genFunc(array);
-            }
-
-            const tick = () => {
-                if (!generatorRef.current) return;
-                const { value, done } = generatorRef.current.next();
-
-                if (done) {
-                    setIsFinished(true);
-                    setIsPlaying(false);
-                    return;
+        if (!playing) return;
+        const perSecond = 2 * 10 ** ((speed / 100) * 3.2);
+        let frame = 0;
+        let last = performance.now();
+        let owed = 1;
+        let lastTone = 0;
+        const run = (time: number) => {
+            owed = Math.min(owed + ((time - last) / 1000) * perSecond, 400);
+            last = time;
+            for (; owed >= 1; owed -= 1) {
+                for (const runner of runners.current) {
+                    if (runner.place) continue;
+                    const { value, done } = runner.steps.next();
+                    if (done || !value) { runner.place = 1 + runners.current.filter(({ place, looks, moves }) => place && looks + moves < runner.looks + runner.moves).length; continue; }
+                    runner.now = value;
+                    if (value.swapIndices.length) runner.moves += 1;
+                    else if (value.activeIndices.length) runner.looks += 1;
                 }
-
-                if (value) {
-                    setArray(value.array);
-                    setActiveIndices(value.activeIndices);
-                    setSwapIndices(value.swapIndices);
-                    setSortedIndices(value.sortedIndices);
-                    setPivotIndex(value.pivotIndex);
-
-                    setStats(prev => ({
-                        steps: prev.steps + 1,
-                        comparisons: prev.comparisons + (value.activeIndices.length > 0 ? 1 : 0),
-                        swaps: prev.swaps + (value.swapIndices.length > 0 ? 1 : 0)
-                    }));
-
-                    if (!isMuted) {
-                        const relevantIndices = [...value.swapIndices, ...value.activeIndices];
-                        if (relevantIndices.length > 0) {
-                            const maxVal = Math.max(...relevantIndices.map(i => value.array[i]));
-                            playTone(maxVal, 100);
-                        }
-                    }
-                }
-            };
-
-            const delay = Math.max(1, 510 - (speed * 5));
-            intervalRef.current = setInterval(tick, delay);
-        } else {
-            if (intervalRef.current) clearInterval(intervalRef.current);
-        }
-
-        return () => {
-            if (intervalRef.current) clearInterval(intervalRef.current);
+            }
+            const lead = runners.current.find(({ place }) => !place);
+            if (!muted && lead && time - lastTone > 30) {
+                const heard = [...lead.now.swapIndices, ...lead.now.activeIndices].map((index) => lead.now.array[index]);
+                if (heard.length) { playTone(Math.max(...heard), 100); lastTone = time; }
+            }
+            paint();
+            if (lead) frame = requestAnimationFrame(run);
+            else setPlaying(false);
         };
-    }, [isPlaying, isFinished, speed, algoName, isMuted, playTone]);
+        frame = requestAnimationFrame(run);
+        return () => cancelAnimationFrame(frame);
+    }, [playing, speed, muted, paint, playTone]);
 
-    const togglePlay = () => {
-        if (!audioContextInitRef.current) {
-            initAudio();
-            audioContextInitRef.current = true;
-        }
-        setIsPlaying(!isPlaying);
-    };
+    const finished = runners.current.length > 0 && runners.current.every(({ place }) => place);
+    const toggle = () => { if (finished) reset(); initAudio(); setPlaying((on) => finished || !on); };
+    const info = ALGORITHM_INFO[name as keyof typeof ALGORITHM_INFO];
 
     return (
-        <div className="flex flex-col h-[85vh] w-full bg-slate-50/50 rounded-2xl overflow-hidden border border-slate-200 shadow-xl relative">
-
-            {/* HEADER / CONTROLS (Light Theme) */}
-            <div className="z-30 bg-white/80 backdrop-blur border-b border-slate-200 p-4 flex flex-wrap gap-4 justify-between items-center text-slate-700">
-                <div className="flex items-center gap-4">
-                    <div className="w-48">
-                        <CustomSelect
-                            options={Object.keys(ALGORITHMS).map(name => ({ label: name, value: name }))}
-                            value={algoName}
-                            onChange={(value) => setAlgoName(value)}
-                            className="w-full"
-                        />
-                    </div>
-
-                    <div className="flex items-center gap-2 bg-slate-100 rounded-lg p-1 border border-slate-200">
-                        <button onClick={togglePlay} className={`p-2 rounded ${isPlaying ? 'bg-indigo-100 text-indigo-600' : 'hover:bg-white text-slate-500 hover:text-slate-700 hover:shadow-sm'}`}>
-                            {isPlaying ? <Pause size={18} /> : <Play size={18} />}
-                        </button>
-                        <button onClick={generateArray} className="p-2 hover:bg-white text-slate-500 hover:text-slate-700 rounded hover:shadow-sm" title="Reset">
-                            <RotateCcw size={18} />
-                        </button>
-                        <button onClick={() => setIsMuted(!isMuted)} className="p-2 hover:bg-white text-slate-500 hover:text-slate-700 rounded hover:shadow-sm">
-                            {isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}
-                        </button>
-                    </div>
-                </div>
-
-                <div className="flex items-center gap-6">
-                    <div className="flex flex-col">
-                        <label className="text-[10px] text-slate-600 uppercase font-bold tracking-wider mb-1">Items: {arraySize}</label>
-                        <input
-                            type="range" min="10" max="150" value={arraySize}
-                            onChange={(e) => setArraySize(Number(e.target.value))}
-                            disabled={isPlaying}
-                            className="w-32 accent-indigo-600 h-1 bg-slate-300 rounded-lg appearance-none cursor-pointer"
-                        />
-                    </div>
-                    <div className="flex flex-col">
-                        <label className="text-[10px] text-slate-600 uppercase font-bold tracking-wider mb-1">Speed</label>
-                        <input
-                            type="range" min="1" max="100" value={speed}
-                            onChange={(e) => setSpeed(Number(e.target.value))}
-                            className="w-32 accent-purple-600 h-1 bg-slate-300 rounded-lg appearance-none cursor-pointer"
-                        />
-                    </div>
-                </div>
+        <div>
+            <div className="mb-4 flex flex-wrap items-end gap-x-6 gap-y-3">
+                <Choice label="How many" options={[['one', 'One algorithm'], ['race', 'Race all seven']]} value={mode} onChange={setMode} />
+                {mode === 'one' && <SelectField label="Algorithm" value={name} onChange={setName} options={NAMES.map((title) => [title, title] as const)} className="w-48" />}
+                <SelectField label="The bars start" value={order} onChange={(value) => setOrder(value as Order)} options={[['random', 'in random order'], ['nearly', 'nearly sorted'], ['reversed', 'the wrong way round'], ['few', 'with only 4 heights']]} className="w-52" />
+                <RangeField label="Bars" value={size} onChange={setSize} min={10} max={120} className="w-40" />
+                <RangeField label="Speed" value={speed} onChange={setSpeed} min={0} max={100} className="w-40" />
             </div>
 
-            {/* INFO PANEL OVERLAY (Light Theme) */}
-            <div className="absolute top-24 left-6 z-10 pointer-events-none">
-                <div className="bg-white/80 backdrop-blur-md border border-slate-200 p-5 rounded-xl shadow-lg w-64">
-                    <h2 className="text-slate-800 font-black text-xl mb-1">{algoName.toUpperCase()}</h2>
-                    <div className="text-[10px] text-slate-500 font-mono mb-4 border-b border-slate-100 pb-2">{ALGORITHM_INFO[algoName as keyof typeof ALGORITHM_INFO]?.complexity} Time Complexity</div>
-
-                    <div className="space-y-3 font-mono text-xs">
-                        <div className="flex justify-between text-slate-600">
-                            <span>Steps:</span> <span className="font-bold text-slate-800">{stats.steps}</span>
-                        </div>
-                        <div className="flex justify-between text-slate-600">
-                            <span>Comparisons:</span> <span className="font-bold text-pink-500">{stats.comparisons}</span>
-                        </div>
-                        <div className="flex justify-between text-slate-600">
-                            <span>Swaps:</span> <span className="font-bold text-amber-700">{stats.swaps}</span>
-                        </div>
-                    </div>
+            <div className="wup-sheet p-4 md:p-5">
+                <div className="flex flex-wrap items-center gap-2">
+                    <button type="button" onClick={toggle} className="btn-primary min-w-28">{playing ? <><Pause className="h-5 w-5" aria-hidden="true" /> Pause</> : <><Play className="h-5 w-5" aria-hidden="true" /> {finished ? 'Again' : 'Play'}</>}</button>
+                    <button type="button" onClick={reset} className="btn-small"><RotateCcw className="h-4 w-4" aria-hidden="true" /> New bars</button>
+                    <button type="button" onClick={() => setMuted(!muted)} aria-pressed={muted} className="btn-small">{muted ? <VolumeX className="h-4 w-4" aria-hidden="true" /> : <Volume2 className="h-4 w-4" aria-hidden="true" />} {muted ? 'Sound is off' : 'Sound is on'}</button>
+                    <ul className="ml-auto flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+                        {([['look', 'compared'], ['move', 'moved'], ['done', 'in place']] as const).map(([key, text]) => <li key={key} className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm" style={{ background: COLOURS[key] }} aria-hidden="true" />{text}</li>)}
+                    </ul>
                 </div>
-            </div>
 
-            {/* 3D CANVAS CONTAINER */}
-            <div
-                ref={containerRef}
-                className="flex-1 bg-slate-50 relative w-full h-full cursor-move"
-            />
+                <div className={`mt-4 grid gap-x-6 gap-y-5 ${mode === 'race' ? 'sm:grid-cols-2 lg:grid-cols-3' : ''}`}>
+                    {(mode === 'race' ? NAMES : [name]).map((title) => {
+                        const runner = runners.current.find((item) => item.name === title);
+                        return (
+                            <section key={title}>
+                                <div className="flex items-baseline justify-between gap-3">
+                                    <h2 className="font-display text-lg font-bold">{title}{mode === 'race' && runner?.place ? <span className="ml-2 rounded-sm bg-rule px-1.5 text-base">{runner.place}{['th', 'st', 'nd', 'rd'][runner.place] ?? 'th'}</span> : null}</h2>
+                                    <p className="font-mono text-sm tabular-nums text-muted">{(runner?.looks ?? 0).toLocaleString('en')} compared, {(runner?.moves ?? 0).toLocaleString('en')} moved</p>
+                                </div>
+                                <canvas ref={(canvas) => { if (canvas) boards.current.set(title, canvas); else boards.current.delete(title); }} role="img" aria-label={`Bars being sorted by ${title}`} className={`mt-2 block w-full border-b-2 border-ink ${mode === 'race' ? 'h-32' : 'h-64 md:h-[24rem]'}`} />
+                            </section>
+                        );
+                    })}
+                </div>
+                <p className="mt-4 max-w-3xl leading-7 text-muted">{mode === 'race' ? 'All seven get the same bars and take one step at a time. The one that needs the fewest steps wins.' : `${info.description} The work grows as ${info.complexity}.`}</p>
+            </div>
         </div>
     );
 }

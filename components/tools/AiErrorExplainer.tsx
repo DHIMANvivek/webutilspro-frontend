@@ -1,240 +1,86 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
-import CustomSelect from '@/components/ui/CustomSelect';
-import { Sparkles, AlertCircle, CheckCircle2, ShieldCheck, Zap } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { askAi, explainError } from '@/lib/error-help';
+import AskAi from '@/components/bench/AskAi';
+import { InputPane } from '@/components/bench/panes';
 
-interface ErrorExplanation {
-    explanation: string;
-    possibleCauses: string[];
-    solution: {
-        steps: string[];
-        codeExample?: string;
-    };
-    prevention: string[];
-}
+const EXAMPLES: [string, string][] = [
+    ['JavaScript', `TypeError: Cannot read properties of undefined (reading 'map')
+    at ProductList (/shop/src/components/ProductList.jsx:12:21)
+    at renderWithHooks (/shop/node_modules/react-dom/cjs/react-dom.development.js:15486:18)`],
+    ['Python', `Traceback (most recent call last):
+  File "/home/ana/report/main.py", line 8, in <module>
+    total = "Total: " + 42
+            ~~~~~~~~~~^~~~
+TypeError: can only concatenate str (not "int") to str`],
+    ['Git', `To github.com:ana/shop.git
+ ! [rejected]        main -> main (fetch first)
+error: failed to push some refs to 'github.com:ana/shop.git'`],
+];
 
 export default function AiErrorExplainer() {
-    const [errorMessage, setErrorMessage] = useState('');
-    const [language, setLanguage] = useState('javascript');
-    const [loading, setLoading] = useState(false);
-    const [result, setResult] = useState<ErrorExplanation | null>(null);
-    const [error, setError] = useState('');
-    const [remaining, setRemaining] = useState<number | null>(null);
-    const [isPlaceholder, setIsPlaceholder] = useState(false);
-    const resultRef = useRef<HTMLDivElement>(null);
+    const [text, setText] = useState('');
+    const result = useMemo(() => (text.trim() ? explainError(text) : null), [text]);
 
     useEffect(() => {
-        if (result && resultRef.current) {
-            resultRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-    }, [result]);
-
-    const languages = [
-        'javascript',
-        'python',
-        'java',
-        'csharp',
-        'php',
-        'ruby',
-        'go',
-        'rust',
-        'typescript',
-        'other',
-    ];
-
-    const languageOptions = languages.map(lang => ({
-        value: lang,
-        label: lang.charAt(0).toUpperCase() + lang.slice(1)
-    }));
-
-    const handleSubmit = async () => {
-        if (!errorMessage.trim()) {
-            setError('Please enter an error message');
-            return;
-        }
-
-        setLoading(true);
-        setError('');
-        setResult(null);
-
-        try {
-            const response = await fetch('/api/ai-error', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    errorMessage,
-                    language,
-                }),
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                setError(data.error || data.message || 'Failed to explain error');
-                return;
-            }
-
-            setResult(data.data);
-            setRemaining(data.remaining);
-            setIsPlaceholder(data.isPlaceholder || false);
-        } catch (err) {
-            setError('Failed to connect to the server');
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const loadExample = () => {
-        setErrorMessage(`TypeError: Cannot read property 'map' of undefined
-    at Array.forEach (<anonymous>)
-    at processData (app.js:42:15)`);
-        setLanguage('javascript');
-    };
+        const shared = new URLSearchParams(window.location.search).get('error');
+        if (shared) setText(shared);
+    }, []);
 
     return (
-        <div className="space-y-4">
-            <div className="card">
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">
-                    Get AI-Powered Error Explanations
-                </h2>
-
-                <CustomSelect
-                    id="language"
-                    label="Programming Language"
-                    value={language}
-                    onChange={(val) => setLanguage(val)}
-                    options={languageOptions}
-                    className="mb-4"
-                />
-
-                {/* Error Message Input */}
-                <div className="mb-4">
-                    <div className="flex items-center justify-between mb-1">
-                        <label htmlFor="errorMessage" className="block text-sm font-medium text-gray-700">
-                            Error Message or Stack Trace
-                        </label>
-                        <button
-                            onClick={loadExample}
-                            className="text-sm text-primary-600 hover:text-primary-700 font-medium"
-                        >
-                            Load Example
-                        </button>
-                    </div>
-                    <textarea
-                        id="errorMessage"
-                        value={errorMessage}
-                        onChange={(e) => setErrorMessage(e.target.value)}
-                        className="textarea-field font-mono text-sm"
-                        placeholder="Paste your error message or stack trace here..."
-                        rows={8}
-                    />
-                </div>
-
-                {/* Submit Button */}
-                <button
-                    onClick={handleSubmit}
-                    disabled={loading}
-                    className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                    {loading ? 'Analyzing...' : 'Explain Error'}
-                </button>
-
-                {/* Usage Limit */}
-                {remaining !== null && (
-                    <div className="mt-4 text-sm text-gray-600">
-                        Daily requests remaining: <strong>{remaining}/10</strong>
-                    </div>
-                )}
-
-                {/* Placeholder Notice */}
-                {isPlaceholder && (
-                    <div className="mt-4 bg-yellow-50 border border-yellow-200 text-yellow-800 px-4 py-3 rounded-lg text-sm">
-                        ⚠️ This is a placeholder response. To get real AI-powered explanations, configure an AI API key.
-                    </div>
-                )}
-
-                {/* Error Display */}
-                {error && (
-                    <div className="mt-4 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg">
-                        <strong>Error:</strong> {error}
-                    </div>
-                )}
+        <div>
+            <div className="mb-4 flex flex-wrap items-center gap-2 text-[0.9375rem] text-mat-text">
+                Try an error from
+                {EXAMPLES.map(([name, example]) => <button key={name} type="button" onClick={() => setText(example)} className="min-h-11 px-1.5 font-bold text-white underline decoration-mat-text underline-offset-4 hover:decoration-rule">{name}</button>)}
             </div>
-
-            {/* Results */}
+            <div className="wup-bench md:!grid-cols-[2fr_3fr]">
+                <InputPane label="Error message" value={text} onChange={setText} accept=".log,.txt" placeholder="Paste the whole message, with the lines below it" />
+                <div className={`min-w-0 p-5 md:p-6 ${result?.help ? 'bg-rule-soft' : ''}`} aria-live="polite">
+                    {!result ? <p className="text-[0.9375rem] leading-6 text-muted">The explanation appears here.</p> : (
+                        <>
+                            {result.language && <p className="text-sm font-bold text-[#5b5335]">{result.language}</p>}
+                            <p className="mt-0.5 font-display text-2xl font-extrabold leading-tight">{result.help ? result.help.meaning : 'This message isn\'t in the list yet'}</p>
+                            {result.place && <p className="mt-3 text-[0.9375rem] leading-6">Start looking in <span className="break-all rounded bg-white px-1.5 py-0.5 font-mono font-bold">{result.place}</span></p>}
+                            {result.help ? (
+                                <>
+                                    <h2 className="mt-5 font-bold">What usually causes it</h2>
+                                    <ul className="mt-1 list-disc space-y-1 pl-5 text-[0.9375rem] leading-6">{result.help.causes.map((cause) => <li key={cause}>{cause}</li>)}</ul>
+                                    <h2 className="mt-5 font-bold">How to fix it</h2>
+                                    <ol className="mt-1 list-decimal space-y-1 pl-5 text-[0.9375rem] leading-6">{result.help.fixes.map((fix) => <li key={fix}>{fix}</li>)}</ol>
+                                    {result.help.before && result.help.after && (
+                                        <div className="mt-5 grid gap-3">
+                                            <Code label="Breaks" text={result.help.before} />
+                                            <Code label="Works" text={result.help.after} />
+                                        </div>
+                                    )}
+                                </>
+                            ) : (
+                                <>
+                                    {result.headline && <p className="mt-4 break-words rounded-md bg-canvas px-4 py-3 font-mono text-sm leading-6">{result.headline}</p>}
+                                    <p className="mt-4 text-[0.9375rem] leading-6">That line is the part to search for. An AI can look at the whole message, see below.</p>
+                                </>
+                            )}
+                        </>
+                    )}
+                </div>
+            </div>
             {result && (
-                <div className="space-y-4 animate-slide-up" ref={resultRef}>
-                    {/* Explanation */}
-                    <div className="card border-2 border-primary-100 bg-gradient-to-br from-primary-50 to-white shadow-lg shadow-primary-100/20">
-                        <div className="flex items-center gap-2 mb-3">
-                            <Sparkles className="w-6 h-6 text-primary-600" />
-                            <h3 className="text-xl font-bold text-gray-900">AI Explanation</h3>
-                        </div>
-                        <p className="text-gray-700 leading-relaxed">{result.explanation}</p>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {/* Possible Causes */}
-                        <div className="card bg-amber-50 border-amber-200">
-                            <div className="flex items-center gap-2 mb-3">
-                                <AlertCircle className="w-5 h-5 text-amber-600" />
-                                <h3 className="text-lg font-bold text-gray-900">Possible Causes</h3>
-                            </div>
-                            <ul className="list-disc pl-5 space-y-2 text-gray-700 text-sm">
-                                {result.possibleCauses.map((cause, index) => (
-                                    <li key={index}>{cause}</li>
-                                ))}
-                            </ul>
-                        </div>
-
-                        {/* Prevention */}
-                        <div className="card bg-purple-50 border-purple-200">
-                            <div className="flex items-center gap-2 mb-3">
-                                <ShieldCheck className="w-5 h-5 text-purple-600" />
-                                <h3 className="text-lg font-bold text-gray-900">Prevention Tips</h3>
-                            </div>
-                            <ul className="list-disc pl-5 space-y-2 text-gray-700 text-sm">
-                                {result.prevention.map((tip, index) => (
-                                    <li key={index}>{tip}</li>
-                                ))}
-                            </ul>
-                        </div>
-                    </div>
-
-                    {/* Solution */}
-                    <div className="card border-2 border-green-100 bg-gradient-to-br from-green-50 to-white shadow-lg shadow-green-100/20">
-                        <div className="flex items-center gap-2 mb-4">
-                            <CheckCircle2 className="w-6 h-6 text-green-600" />
-                            <h3 className="text-xl font-bold text-gray-900">How to Fix It</h3>
-                        </div>
-                        <ol className="list-decimal pl-6 space-y-4 text-gray-700 mb-6 font-medium">
-                            {result.solution.steps.map((step, index) => (
-                                <li key={index}>{step}</li>
-                            ))}
-                        </ol>
-                        {result.solution.codeExample && (
-                            <div className="mt-4 rounded-xl overflow-hidden border border-gray-800 shadow-2xl">
-                                <div className="bg-gray-800 px-4 py-2 flex items-center justify-between">
-                                    <div className="flex gap-1.5">
-                                        <div className="w-3 h-3 rounded-full bg-red-500"></div>
-                                        <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
-                                        <div className="w-3 h-3 rounded-full bg-green-500"></div>
-                                    </div>
-                                    <span className="text-xs text-gray-400 font-mono flex items-center gap-1">
-                                        <Zap className="w-3 h-3" /> Fix Example
-                                    </span>
-                                </div>
-                                <pre className="bg-gray-900 text-gray-100 p-6 overflow-x-auto font-mono text-sm leading-relaxed">
-                                    <code>{result.solution.codeExample}</code>
-                                </pre>
-                            </div>
-                        )}
-                    </div>
+                <div className="wup-sheet mt-4 p-5 md:p-6">
+                    <h2 className="font-display text-xl font-bold">{result.help ? 'Still stuck? Ask an AI' : 'Ask an AI about it'}</h2>
+                    <p className="mb-3 mt-1 text-[0.9375rem] leading-6 text-muted">The question is written for you and includes the message. Take out passwords and keys first.</p>
+                    <AskAi question={askAi(text, result.language)} localLabel="Explain with Chrome" />
                 </div>
             )}
+        </div>
+    );
+}
+
+function Code({ label, text }: { label: string; text: string }) {
+    return (
+        <div className="rounded-md bg-white p-3">
+            <span className="text-sm font-bold text-muted">{label}</span>
+            <pre className="overflow-x-auto font-mono text-sm leading-6" tabIndex={0}>{text}</pre>
         </div>
     );
 }

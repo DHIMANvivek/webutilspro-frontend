@@ -1,91 +1,54 @@
-import { NextResponse } from 'next/server';
-import dns from 'dns/promises';
+import dns from 'node:dns/promises';
+import net from 'node:net';
+import { FetchProblem, isPublicAddress, problemResponse, readAddress, tooMany } from '@/lib/safe-fetch';
 
-// Helper to resolve domain to IP
-async function resolveDomain(domain: string): Promise<string | null> {
-    try {
-        const result = await dns.lookup(domain);
-        return result.address;
-    } catch (e) {
-        return null;
-    }
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
+const none = () => [] as string[];
+const number = (value: unknown) => (value === undefined || value === 'nil' || value === null || Number.isNaN(Number(value)) ? null : Number(value));
+
+/** City-level location and owner of an address, from GeoJS. It uses MaxMind's free GeoLite2 data. */
+async function locate(ip: string) {
+    const response = await fetch(`https://get.geojs.io/v1/ip/geo/${ip}.json`, { next: { revalidate: 86_400 }, signal: AbortSignal.timeout(6000) });
+    if (!response.ok) throw new Error(String(response.status));
+    const data = await response.json();
+    // Without a city, the point is only the middle of the country.
+    const exact = Boolean(data.city);
+    return { city: data.city ?? null, country: data.country_code ?? null, latitude: exact ? number(data.latitude) : null, longitude: exact ? number(data.longitude) : null, network: data.organization_name && data.organization_name !== 'Unknown' ? data.organization_name : null, asn: data.asn ?? null };
 }
 
-// Helper to get geolocation for an IP
-async function getGeoData(ip: string) {
-    // Using ip-api.com (Free tier: 45 requests/min, throttling required in prod)
-    // Production usage should replace with MaxMind or a paid provider
-    try {
-        const res = await fetch(`http://ip-api.com/json/${ip}?fields=status,message,country,countryCode,regionName,city,lat,lon,isp,query`);
-        return await res.json();
-    } catch (e) {
-        return null;
+/** The name servers belong to the registered domain, so walk up from www.shop.example.com to example.com. */
+async function nameServers(host: string) {
+    const parts = host.split('.');
+    for (let from = 0; from < parts.length - 1; from += 1) {
+        const found = await dns.resolveNs(parts.slice(from).join('.')).catch(none);
+        if (found.length) return found.sort();
     }
+    return [];
 }
 
 export async function GET(request: Request) {
-    const { searchParams } = new URL(request.url);
-    const domain = searchParams.get('domain');
-
-    if (!domain) {
-        return NextResponse.json({ error: 'Domain is required' }, { status: 400 });
-    }
-
+    if (tooMany(request)) return Response.json({ error: 'That was a lot of websites. Wait a minute and try again.' }, { status: 429 });
     try {
-        // 1. Resolve Target Domain
-        let targetIp = domain;
-        if (!/^\d+\.\d+\.\d+\.\d+$/.test(domain)) {
-            const resolved = await resolveDomain(domain);
-            if (!resolved) {
-                return NextResponse.json({ error: 'Could not resolve domain' }, { status: 404 });
-            }
-            targetIp = resolved;
-        }
-
-        // 2. Get Target Location
-        const targetGeo = await getGeoData(targetIp);
-        if (!targetGeo || targetGeo.status !== 'success') {
-            return NextResponse.json({ error: 'Could not locate target server' }, { status: 404 });
-        }
-
-        // 3. Get User (Source) Location
-        // In Next.js, we can read 'x-forwarded-for' or fallback to a default (e.g., user's public IP fetch)
-        // For this demo, we can let the Client fetch its own IP, or guess based on request headers.
-        // Simplified: We'll fetch the client's public IP using the API itself if no header.
-
-        // Actually, let's just return the Target info. The Client can loop up "My IP" separately 
-        // or we can do it here. Doing it here saves a call.
-
-        let clientIp = request.headers.get('x-forwarded-for')?.split(',')[0] || '';
-        // If localhost or empty, the API might see the server's IP or loopback. 
-        // Special Case: If clientIp is missing, we'll return a flag to tell client "use your local browser geolocation"
-
-        let sourceGeo = null;
-        if (clientIp && clientIp !== '::1' && clientIp !== '127.0.0.1') {
-            sourceGeo = await getGeoData(clientIp);
-        }
-
-        return NextResponse.json({
-            target: {
-                ip: targetGeo.query,
-                hostname: domain,
-                city: targetGeo.city,
-                region: targetGeo.regionName,
-                country: targetGeo.country,
-                isp: targetGeo.isp,
-                lat: targetGeo.lat,
-                lng: targetGeo.lon,
-            },
-            source: sourceGeo && sourceGeo.status === 'success' ? {
-                lat: sourceGeo.lat,
-                lng: sourceGeo.lon,
-                city: sourceGeo.city,
-                country: sourceGeo.country
-            } : null // Client will fallback to Browser Geolocation
+        const host = readAddress(new URL(request.url).searchParams.get('domain')).hostname.replace(/^\[|\]$/g, '').replace(/\.$/, '');
+        const isIp = net.isIP(host) !== 0;
+        const [v4, v6, names, mail] = isIp ? [net.isIPv4(host) ? [host] : [], net.isIPv6(host) ? [host] : [], [], []] : await Promise.all([
+            dns.resolve4(host).catch(none), dns.resolve6(host).catch(none), nameServers(host),
+            dns.resolveMx(host).then((all) => all.sort((a, b) => a.priority - b.priority).map(({ exchange }) => exchange).filter(Boolean)).catch(none),
+        ]);
+        const ip = v4[0] ?? v6[0];
+        if (!ip) throw new FetchProblem('No server was found under that name. Check the spelling.');
+        if (!isPublicAddress(ip)) throw new FetchProblem('That name points to a private network, so there is nothing to look up.');
+        const [place, reverse] = await Promise.all([locate(ip).catch(() => null), dns.reverse(ip).catch(none)]);
+        const header = (name: string) => request.headers.get(`x-vercel-ip-${name}`);
+        const [latitude, longitude] = [number(header('latitude')), number(header('longitude'))];
+        return Response.json({
+            host, ip, v4, v6, names, mail, reverse: reverse[0] ?? null, place,
+            // Only known on the live site, where the hosting works it out from the connection.
+            you: latitude === null || longitude === null ? null : { latitude, longitude, city: header('city') ? decodeURIComponent(header('city')!) : null, country: header('country') },
         });
-
-    } catch (e: any) {
-        console.error('GeoIP Error:', e);
-        return NextResponse.json({ error: 'Trace failed' }, { status: 500 });
+    } catch (error) {
+        return problemResponse(error);
     }
 }

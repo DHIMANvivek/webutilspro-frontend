@@ -1,20 +1,22 @@
 import SchemaForge from '@/components/tools/SchemaForge';
+import ToolLayout from '@/components/ToolLayout';
+import { generateMetadata as genMeta } from '@/lib/seo';
 
-import { Metadata } from 'next';
+export const metadata = genMeta({
+    title: 'JSON to TypeScript, Zod, Mongoose and React - Schema-Forge',
+    description: 'Paste one JSON example and get a TypeScript interface, a Zod schema, a Mongoose model and starter code that match it.',
+    canonical: '/tools/schema-forge',
+});
 
-export const metadata: Metadata = {
-    title: 'Schema-Forge | JSON to Fullstack Architect',
-    description: 'Transform raw JSON into production-ready software components. Generate TypeScript interfaces, Zod schemas, Database models, and Mock data in seconds.',
-    keywords: ['JSON to Typescript', 'JSON to Zod', 'Database Schema Generator', 'Mock Data Generator', 'Prisma Mongoose Typescript', 'Developer Tools'],
-    openGraph: {
-        title: 'Schema-Forge - The Fullstack Architect',
-        description: 'Forge your complete data layer from a single JSON response.',
-        type: 'website',
-    }
-};
-
-export default function SchemaForgePage() {
+export default function Page() {
     return (
-        <SchemaForge />
+        <ToolLayout
+            id="schema-forge"
+            title="JSON to TypeScript, Zod and Mongoose"
+            description="Paste one JSON example and get the types, the validation, the database model and starter code that go with it."
+            related={['zod-schema-generator', 'database-architect', 'json-validator']}
+        >
+            <SchemaForge />
+        </ToolLayout>
     );
 }

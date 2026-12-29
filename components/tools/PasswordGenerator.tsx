@@ -1,223 +1,98 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import toast from 'react-hot-toast';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Eye, EyeOff, RefreshCw } from 'lucide-react';
+import { countLeaks, FAST, makePassword, measurePassword, setsFor, SLOW, timeToGuess, type PasswordOptions } from '@/lib/password';
+import { CopyButton, RangeField, Tick } from '@/components/bench/controls';
+
+const KINDS: [keyof PasswordOptions, string][] = [['lower', 'Small letters'], ['upper', 'Capital letters'], ['digits', 'Numbers'], ['symbols', 'Symbols'], ['clear', 'No look-alikes (l, 1, I, O, 0)']];
 
 export default function PasswordGenerator() {
-    const [length, setLength] = useState(16);
-    const [includeUppercase, setIncludeUppercase] = useState(true);
-    const [includeLowercase, setIncludeLowercase] = useState(true);
-    const [includeNumbers, setIncludeNumbers] = useState(true);
-    const [includeSymbols, setIncludeSymbols] = useState(true);
+    const [options, setOptions] = useState<PasswordOptions>({ length: 16, lower: true, upper: true, digits: true, symbols: true, clear: false });
     const [password, setPassword] = useState('');
-    const [strength, setStrength] = useState({ score: 0, label: '', color: '' });
+    const make = useCallback(() => setPassword(makePassword(options)), [options]);
+    useEffect(make, [make]);
 
-    const generatePassword = () => {
-        let charset = '';
-        if (includeUppercase) charset += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-        if (includeLowercase) charset += 'abcdefghijklmnopqrstuvwxyz';
-        if (includeNumbers) charset += '0123456789';
-        if (includeSymbols) charset += '!@#$%^&*()_+-=[]{}|;:,.<>?';
-
-        if (charset === '') {
-            setPassword('');
-            return;
-        }
-
-        let newPassword = '';
-        for (let i = 0; i < length; i++) {
-            newPassword += charset.charAt(Math.floor(Math.random() * charset.length));
-        }
-        setPassword(newPassword);
-        toast.success('New password generated!');
-    };
-
-    const calculateStrength = (pwd: string) => {
-        let score = 0;
-        if (!pwd) return { score: 0, label: 'No Password', color: 'gray' };
-
-        // Length
-        if (pwd.length >= 8) score += 1;
-        if (pwd.length >= 12) score += 1;
-        if (pwd.length >= 16) score += 1;
-
-        // Character variety
-        if (/[a-z]/.test(pwd)) score += 1;
-        if (/[A-Z]/.test(pwd)) score += 1;
-        if (/[0-9]/.test(pwd)) score += 1;
-        if (/[^a-zA-Z0-9]/.test(pwd)) score += 1;
-
-        if (score <= 2) return { score, label: 'Weak', color: 'red' };
-        if (score <= 4) return { score, label: 'Fair', color: 'orange' };
-        if (score <= 6) return { score, label: 'Good', color: 'yellow' };
-        return { score, label: 'Strong', color: 'green' };
-    };
-
-    useEffect(() => {
-        setStrength(calculateStrength(password));
-    }, [password]);
-
-    const copyPassword = () => {
-        navigator.clipboard.writeText(password);
-        toast.success('Password copied to clipboard!');
-    };
+    const guesses = options.length * Math.log10(setsFor(options).join('').length || 1);
 
     return (
         <div className="space-y-4">
-            {/* Password Generator */}
-            <div className="card">
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">Generate Secure Password</h2>
-
-                {/* Generated Password */}
-                {password && (
-                    <div className="mb-4">
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Generated Password
-                        </label>
-                        <div className="flex gap-3">
-                            <input
-                                type="text"
-                                value={password}
-                                readOnly
-                                className="input-field font-mono text-lg flex-1"
-                            />
-                            <button onClick={copyPassword} className="btn-secondary">
-                                Copy
-                            </button>
-                        </div>
-
-                        {/* Strength Indicator */}
-                        <div className="mt-4">
-                            <div className="flex items-center justify-between mb-2">
-                                <span className="text-sm font-medium text-gray-700">Password Strength</span>
-                                <span className={`text-sm font-semibold text-${strength.color}-600`}>
-                                    {strength.label}
-                                </span>
-                            </div>
-                            <div className="w-full bg-gray-200 rounded-full h-2">
-                                <div
-                                    className={`h-2 rounded-full transition-all bg-${strength.color}-500`}
-                                    style={{ width: `${(strength.score / 7) * 100}%` }}
-                                />
-                            </div>
-                        </div>
-                    </div>
-                )}
-
-                {/* Length Slider */}
-                <div className="mb-4">
-                    <label htmlFor="length" className="block text-sm font-medium text-gray-700 mb-2">
-                        Password Length: {length}
-                    </label>
-                    <input
-                        type="range"
-                        id="length"
-                        min="8"
-                        max="32"
-                        value={length}
-                        onChange={(e) => setLength(parseInt(e.target.value))}
-                        className="w-full"
-                    />
-                    <div className="flex justify-between text-xs text-gray-500 mt-1">
-                        <span>8</span>
-                        <span>32</span>
+            <div className="wup-bench">
+                <div className="space-y-4 p-5">
+                    <h2 className="font-display text-[1.0625rem] font-bold">Make a password</h2>
+                    <RangeField label="Length" onSheet value={options.length} onChange={(length) => setOptions({ ...options, length })} min={8} max={64} />
+                    <div className="grid gap-x-6 sm:grid-cols-2">
+                        {KINDS.map(([name, label]) => <Tick key={name} onSheet checked={options[name] as boolean} onChange={(checked) => setOptions({ ...options, [name]: checked })}>{label}</Tick>)}
                     </div>
                 </div>
-
-                {/* Character Options */}
-                <div className="space-y-3 mb-4">
-                    <label className="flex items-center">
-                        <input
-                            type="checkbox"
-                            checked={includeUppercase}
-                            onChange={(e) => setIncludeUppercase(e.target.checked)}
-                            className="w-4 h-4 text-primary-600 rounded mr-3"
-                        />
-                        <span className="text-sm text-gray-700">Include Uppercase Letters (A-Z)</span>
-                    </label>
-                    <label className="flex items-center">
-                        <input
-                            type="checkbox"
-                            checked={includeLowercase}
-                            onChange={(e) => setIncludeLowercase(e.target.checked)}
-                            className="w-4 h-4 text-primary-600 rounded mr-3"
-                        />
-                        <span className="text-sm text-gray-700">Include Lowercase Letters (a-z)</span>
-                    </label>
-                    <label className="flex items-center">
-                        <input
-                            type="checkbox"
-                            checked={includeNumbers}
-                            onChange={(e) => setIncludeNumbers(e.target.checked)}
-                            className="w-4 h-4 text-primary-600 rounded mr-3"
-                        />
-                        <span className="text-sm text-gray-700">Include Numbers (0-9)</span>
-                    </label>
-                    <label className="flex items-center">
-                        <input
-                            type="checkbox"
-                            checked={includeSymbols}
-                            onChange={(e) => setIncludeSymbols(e.target.checked)}
-                            className="w-4 h-4 text-primary-600 rounded mr-3"
-                        />
-                        <span className="text-sm text-gray-700">Include Symbols (!@#$%^&*)</span>
-                    </label>
+                <div className="flex flex-col bg-rule-soft p-5" aria-live="polite">
+                    <h2 className="font-display text-[1.0625rem] font-bold">Your password</h2>
+                    <p className="my-4 min-h-[4rem] break-all font-mono text-2xl font-bold leading-9">{password || <span className="font-sans text-base font-normal text-[#5b5335]">Tick at least one kind of character.</span>}</p>
+                    {password && (
+                        <p className="text-[0.9375rem] leading-6 text-[#5b5335]">
+                            Trying every combination at 100 billion a second would take {timeToGuess(guesses, FAST)}.
+                        </p>
+                    )}
+                    <div className="mt-auto flex flex-wrap gap-3 pt-5">
+                        <CopyButton text={password} label="Copy password" className="btn-primary" />
+                        <button type="button" onClick={make} className="btn-secondary"><RefreshCw className="h-4 w-4" aria-hidden="true" /> Another one</button>
+                    </div>
                 </div>
+            </div>
+            <StrengthCheck />
+        </div>
+    );
+}
 
-                <button onClick={generatePassword} className="btn-primary w-full">
-                    Generate Password
+function StrengthCheck() {
+    const [password, setPassword] = useState('');
+    const [visible, setVisible] = useState(false);
+    const [leaks, setLeaks] = useState<number | 'loading' | 'failed' | null>(null);
+    const { guesses, reasons } = useMemo(() => measurePassword(password), [password]);
+    const verdict = guesses < 6 ? 'Very weak' : guesses < 10 ? 'Weak' : guesses < 14 ? 'Fair' : guesses < 18 ? 'Strong' : 'Very strong';
+
+    const type = (value: string) => { setPassword(value); setLeaks(null); };
+    const check = async () => {
+        setLeaks('loading');
+        try { setLeaks(await countLeaks(password)); } catch { setLeaks('failed'); }
+    };
+
+    return (
+        <div className="wup-sheet p-5">
+            <label htmlFor="password-check" className="font-display text-[1.0625rem] font-bold">Check a password you have</label>
+            <div className="relative mt-3 max-w-xl">
+                <input
+                    id="password-check" type={visible ? 'text' : 'password'} value={password} onChange={(event) => type(event.target.value)}
+                    autoComplete="off" autoCapitalize="off" spellCheck={false} data-paste="" className="input-field h-12 pr-12 font-mono" placeholder="Type or paste it here"
+                />
+                <button type="button" onClick={() => setVisible(!visible)} className="absolute right-0 top-0 flex h-12 w-12 items-center justify-center text-muted hover:text-ink" aria-label={visible ? 'Hide password' : 'Show password'}>
+                    {visible ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
             </div>
-
-            {/* Password Tips */}
-            <div className="card bg-yellow-50 border-yellow-200">
-                <h3 className="text-lg font-semibold text-gray-900 mb-3">🛡️ Password Security Tips</h3>
-                <ul className="text-sm text-gray-700 space-y-2">
-                    <li>• Use at least 12 characters for better security</li>
-                    <li>• Include a mix of uppercase, lowercase, numbers, and symbols</li>
-                    <li>• Don't use personal information (names, birthdays, etc.)</li>
-                    <li>• Use a unique password for each account</li>
-                    <li>• Consider using a password manager to store passwords securely</li>
-                    <li>• Enable two-factor authentication (2FA) whenever possible</li>
-                </ul>
-            </div>
-
-            {/* Strength Checker */}
-            <div className="card">
-                <h3 className="text-xl font-bold text-gray-900 mb-4">Password Strength Checker</h3>
-                <div>
-                    <label htmlFor="checkPassword" className="block text-sm font-medium text-gray-700 mb-2">
-                        Test Your Password Strength
-                    </label>
-                    <input
-                        type="text"
-                        id="checkPassword"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        className="input-field font-mono"
-                        placeholder="Enter a password to check its strength..."
-                    />
-
-                    {password && (
-                        <div className="mt-4 p-4 bg-gray-50 rounded-lg">
-                            <div className="grid grid-cols-2 gap-4 text-sm">
-                                <div>
-                                    <p className="text-gray-600">Length: <strong>{password.length}</strong></p>
-                                    <p className="text-gray-600">Uppercase: <strong>{/[A-Z]/.test(password) ? '✓' : '✗'}</strong></p>
-                                    <p className="text-gray-600">Lowercase: <strong>{/[a-z]/.test(password) ? '✓' : '✗'}</strong></p>
-                                </div>
-                                <div>
-                                    <p className="text-gray-600">Numbers: <strong>{/[0-9]/.test(password) ? '✓' : '✗'}</strong></p>
-                                    <p className="text-gray-600">Symbols: <strong>{/[^a-zA-Z0-9]/.test(password) ? '✓' : '✗'}</strong></p>
-                                    <p className={`text-${strength.color}-600 font-semibold`}>
-                                        Strength: {strength.label}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    )}
+            {password && (
+                <div className="mt-4 max-w-2xl" aria-live="polite">
+                    <p className="font-display text-2xl font-extrabold">{verdict}</p>
+                    <div className="mt-2 h-3 max-w-xl overflow-hidden rounded-sm bg-line" aria-hidden="true">
+                        <div className={`h-full ${guesses < 10 ? 'bg-[#b42318]' : guesses < 14 ? 'bg-rule' : 'bg-accent'}`} style={{ width: `${Math.min(100, Math.max(4, (guesses / 20) * 100))}%` }} />
+                    </div>
+                    <table className="wup-table mt-4">
+                        <tbody>
+                            <tr><td>If the website stores passwords badly</td><td className="font-bold">{timeToGuess(guesses, FAST)}</td></tr>
+                            <tr><td>If it stores them well (bcrypt, Argon2)</td><td className="font-bold">{timeToGuess(guesses, SLOW)}</td></tr>
+                        </tbody>
+                    </table>
+                    {reasons.length > 0 && <ul className="mt-4 list-disc space-y-1 pl-5 text-[0.9375rem] leading-6">{reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>}
+                    <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+                        <button type="button" onClick={check} disabled={leaks === 'loading'} className="btn-secondary">{leaks === 'loading' ? 'Checking…' : 'Check known leaks'}</button>
+                        <p className="text-[0.9375rem] leading-6">
+                            {leaks === null && <span className="text-muted">Sends the first 5 of 40 hash characters to Have I Been Pwned, never the password.</span>}
+                            {leaks === 'failed' && 'The leak list could not be reached. Try again in a moment.'}
+                            {leaks === 0 && 'Not in any known leak.'}
+                            {typeof leaks === 'number' && leaks > 0 && <strong className="text-[#7a1f16]">Found {leaks.toLocaleString('en')} times in leaked passwords. Don&apos;t use it anywhere.</strong>}
+                        </p>
+                    </div>
                 </div>
-            </div>
+            )}
         </div>
     );
 }

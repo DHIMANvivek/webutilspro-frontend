@@ -1,3 +1,10 @@
+import HandoffReceiver from '@/components/HandoffReceiver';
+
 export default function ToolsLayout({ children }: { children: React.ReactNode }) {
-    return <div className="wup-tools-route">{children}</div>;
+    return (
+        <>
+            <HandoffReceiver />
+            {children}
+        </>
+    );
 }

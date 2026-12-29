@@ -1,207 +1,84 @@
 'use client';
 
-import { useState } from 'react';
-import toast from 'react-hot-toast';
-import CustomSelect from '@/components/ui/CustomSelect';
+import { useEffect, useMemo, useState } from 'react';
+import { Check } from 'lucide-react';
+import { askAiToImprove, buildPrompt, checkPrompt, guessKind, PROMPT_KINDS, type PromptKind } from '@/lib/prompt-check';
+import AskAi from '@/components/bench/AskAi';
+import { Choice, Tick } from '@/components/bench/controls';
+import { InputPane, ResultPane } from '@/components/bench/panes';
 
-interface PromptOptimization {
-    optimizedPrompt: string;
-    improvements: {
-        category: string;
-        explanation: string;
-    }[];
-    tips: string[];
-}
+const EXAMPLE = 'write a good email to my customers about the new opening hours';
 
 export default function PromptOptimizer() {
-    const [prompt, setPrompt] = useState('');
-    const [useCase, setUseCase] = useState('general');
-    const [loading, setLoading] = useState(false);
-    const [result, setResult] = useState<PromptOptimization | null>(null);
-    const [error, setError] = useState('');
-    const [remaining, setRemaining] = useState<number | null>(null);
-    const [isPlaceholder, setIsPlaceholder] = useState(false);
+    const [text, setText] = useState('');
+    const [chosen, setChosen] = useState<PromptKind | null>(null);
+    const [answers, setAnswers] = useState<Record<string, string>>({});
+    const [askFirst, setAskFirst] = useState(true);
 
-    const useCases = [
-        { value: 'general', label: 'General' },
-        { value: 'coding', label: 'Coding/Programming' },
-        { value: 'writing', label: 'Content Writing' },
-        { value: 'creative', label: 'Creative Writing' },
-        { value: 'analysis', label: 'Data Analysis' },
-        { value: 'brainstorming', label: 'Brainstorming' },
-        { value: 'education', label: 'Education/Learning' },
-    ];
+    const kind = chosen ?? guessKind(text);
+    const report = useMemo(() => checkPrompt(text, kind), [text, kind]);
+    const better = useMemo(() => buildPrompt(text, kind, answers, askFirst), [text, kind, answers, askFirst]);
+    const isReady = text.trim().length > 2;
+    const open = report.parts.filter((part) => !part.found);
+    const done = report.parts.length - open.filter((part) => !answers[part.id]?.trim()).length;
 
-    const handleSubmit = async () => {
-        if (!prompt.trim()) {
-            toast.error('Please enter a prompt');
-            setError('Please enter a prompt');
-            return;
-        }
+    // Answers belong to one kind of task. Start fresh when it changes.
+    useEffect(() => setAnswers({}), [kind]);
 
-        setLoading(true);
-        setError('');
-        setResult(null);
-
-        try {
-            const response = await fetch('/api/optimize-prompt', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    prompt,
-                    useCase,
-                }),
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                const msg = data.error || data.message || 'Failed to optimize prompt';
-                setError(msg);
-                toast.error(msg);
-                return;
-            }
-
-            setResult(data.data);
-            setRemaining(data.remaining);
-            setIsPlaceholder(data.isPlaceholder || false);
-            toast.success('Prompt optimized successfully!');
-        } catch (err) {
-            setError('Failed to connect to the server');
-            toast.error('Failed to connect to the server');
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const copyOptimized = () => {
-        if (result) {
-            navigator.clipboard.writeText(result.optimizedPrompt);
-            toast.success('Optimized prompt copied!');
-        }
-    };
-
-    const loadExample = () => {
-        setPrompt('Write a function to sort an array');
-        setUseCase('coding');
-    };
+    const answer = (id: string, value: string) => setAnswers((all) => ({ ...all, [id]: value }));
 
     return (
-        <div className="space-y-4">
-            <div className="card">
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">
-                    Optimize Your AI Prompts
-                </h2>
-
-                {/* Use Case Selector */}
-                <div className="mb-4">
-                    <CustomSelect
-                        id="useCase"
-                        label="Use Case"
-                        value={useCase}
-                        onChange={(val) => setUseCase(val)}
-                        options={useCases}
-                    />
-                </div>
-
-                {/* Prompt Input */}
-                <div className="mb-4">
-                    <div className="flex items-center justify-between mb-1">
-                        <label htmlFor="prompt" className="block text-sm font-medium text-gray-700">
-                            Your Original Prompt
-                        </label>
-                        <button
-                            onClick={loadExample}
-                            className="text-sm text-primary-600 hover:text-primary-700 font-medium"
-                        >
-                            Load Example
-                        </button>
-                    </div>
-                    <textarea
-                        id="prompt"
-                        value={prompt}
-                        onChange={(e) => setPrompt(e.target.value)}
-                        className="textarea-field"
-                        placeholder="Enter the prompt you want to optimize..."
-                        rows={6}
-                    />
-                </div>
-
-                {/* Submit Button */}
-                <button
-                    onClick={handleSubmit}
-                    disabled={loading}
-                    className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                    {loading ? 'Optimizing...' : 'Optimize Prompt'}
-                </button>
-
-                {/* Usage Limit */}
-                {remaining !== null && (
-                    <div className="mt-4 text-sm text-gray-600">
-                        Daily requests remaining: <strong>{remaining}/10</strong>
-                    </div>
-                )}
-
-                {/* Placeholder Notice */}
-                {isPlaceholder && (
-                    <div className="mt-4 bg-yellow-50 border border-yellow-200 text-yellow-800 px-4 py-3 rounded-lg text-sm">
-                        ⚠️ This is a placeholder response. To get real AI-powered optimizations, configure an AI API key.
-                    </div>
-                )}
-
-                {/* Error Display */}
-                {error && (
-                    <div className="mt-4 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg">
-                        <strong>Error:</strong> {error}
-                    </div>
-                )}
+        <div>
+            <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+                <Choice label="What it is for" options={PROMPT_KINDS} value={kind} onChange={setChosen} />
+                <Tick checked={askFirst} onChange={setAskFirst}>Let the AI ask questions first</Tick>
+            </div>
+            <div className="wup-bench [&_.wup-field]:md:min-h-[15rem]">
+                <InputPane label="Your prompt" value={text} onChange={setText} example={EXAMPLE} placeholder="Type the prompt the way you would normally write it" />
+                <ResultPane label="Clearer prompt" text={isReady ? better : ''} empty="Write a prompt, then answer the questions below. The clearer version builds up here." />
             </div>
 
-            {/* Results */}
-            {result && (
-                <div className="space-y-4">
-                    {/* Optimized Prompt */}
-                    <div className="card bg-green-50 border-green-300">
-                        <div className="flex items-center justify-between mb-3">
-                            <h3 className="text-xl font-bold text-gray-900">Optimized Prompt</h3>
-                            <button onClick={copyOptimized} className="btn-secondary text-sm">
-                                Copy
-                            </button>
-                        </div>
-                        <div className="bg-white border border-green-200 rounded-lg p-4">
-                            <p className="text-gray-800 whitespace-pre-wrap">{result.optimizedPrompt}</p>
-                        </div>
+            {isReady && (
+                <div className="wup-sheet mt-4 p-5 md:p-6">
+                    <h2 className="font-display text-xl font-bold">{open.length ? 'What the AI would have to guess' : 'Your prompt covers everything on the list'}</h2>
+                    <p className="mt-1 text-[0.9375rem] leading-6 text-muted">{done} of {report.parts.length} points are clear. Skip what doesn&apos;t matter to you.</p>
+                    <div className="mt-5 grid gap-x-10 gap-y-6 lg:grid-cols-2">
+                        {open.map((part) => (
+                            <div key={part.id}>
+                                <label htmlFor={`prompt-${part.id}`} className="block font-bold">{part.question}</label>
+                                {part.options.length > 0 && (
+                                    <div className="mt-2 flex flex-wrap gap-2">
+                                        {part.options.map((option) => (
+                                            <button key={option} type="button" aria-pressed={answers[part.id] === option} onClick={() => answer(part.id, answers[part.id] === option ? '' : option)} className="min-h-10 rounded-md border border-[#a9bab3] px-3 py-1.5 text-left text-[0.9375rem] hover:bg-accent-soft aria-pressed:border-mat aria-pressed:bg-mat aria-pressed:text-white">{option}</button>
+                                        ))}
+                                    </div>
+                                )}
+                                <input id={`prompt-${part.id}`} type="text" value={answers[part.id] ?? ''} onChange={(event) => answer(part.id, event.target.value)} placeholder={part.placeholder} className="input-field mt-2 h-11 py-0" />
+                            </div>
+                        ))}
                     </div>
-
-                    {/* Improvements Made */}
-                    <div className="card">
-                        <h3 className="text-xl font-bold text-gray-900 mb-4">Improvements Made</h3>
-                        <div className="space-y-4">
-                            {result.improvements.map((improvement, index) => (
-                                <div key={index} className="border-l-4 border-primary-500 pl-4">
-                                    <h4 className="font-semibold text-gray-900 mb-1">
-                                        {improvement.category}
-                                    </h4>
-                                    <p className="text-gray-700 text-sm">{improvement.explanation}</p>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Tips for Better Prompts */}
-                    <div className="card bg-blue-50 border-blue-200">
-                        <h3 className="text-xl font-bold text-gray-900 mb-3">
-                            Tips for Better Prompts
-                        </h3>
-                        <ul className="list-disc pl-6 space-y-2 text-gray-700">
-                            {result.tips.map((tip, index) => (
-                                <li key={index}>{tip}</li>
-                            ))}
+                    {report.parts.some((part) => part.found) && (
+                        <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-1 border-t border-line pt-4 text-[0.9375rem]">
+                            {report.parts.filter((part) => part.found).map((part) => <li key={part.id} className="flex items-center gap-1.5"><Check className="h-4 w-4 text-accent" aria-hidden="true" /> {part.label} is clear</li>)}
                         </ul>
-                    </div>
+                    )}
+                </div>
+            )}
+
+            {isReady && (report.vague.length > 0 || report.notes.length > 0) && (
+                <div className="wup-sheet mt-4 p-5 md:p-6">
+                    <h2 className="font-display text-xl font-bold">Words that could mean anything</h2>
+                    <ul className="mt-3 space-y-2 text-[0.9375rem] leading-6">
+                        {report.vague.map(({ word, hint }) => <li key={word}><span className="wup-mark font-bold">{word}</span> {hint}</li>)}
+                        {report.notes.map((note) => <li key={note}>{note}</li>)}
+                    </ul>
+                </div>
+            )}
+
+            {isReady && (
+                <div className="wup-sheet mt-4 p-5 md:p-6">
+                    <h2 className="mb-3 font-display text-xl font-bold">Rather have an AI rewrite it?</h2>
+                    <AskAi question={askAiToImprove(better)} localLabel="Rewrite with Chrome" />
                 </div>
             )}
         </div>

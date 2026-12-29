@@ -1,258 +1,119 @@
 'use client';
 
-import { useState } from 'react';
-import toast from 'react-hot-toast';
-import CryptoJS from 'crypto-js';
-import CustomSelect from '@/components/ui/CustomSelect';
+import { useEffect, useMemo, useState } from 'react';
+import { CLAIMS, decodeJwt, describeSeconds, exampleJwt, verifyJwt, type Jwt } from '@/lib/jwt';
+import { CopyButton } from '@/components/bench/controls';
+import { InputPane, Problem } from '@/components/bench/panes';
+import HashGenerator from './HashGenerator';
 
-type HashAlgorithm = 'md5' | 'sha1' | 'sha256' | 'sha512';
+const TIMES = new Set(['exp', 'nbf', 'iat', 'auth_time']);
+
+function read(token: string): Jwt | string {
+    try { return decodeJwt(token); } catch (error) { return (error as Error).message; }
+}
+
+const readableDate = (seconds: number) => {
+    const date = new Date(seconds * 1000);
+    return Number.isNaN(date.getTime()) ? 'not a real date' : new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'medium' }).format(date);
+};
 
 export default function JwtHashTool() {
-    const [jwtInput, setJwtInput] = useState('');
-    const [decodedJwt, setDecodedJwt] = useState<any>(null);
-    const [jwtError, setJwtError] = useState('');
+    const [token, setToken] = useState('');
+    const [example, setExample] = useState('');
+    const [now, setNow] = useState(0);
+    const jwt = useMemo(() => (token.trim() ? read(token) : null), [token]);
 
-    const [hashInput, setHashInput] = useState('');
-    const [hashAlgorithm, setHashAlgorithm] = useState<HashAlgorithm>('sha256');
-    const [hashOutput, setHashOutput] = useState('');
+    useEffect(() => {
+        exampleJwt({ iss: 'https://login.example.com', sub: 'user_8421', name: 'Asha Rao', role: 'editor', exp: Math.floor(Date.now() / 1000) + 3600 }, 'secret').then(setExample);
+        setNow(Date.now() / 1000);
+        const timer = setInterval(() => setNow(Date.now() / 1000), 1000);
+        return () => clearInterval(timer);
+    }, []);
 
-    const hashAlgorithmOptions = [
-        { value: 'sha1', label: 'SHA-1' },
-        { value: 'sha256', label: 'SHA-256' },
-        { value: 'sha512', label: 'SHA-512' },
-        { value: 'md5', label: 'MD5 (Not recommended)' },
-    ];
-
-    // JWT Decoder
-    const decodeJwt = () => {
-        if (!jwtInput.trim()) {
-            toast.error('Please enter a JWT token');
-            setJwtError('Please enter a JWT token');
-            setDecodedJwt(null);
-            return;
-        }
-
-        try {
-            const parts = jwtInput.split('.');
-            if (parts.length !== 3) {
-                throw new Error('Invalid JWT format. JWT should have 3 parts separated by dots.');
-            }
-
-            const header = JSON.parse(atob(parts[0]));
-            const payload = JSON.parse(atob(parts[1]));
-
-            setDecodedJwt({ header, payload, signature: parts[2] });
-            setJwtError('');
-            toast.success('JWT decoded successfully!');
-        } catch (e) {
-            setJwtError(e instanceof Error ? e.message : 'Failed to decode JWT');
-            toast.error(e instanceof Error ? e.message : 'Failed to decode JWT');
-            setDecodedJwt(null);
-        }
-    };
-
-    // Hash Generator (client-side using Web Crypto API)
-    const generateHash = async () => {
-        if (!hashInput.trim()) {
-            setHashOutput('');
-            return;
-        }
-
-        try {
-            const encoder = new TextEncoder();
-            const data = encoder.encode(hashInput);
-
-            let hashBuffer;
-            switch (hashAlgorithm) {
-                case 'sha1':
-                    hashBuffer = await window.crypto.subtle.digest('SHA-1', data);
-                    break;
-                case 'sha256':
-                    hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
-                    break;
-                case 'sha512':
-                    hashBuffer = await window.crypto.subtle.digest('SHA-512', data);
-                    break;
-                case 'md5':
-                    // MD5 not supported by Web Crypto API, show note
-                    setHashOutput('MD5 is not supported in modern browsers for security reasons. Use SHA-256 instead.');
-                    return;
-            }
-
-            const hashArray = Array.from(new Uint8Array(hashBuffer));
-            const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-            setHashOutput(hashHex);
-        } catch (e) {
-            setHashOutput('Error generating hash');
-            toast.error('Error generating hash');
-        }
-    };
-
-    const copyText = (text: string) => {
-        navigator.clipboard.writeText(text);
-        toast.success('Copied to clipboard!');
-    };
-
-    const loadJwtExample = () => {
-        setJwtInput('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c');
-    };
+    const decoded = typeof jwt === 'object' ? jwt : null;
+    const exp = Number(decoded?.payload.exp);
+    const nbf = Number(decoded?.payload.nbf);
+    const status = !decoded ? '' : decoded.payload.exp === undefined ? 'It never expires'
+        : Number.isNaN(exp) ? 'The expiry date isn\'t a number'
+        : exp < now ? `Expired ${describeSeconds(now - exp)} ago`
+        : nbf > now ? `Not valid for another ${describeSeconds(nbf - now)}`
+        : `Expires in ${describeSeconds(exp - now)}`;
 
     return (
-        <div className="space-y-4">
-            {/* JWT Decoder */}
-            <div className="card">
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">JWT Decoder</h2>
-
-                <div className="mb-4">
-                    <div className="flex items-center justify-between mb-2">
-                        <label htmlFor="jwtInput" className="block text-sm font-medium text-gray-700">
-                            JWT Token
-                        </label>
-                        <button
-                            onClick={loadJwtExample}
-                            className="text-sm text-primary-600 hover:text-primary-700 font-medium"
-                        >
-                            Load Example
-                        </button>
-                    </div>
-                    <textarea
-                        id="jwtInput"
-                        value={jwtInput}
-                        onChange={(e) => setJwtInput(e.target.value)}
-                        className="textarea-field font-mono text-sm"
-                        placeholder="Paste your JWT token here..."
-                        rows={4}
-                    />
-                </div>
-
-                <button onClick={decodeJwt} className="btn-primary mb-4">
-                    Decode JWT
-                </button>
-
-                {jwtError && (
-                    <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg mb-4">
-                        <strong>Error:</strong> {jwtError}
-                    </div>
-                )}
-
-                {decodedJwt && (
-                    <div className="space-y-4">
-                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                            <div className="flex items-center justify-between mb-2">
-                                <h3 className="font-semibold text-gray-900">Header</h3>
-                                <button
-                                    onClick={() => copyText(JSON.stringify(decodedJwt.header, null, 2))}
-                                    className="text-sm text-primary-600 hover:text-primary-700"
-                                >
-                                    Copy
-                                </button>
-                            </div>
-                            <pre className="bg-white p-3 rounded border border-blue-100 overflow-x-auto">
-                                <code className="text-sm">{JSON.stringify(decodedJwt.header, null, 2)}</code>
-                            </pre>
-                        </div>
-
-                        <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                            <div className="flex items-center justify-between mb-2">
-                                <h3 className="font-semibold text-gray-900">Payload</h3>
-                                <button
-                                    onClick={() => copyText(JSON.stringify(decodedJwt.payload, null, 2))}
-                                    className="text-sm text-primary-600 hover:text-primary-700"
-                                >
-                                    Copy
-                                </button>
-                            </div>
-                            <pre className="bg-white p-3 rounded border border-green-100 overflow-x-auto">
-                                <code className="text-sm">{JSON.stringify(decodedJwt.payload, null, 2)}</code>
-                            </pre>
-                        </div>
-
-                        <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-                            <h3 className="font-semibold text-gray-900 mb-2">Signature</h3>
-                            <code className="text-sm break-all">{decodedJwt.signature}</code>
-                            <p className="text-xs text-gray-600 mt-2">
-                                ⚠️ Note: Signature verification requires the secret key and is not performed here.
-                            </p>
-                        </div>
-                    </div>
-                )}
-            </div>
-
-            {/* Hash Generator */}
-            <div className="card">
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">Hash Generator</h2>
-
-                <div className="mb-4">
-                    <CustomSelect
-                        id="hashAlgorithm"
-                        label="Hash Algorithm"
-                        value={hashAlgorithm}
-                        onChange={(val) => setHashAlgorithm(val as HashAlgorithm)}
-                        options={hashAlgorithmOptions}
-                        className="w-full md:w-64"
-                    />
-                </div>
-
-                <div className="mb-4">
-                    <label htmlFor="hashInput" className="block text-sm font-medium text-gray-700 mb-2">
-                        Text to Hash
-                    </label>
-                    <textarea
-                        id="hashInput"
-                        value={hashInput}
-                        onChange={(e) => {
-                            setHashInput(e.target.value);
-                            // Auto-generate hash on input
-                            if (e.target.value.trim()) {
-                                setTimeout(() => generateHash(), 100);
-                            } else {
-                                setHashOutput('');
-                            }
-                        }}
-                        className="textarea-field font-mono text-sm"
-                        placeholder="Enter text to generate hash..."
-                        rows={4}
-                    />
-                </div>
-
-                {hashOutput && (
-                    <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-                        <div className="flex items-center justify-between mb-2">
-                            <span className="text-sm font-medium text-gray-700">
-                                {hashAlgorithm.toUpperCase()} Hash
-                            </span>
-                            <button
-                                onClick={() => copyText(hashOutput)}
-                                className="text-sm text-primary-600 hover:text-primary-700"
-                            >
-                                Copy
-                            </button>
-                        </div>
-                        <code className="text-sm font-mono text-gray-900 break-all block bg-white p-3 rounded">
-                            {hashOutput}
-                        </code>
-                    </div>
-                )}
-            </div>
-
-            {/* Info */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="card bg-blue-50 border-blue-200 text-sm">
-                    <h3 className="font-semibold text-gray-900 mb-2">About JWT</h3>
-                    <p className="text-gray-600">
-                        JSON Web Tokens (JWT) are an open standard for securely transmitting information
-                        between parties as a JSON object. They consist of three parts: header, payload, and signature.
-                    </p>
-                </div>
-
-                <div className="card bg-purple-50 border-purple-200 text-sm">
-                    <h3 className="font-semibold text-gray-900 mb-2">About Hashing</h3>
-                    <p className="text-gray-600">
-                        Hash functions convert data into a fixed-size string of characters. They're one-way
-                        functions used for data integrity, passwords, and digital signatures.
-                    </p>
+        <div>
+            <div className="wup-bench">
+                <InputPane label="Token" value={token} onChange={setToken} example={example} placeholder="Paste a JWT. It has three parts with dots between them." />
+                <div className={`p-5 ${decoded ? 'bg-rule-soft' : ''}`} aria-live="polite">
+                    {typeof jwt === 'string' ? <Problem>{jwt}</Problem> : decoded ? (
+                        <>
+                            <p className="font-display text-2xl font-extrabold leading-tight">{status}</p>
+                            {decoded.payload.exp !== undefined && !Number.isNaN(exp) && <p className="mt-1 text-[0.9375rem] text-[#5b5335]">{readableDate(exp)}, your time</p>}
+                            <table className="mt-4 w-full text-left text-[0.9375rem]">
+                                <tbody>
+                                    {Object.entries(decoded.payload).map(([name, value]) => (
+                                        <tr key={name} className="border-t border-ink/10 align-top">
+                                            <th scope="row" className="w-px whitespace-nowrap py-2 pr-4 font-mono font-bold">{name}</th>
+                                            <td className="min-w-0 py-2">
+                                                <span className="break-all font-mono">{typeof value === 'string' ? value : JSON.stringify(value)}</span>
+                                                {(CLAIMS[name] || TIMES.has(name)) && <span className="block text-sm text-[#5b5335]">{CLAIMS[name]}{TIMES.has(name) && typeof value === 'number' ? ` ${readableDate(value)}` : ''}</span>}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </>
+                    ) : <p className="text-[0.9375rem] leading-6 text-muted">The claims inside the token appear here.</p>}
                 </div>
             </div>
+            {decoded && (
+                <div className="mt-4 grid gap-4 lg:grid-cols-2">
+                    <JsonSheet title="Header" value={decoded.header} />
+                    <JsonSheet title="Payload" value={decoded.payload} />
+                </div>
+            )}
+            {decoded && <SignatureCheck jwt={decoded} />}
+            <h2 className="mb-3 mt-10 font-display text-xl font-bold">Hash some text</h2>
+            <HashGenerator compact />
+        </div>
+    );
+}
+
+function JsonSheet({ title, value }: { title: string; value: Record<string, unknown> }) {
+    const text = JSON.stringify(value, null, 2);
+    return (
+        <div className="wup-sheet p-5 pt-3">
+            <div className="flex items-center justify-between"><h2 className="font-display text-[1.0625rem] font-bold">{title}</h2><CopyButton text={text} /></div>
+            <pre className="overflow-x-auto font-mono text-sm leading-6" tabIndex={0}>{text}</pre>
+        </div>
+    );
+}
+
+function SignatureCheck({ jwt }: { jwt: Jwt }) {
+    const [key, setKey] = useState('');
+    const [result, setResult] = useState<{ ok?: boolean; problem?: string } | null>(null);
+    const alg = String(jwt.header.alg);
+    const isShared = alg.startsWith('HS');
+
+    useEffect(() => {
+        if (!key) return setResult(null);
+        let stale = false;
+        verifyJwt(jwt, key).then((ok) => !stale && setResult({ ok }), (error: Error) => !stale && setResult({ problem: error.message }));
+        return () => { stale = true; };
+    }, [jwt, key]);
+
+    if (/^none$/i.test(alg) || !jwt.signature) {
+        return <p className="wup-sheet mt-4 p-5"><strong>This token isn&apos;t signed.</strong> Anyone can change it, so a server must never accept it.</p>;
+    }
+    return (
+        <div className="wup-sheet mt-4 p-5">
+            <label htmlFor="jwt-key" className="font-display text-[1.0625rem] font-bold">Check the signature</label>
+            <p className="mt-1 text-[0.9375rem] leading-6 text-muted">{isShared ? `This token uses ${alg}, so you need the shared secret.` : `This token uses ${alg}, so you need the public key, in PEM or JWK form.`} It stays in this tab.</p>
+            <textarea id="jwt-key" value={key} onChange={(event) => setKey(event.target.value)} rows={isShared ? 1 : 5} spellCheck={false} autoCapitalize="off" className="textarea-field mt-3 !min-h-12 font-mono text-sm" placeholder={isShared ? 'The secret' : '-----BEGIN PUBLIC KEY-----'} />
+            <p className="mt-2 min-h-6 text-[0.9375rem] font-bold" aria-live="polite">
+                {result?.ok && <span className="wup-mark">The signature is right. Nobody changed this token.</span>}
+                {result?.ok === false && <span className="text-[#7a1f16]">{isShared ? 'The signature doesn\'t fit. Either the secret is wrong or the token was changed.' : 'The signature doesn\'t fit. Either the key is wrong or the token was changed.'}</span>}
+                {result?.problem && <span className="font-normal text-[#7a1f16]">{result.problem}</span>}
+            </p>
         </div>
     );
 }
