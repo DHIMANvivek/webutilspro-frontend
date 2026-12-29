@@ -17,7 +17,7 @@ export const QR_FIELDS: Record<QrKind, QrField[]> = {
     wifi: [
         { id: 'ssid', label: 'Network name', placeholder: 'Cafe Guest' },
         { id: 'password', label: 'Password' },
-        { id: 'security', label: 'Security', options: [['WPA', 'WPA, WPA2 or WPA3'], ['WEP', 'WEP (very old)'], ['nopass', 'No password']] },
+        { id: 'security', label: 'Security', options: [['WPA', 'WPA/WPA2/WPA3'], ['WEP', 'WEP (very old)'], ['nopass', 'No password']] },
         { id: 'hidden', label: 'Hidden network', options: [['', 'No'], ['true', 'Yes, the name isn\'t shown']] },
     ],
     contact: [

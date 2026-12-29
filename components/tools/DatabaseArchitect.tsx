@@ -82,7 +82,7 @@ export default function DatabaseArchitect() {
                                     <li key={title} className="border-l-4 border-rule pl-3.5">
                                         <h3 className="break-words font-bold leading-snug">{title}</h3>
                                         <p className="mt-1 text-[0.9375rem] leading-6 text-muted">{text}</p>
-                                        {fix && <div className="mt-1.5 flex items-start gap-1 rounded-md bg-canvas pl-3"><code className="min-w-0 flex-1 break-words py-3 text-sm leading-5">{fix}</code><CopyButton text={fix} label="" className="btn-small" /></div>}
+                                        {fix && <div className="mt-1.5 flex items-start gap-1 rounded-md bg-canvas pl-3"><code className="min-w-0 flex-1 break-words py-3 text-sm leading-5">{fix}</code><CopyButton text={fix} /></div>}
                                     </li>
                                 ))}
                             </ul>

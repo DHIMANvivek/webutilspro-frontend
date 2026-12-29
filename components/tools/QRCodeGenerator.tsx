@@ -18,7 +18,7 @@ const CAPACITY: Record<Level, number> = { L: 2953, M: 2331, Q: 1663, H: 1273 };
 const SPOT: Record<Level, number> = { L: 2, M: 6, Q: 12, H: 18 };
 /** A logo uses up most of the reserve. */
 const SPOT_WITH_LOGO = 5;
-const LEVELS: [Level, string][] = [['L', `Low: one spot of up to ${SPOT.L}%`], ['M', `Normal: a spot of up to ${SPOT.M}%`], ['Q', `High: up to ${SPOT.Q}%, for outdoor use`], ['H', `Highest: up to ${SPOT.H}%, needed with a logo`]];
+const LEVELS: [Level, string][] = [['L', `Low: up to ${SPOT.L}%`], ['M', `Normal: up to ${SPOT.M}%`], ['Q', `High: ${SPOT.Q}%, outdoors`], ['H', `Highest: ${SPOT.H}%, logos`]];
 
 export default function QRCodeGenerator() {
     const [kind, setKind] = useState<QrKind>('link');
@@ -89,12 +89,12 @@ export default function QRCodeGenerator() {
             <div className="mb-4"><Choice label="What the code holds" options={QR_KINDS} value={kind} onChange={setKind} /></div>
             <div className="wup-bench md:!grid-cols-[1fr_22rem] lg:!grid-cols-[1fr_26rem]">
                 <div className="p-5 md:p-6">
-                    <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
                         {QR_FIELDS[kind].map((field, index) => {
                             const props = { id: `qr-${kind}-${field.id}`, value: values[field.id] ?? '', placeholder: field.placeholder, onChange: (event: { target: { value: string } }) => setValues({ ...values, [field.id]: event.target.value }) };
                             const wide = field.long || QR_FIELDS[kind].length === 1;
                             return (
-                                <div key={props.id} className={wide ? 'sm:col-span-2' : ''}>
+                                <div key={props.id} className={wide ? 'sm:col-span-2 md:col-span-1 lg:col-span-2' : ''}>
                                     <label htmlFor={props.id} className="field-label">{field.label}</label>
                                     {field.options ? <select {...props} className="input-field h-12 py-0">{field.options.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
                                         : field.long ? <textarea {...props} rows={3} data-paste={index === 0 ? '' : undefined} className="textarea-field" />
@@ -103,7 +103,7 @@ export default function QRCodeGenerator() {
                             );
                         })}
                     </div>
-                    <div className="mt-6 grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
+                    <div className="mt-6 grid gap-4 border-t border-line pt-5 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
                         <ColorField label="Code" value={ink} onChange={setInk} />
                         <ColorField label="Background" value={paper} onChange={setPaper} />
                         <SelectField label="Still works when damaged" onSheet value={used} onChange={(value) => setLevel(value as Level)} options={logo ? LEVELS.slice(3) : LEVELS} />

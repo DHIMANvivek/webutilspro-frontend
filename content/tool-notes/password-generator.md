@@ -5,7 +5,7 @@ privacy: Passwords are made on your device and never sent. If you use the leak c
 
 ## Longer beats more complicated
 
-This is how long it takes to try all combinations at 100 billion a second. That's roughly what an attacker with good hardware can do after stealing a badly protected list:
+This is how long it takes on average to guess one at 100 billion tries a second. That's roughly what an attacker with good hardware can do after stealing a badly protected list:
 
 | Password | Time |
 |---|---|

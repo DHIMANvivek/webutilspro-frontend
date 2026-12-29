@@ -3,6 +3,7 @@ import Link from 'next/link';
 import SteamPricingClient from '@/components/tools/SteamPricing/SteamPricingClient';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import RelatedTools from '@/components/RelatedTools';
+import ToolVideo from '@/components/ToolVideo';
 import { getGamePrices, getRegionIndex, POPULAR_GAMES, REGIONS, REGION_BY_CODE, type RegionIndexRow } from '@/lib/steam';
 import { generateBreadcrumb, generateToolSchema, SITE_URL } from '@/lib/seo';
 
@@ -185,6 +186,7 @@ export default async function SteamPricingPage() {
                         <li>Read the map: yellow countries are cheaper than yours, red ones cost more, and grey ones are about the same.</li>
                         <li>Use the list to see every country from cheapest to most expensive, with the price in its own currency. The search box above the list also finds countries that share a price group.</li>
                     </ol>
+                    <ToolVideo id="steam-region-pricing" heading={false} />
 
                     <h2>Frequently asked questions</h2>
                     {FAQS.map(([question, answer]) => (

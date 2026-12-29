@@ -352,7 +352,7 @@ export function findProblems(plan: Plan): Finding[] {
         const early = actual < guess && above.some(({ kind }) => /Limit|Semi|Anti|Merge|Nested/i.test(kind));
         if (found.some((finding) => finding.node === node)) continue;
         if (factor < 10 || Math.max(actual, guess) * (node.loops ?? 1) < 1000 || early || /CTE Scan|Function Scan/.test(node.kind)) continue;
-        found.push({ node, title: `The planner expected ${count(guess)} rows from ${node.table} and got ${count(actual)}`, text: `It chose this plan with a number that is ${count(factor)} times off. Fresh statistics often fix that.`, sql: mysql ? `ANALYZE TABLE ${node.table};` : `ANALYZE ${plainName(node.table)};`, weight: share(node.total) / 4 });
+        found.push({ node, title: `The planner expected ${count(guess)} ${count(guess) === '1' ? 'row' : 'rows'} from ${node.table} and got ${count(actual)}`, text: `It chose this plan with a number that is ${count(factor)} times off. Fresh statistics often fix that.`, sql: mysql ? `ANALYZE TABLE ${node.table};` : `ANALYZE ${plainName(node.table)};`, weight: share(node.total) / 4 });
     }
 
     for (const { name, time, calls } of plan.triggers) if (share(time) > 0.2) found.push({ title: `The trigger ${name} takes ${Math.round(share(time) * 100)}% of the time`, text: `It ran ${count(calls)} times.${/constraint/.test(name) ? ' For a foreign key, an index on the column that points to this table usually helps.' : ''}`, weight: share(time) });

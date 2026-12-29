@@ -30,7 +30,7 @@ export default function PasswordGenerator() {
                     <p className="my-4 min-h-[4rem] break-all font-mono text-2xl font-bold leading-9">{password || <span className="font-sans text-base font-normal text-[#5b5335]">Tick at least one kind of character.</span>}</p>
                     {password && (
                         <p className="text-[0.9375rem] leading-6 text-[#5b5335]">
-                            Trying every combination at 100 billion a second would take {timeToGuess(guesses, FAST)}.
+                            On average, guessing it at 100 billion tries a second takes {timeToGuess(guesses, FAST)}.
                         </p>
                     )}
                     <div className="mt-auto flex flex-wrap gap-3 pt-5">
@@ -88,7 +88,7 @@ function StrengthCheck() {
                             {leaks === null && <span className="text-muted">Sends the first 5 of 40 hash characters to Have I Been Pwned, never the password.</span>}
                             {leaks === 'failed' && 'The leak list could not be reached. Try again in a moment.'}
                             {leaks === 0 && 'Not in any known leak.'}
-                            {typeof leaks === 'number' && leaks > 0 && <strong className="text-[#7a1f16]">Found {leaks.toLocaleString('en')} times in leaked passwords. Don&apos;t use it anywhere.</strong>}
+                            {typeof leaks === 'number' && leaks > 0 && <strong className="text-[#7a1f16]">Found {leaks === 1 ? 'once' : `${leaks.toLocaleString('en')} times`} in leaked passwords. Don&apos;t use it anywhere.</strong>}
                         </p>
                     </div>
                 </div>

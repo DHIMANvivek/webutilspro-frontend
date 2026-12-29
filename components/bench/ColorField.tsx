@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { parseColor, toHex, type Rgb } from '@/lib/color';
 
-/** A colour well next to a text field. The field takes HEX, RGB, HSL and OKLCH, and only reports colours it understands. */
+/** A colour well next to a text field. The field takes HEX, RGB, HSL, OKLCH and names, and only reports colours it understands. */
 export default function ColorField({ label, value, onChange, className = '', paste = false }: { label: string; value: Rgb; onChange: (value: Rgb) => void; className?: string; paste?: boolean }) {
     const hex = toHex(value);
     const [text, setText] = useState(hex);

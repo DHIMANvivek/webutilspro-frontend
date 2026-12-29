@@ -14,6 +14,8 @@ One colour can be written in several ways. They all mean the same dot on the scr
 | HSL | `hsl(169 75% 24%)` | Turning the colour wheel by hand |
 | OKLCH | `oklch(47.1% 0.083 176.9)` | Making lighter and darker versions that match |
 
+The field above takes all four, and CSS names such as `tomato` or `teal`.
+
 ## Why HSL can fool you
 
 HSL says that pure yellow and pure blue are equally light, 50% each. Look at them on white paper:
