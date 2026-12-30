@@ -82,6 +82,7 @@ export const TOOLS: Tool[] = [
     tool('Images and design', 'tailwind-factory', 'Tailwind Theme Generator', 'Turn one brand colour into a full Tailwind theme.', 'one colour', '11 shades, 50 to 950', 'tailwind colors palette config design system css shades factory'),
     tool('Images and design', 'sketch-board', 'Sketch Board', 'Draw together on a shared whiteboard.', 'a link you send to a friend', 'one board, live for both', 'sketch draw whiteboard collaborate diagram canvas'),
 
+    tool('Everyday', 'realpaste', 'RealPaste', 'Copy a real thing with your phone and paste it on your computer.', 'a coffee cup on your desk', 'the cup without its background, ready to paste', 'realpaste copy paste phone computer camera scan object cut out remove background text ocr send share files transfer photo iphone android windows mac face to face'),
     tool('Everyday', 'steam-region-pricing', 'Steam Prices by Country', 'Compare the price of any Steam game in 41 regional stores.', 'ELDEN RING', 'the cheapest country, and the dearest', 'steam games price region country cheap argentina turkey compare'),
     tool('Everyday', 'timestamp-converter', 'Timestamp Converter', 'Turn Unix time into a date, and a date into Unix time.', '1798761600', '1 Jan 2027, 00:00 UTC', 'time unix date convert epoch timestamp'),
     tool('Everyday', 'qr-code-generator', 'QR Code Generator', 'Make a QR code for a link, text or Wi-Fi.', 'https://your-site.com', 'a code to print or download', 'qr code link generate scan wifi builder'),

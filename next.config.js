@@ -14,6 +14,8 @@ const nextConfig = {
         return [
             { source: '/blog', destination: '/guides', permanent: true },
             { source: '/tools', destination: '/', permanent: true },
+            // Short enough to type on a phone.
+            { source: '/realpaste', destination: '/tools/realpaste', permanent: false },
             { source: '/tools/cloud-lab', destination: '/', permanent: true },
             { source: '/tools/push-notifications', destination: '/', permanent: true },
             { source: '/tools/push-notifications/:path*', destination: '/', permanent: true },
@@ -26,9 +28,10 @@ const nextConfig = {
                 headers: [
                     { key: 'X-Content-Type-Options', value: 'nosniff' },
                     { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-                    { key: 'Permissions-Policy', value: 'camera=(), geolocation=(), payment=(), usb=()' },
+                    { key: 'Permissions-Policy', value: 'camera=(self), geolocation=(), payment=(), usb=()' },
                 ],
             },
+            { source: '/realpaste/u2netp-half.onnx', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }] },
             { source: '/videos/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }] },
         ];
     },
