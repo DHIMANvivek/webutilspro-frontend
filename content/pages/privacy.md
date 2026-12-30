@@ -1,7 +1,7 @@
 title: Privacy Policy
 description: What WebUtilsPro does with your data: which tools send something to a server, what is stored and for how long, and how statistics and ads work here.
 lead: Most tools here work on your own device, so there is little to say about your data. We say it anyway, tool by tool.
-changed: 2026-12-29
+changed: 2026-12-30
 
 ---
 
@@ -22,6 +22,7 @@ WebUtilsPro is run by Vivek Dhiman. Write to [googlydhiman.4236@gmail.com](mailt
 |---|---|---|
 | [Webhook Inspector](/tools/webhook-inspector) and [OTLP Endpoint Inspector](/tools/otlp-endpoint-inspector) | Everything that is sent to your temporary address, with its headers and the sender's IP address | Up to 3 days, or until you press *Delete all*. The address itself works for 7 days |
 | [Sketch Board](/tools/sketch-board) | What you draw, passed on to the people who have your link | Not at all. A copy stays in your browser |
+| [RealPaste](/tools/realpaste) | The messages with which your two devices find each other. If your network blocks the direct way, also what you send. Both are locked with a key that our server doesn't have | Not at all |
 | [MCP Tool Tester](/tools/mcp-tester) | The address of the server, your messages and your token, passed on to that server | Not at all |
 | [HTTP Headers Analyzer](/tools/http-headers-analyzer) and [robots.txt Tester](/tools/robots-txt-tester) | The address you enter, so that our server can open it | Not at all |
 | [Cyber Trace](/tools/cyber-trace) | The website you enter. To compare distances, we read the rough place that belongs to your IP address | Not at all |
@@ -37,6 +38,7 @@ Here your browser talks to somebody else directly, and their privacy rules apply
 - **Password Generator** can ask Have I Been Pwned whether a password has leaked. Only the first 5 of 40 characters of a scrambled form are sent.
 - **README Generator** loads its badges from shields.io and its statistics cards from two similar services.
 - **PDF Text Extractor** and **Transcript Generator** load their helper files from jsDelivr and Hugging Face. Your file isn't sent. The live mode for speech is different: there, your browser sends the sound to its maker, for example Google or Apple.
+- **RealPaste** loads its helper files from jsDelivr, and asks a server of Cloudflare for your address on the internet, so that your two devices find each other. What you send isn't part of that.
 - **The Steam page** loads the pictures of the games from Steam.
 - **Ask Claude** and **Ask ChatGPT** open those websites with your question, but only when you press them.
 
