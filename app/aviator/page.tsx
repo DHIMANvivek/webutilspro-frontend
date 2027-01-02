@@ -34,6 +34,12 @@ const STEPS = [
     ['Try something harmless', 'Type “label Hello”. A label appears on your screen, without any AI. Then open an empty document and try “type Hello”.'],
 ];
 
+/** What you can say when something on the screen moves, and what Aviator does then. */
+const MOVING = [
+    ['“Click every mole that pops up.”', 'The AI says where to look, and Aviator clicks whatever appears there, in about a tenth of a second. It stops after 20 seconds at most.'],
+    ['“Press Skip when it appears.”', 'Aviator watches the screen on your computer, and the AI looks again as soon as something changes.'],
+];
+
 export default async function AviatorPage() {
     const release = await getRelease();
     const breadcrumb = generateBreadcrumb([{ name: 'Home', url: SITE_URL }, { name: 'Aviator', url: `${SITE_URL}/aviator` }]);
@@ -82,6 +88,23 @@ export default async function AviatorPage() {
                     <summary className="cursor-pointer font-bold text-accent-strong">Read what is said</summary>
                     <div className="mt-3 space-y-3 leading-7">{AVIATOR_FILM.transcript.map((text) => <p key={text}>{text}</p>)}</div>
                 </details>
+            </section>
+
+            <section id="video" className="container-custom scroll-mt-20 pt-12 md:pt-16">
+                <h2 className="wup-heading">New: it keeps up with things that move</h2>
+                <p className="mt-3 max-w-3xl text-lg leading-8 text-muted">An AI needs a few seconds for each look at your screen. Since version 0.8.4, Aviator can react by itself in between.</p>
+                <dl className="wup-panel mt-6 divide-y divide-line overflow-hidden">
+                    {MOVING.map(([say, result]) => (
+                        <div key={say} className="grid md:grid-cols-2">
+                            <dt className="px-5 pb-3 pt-5 font-display text-xl font-bold leading-snug md:p-6">{say}</dt>
+                            <dd className="bg-rule-soft px-5 py-4 leading-7 md:p-6">{result}</dd>
+                        </div>
+                    ))}
+                </dl>
+                <p className="mt-5 max-w-4xl leading-7">
+                    <strong>Photo or video?</strong> Aviator normally shows your AI single pictures. To let ChatGPT, Claude or OpenRouter see movement too, open Settings, then Preferences, and set <em>What the AI sees</em> to
+                    {' '}<em>Photo and video</em>. The AI then also gets small pictures of the last few seconds, which uses up more of your plan. Gemini Live always gets about one picture a second. Quick reactions and <em>Photo and video</em> don’t work on Hyprland yet.
+                </p>
             </section>
 
             <section id="download" className="container-custom scroll-mt-20 py-12 md:py-16">
