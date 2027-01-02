@@ -1,5 +1,5 @@
-import Link from 'next/link';
-import { ArrowRight, Download as DownloadIcon, Github, Play } from 'lucide-react';
+import { Download as DownloadIcon, Github } from 'lucide-react';
+import AviatorActions, { type SystemDownload } from '@/components/AviatorActions';
 import FilmPlayer from '@/components/FilmPlayer';
 import PageHero from '@/components/PageHero';
 import { AVIATOR_FILM } from '@/content/aviator-film';
@@ -16,6 +16,8 @@ export const metadata = seo({ title: 'Aviator: control your computer by voice, w
 
 const link = 'font-bold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent-strong';
 
+const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
 const CONNECTIONS = [
     ['Gemini Live', 'A key from Google AI Studio', 'Included'],
     ['ChatGPT plan', 'The Codex app for the terminal, signed in with ChatGPT', 'With models marked Voice'],
@@ -26,7 +28,7 @@ const CONNECTIONS = [
 ];
 
 const STEPS = [
-    ['Install it', 'Your system stops the first start, because Aviator has no paid certificate. On a Mac, open System Settings, then Privacy & Security, and press Open Anyway. On Windows, press More info, then Run anyway. On Linux, make the AppImage executable.'],
+    ['Install it', 'On a Mac, drag Aviator into Applications. Your system stops the first start, because Aviator has no paid certificate. The download boxes above say what to press.'],
     ['Choose your AI', 'Open Settings, then Connection, and pick one from the list below. You can change it at any time.'],
     ['Allow access', 'On a Mac, Aviator needs Accessibility to click and type, Screen Recording to see, and the microphone if you want to speak. Windows only has a switch for the microphone.'],
     ['Try something harmless', 'Type “label Hello”. A label appears on your screen, without any AI. Then open an empty document and try “type Hello”.'],
@@ -42,6 +44,12 @@ export default async function AviatorPage() {
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     };
 
+    const systems = {
+        mac: { name: 'Mac', needs: 'macOS 13 or later and Apple silicon', file: release?.mac },
+        windows: { name: 'Windows', needs: 'Windows 10 or 11, 64-bit', file: release?.windows },
+        linux: { name: 'Linux', needs: 'Hyprland or X11, on 64-bit Intel or AMD', file: release?.appImage },
+    };
+
     const film = {
         '@context': 'https://schema.org', '@type': 'VideoObject', name: `Aviator: ${AVIATOR_FILM.title}`, description: AVIATOR_FILM.description, url: `${SITE_URL}/aviator#film`,
         thumbnailUrl: `${SITE_URL}/videos/aviator.webp`, contentUrl: `${SITE_URL}/videos/aviator.mp4`, uploadDate: `${AVIATOR_FILM.date}T12:00:00+00:00`, duration: `PT${AVIATOR_FILM.seconds}S`,
@@ -54,19 +62,17 @@ export default async function AviatorPage() {
                 title="Aviator: control your computer by voice, with your own AI"
                 lead="Say or type what you want, and Aviator clicks, types and scrolls for you. It’s free and open source, and you decide which AI does the work."
                 crumbs={[{ name: 'Aviator', href: '/aviator' }]}
+                aside={
+                    <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-1">
+                        <Bar label="Type it" src="/aviator/command.webp" height={160} alt="The Aviator bar with the typed question: When’s my design review?" />
+                        <Bar label="Or say it" src="/aviator/listening.webp" height={256} alt="The same bar while it listens, with the answer: Thursday at 2 pm." />
+                    </div>
+                }
             >
-                <p className="mt-7 flex flex-wrap gap-3">
-                    <a href="#download" className="btn-rule"><DownloadIcon className="h-4 w-4" aria-hidden="true" /> Download</a>
-                    <a href="#film" className="btn-secondary"><Play className="h-4 w-4" aria-hidden="true" /> Watch the film</a>
-                    <Link href={GUIDE} className="btn-secondary">How to use it, and how it compares <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-                </p>
-                <div className="mt-9 flex flex-wrap items-start gap-5">
-                    <img src="/aviator/command.webp" width={800} height={160} alt="The Aviator bar with the typed question: When’s my design review?" className="h-auto w-full max-w-[26rem]" />
-                    <img src="/aviator/listening.webp" width={800} height={256} alt="The same bar while it listens, with the answer: Thursday at 2 pm." className="h-auto w-full max-w-[26rem]" />
-                </div>
+                <AviatorActions version={release?.version} systems={systems} guide={GUIDE} length={clock(AVIATOR_FILM.seconds)} />
             </PageHero>
 
-            <section id="film" className="container-custom scroll-mt-20 pt-12 md:pt-16">
+            <section id="film" className="container-custom scroll-mt-20 pt-10 md:pt-12">
                 <h2 className="wup-heading">See it work, then set it up</h2>
                 <div className="mt-6"><FilmPlayer id="aviator" title={AVIATOR_FILM.title} chapters={AVIATOR_FILM.chapters} sound /></div>
                 <p className="mt-4 max-w-4xl text-[0.9375rem] leading-6 text-muted">
@@ -86,13 +92,13 @@ export default async function AviatorPage() {
                     </p>
                 )}
                 <ul className="mt-6 grid gap-5 md:grid-cols-3">
-                    <System name="Mac" needs="macOS 13 or later, Apple silicon" file={release?.mac} label="Download for Mac">
+                    <System {...systems.mac} label="Download for Mac" start={<>Your Mac stops it. Open <em>System Settings</em>, then <em>Privacy &amp; Security</em>, scroll down, and press <em>Open Anyway</em>.</>}>
                         On an Intel Mac, <a href={`${AVIATOR_REPO}/blob/main/docs/mac.md`} className={link}>run it from source</a>.
                     </System>
-                    <System name="Windows" needs="Windows 10 or 11, 64-bit" file={release?.windows} label="Download for Windows">
+                    <System {...systems.windows} label="Download for Windows" start={<>Windows stops it. Press <em>More info</em>, then <em>Run anyway</em>.</>}>
                         New, and so far checked by automatic tests only. Read the <a href={`${AVIATOR_REPO}/blob/main/docs/windows.md`} className={link}>Windows guide</a> first. Aviator can’t start where Smart App Control is on.
                     </System>
-                    <System name="Linux" needs="64-bit Intel or AMD, with Hyprland or X11" file={release?.appImage} label="Download the AppImage">
+                    <System {...systems.linux} label="Download the AppImage" start={<>Make the file executable in its properties, or with <code>chmod +x</code>.</>}>
                         {release?.archive && <><a href={release.archive.url} className={link}>Or take the archive (.tar.gz)</a>. </>}
                         Install the <a href={`${AVIATOR_REPO}/blob/main/docs/linux.md`} className={link}>desktop tools</a> first. Other Wayland desktops don’t work yet.
                     </System>
@@ -180,12 +186,23 @@ export default async function AviatorPage() {
     );
 }
 
-function System({ name, needs, file, label, children }: { name: string; needs: string; file?: Download; label?: string; children: React.ReactNode }) {
+/** One way to ask, with a picture of the bar. */
+function Bar({ label, src, height, alt }: { label: string; src: string; height: number; alt: string }) {
+    return (
+        <figure>
+            <figcaption className="pl-2 font-display text-lg font-bold leading-tight">{label}</figcaption>
+            <img src={src} width={800} height={height} alt={alt} className="mt-1 h-auto w-full max-w-[26rem]" />
+        </figure>
+    );
+}
+
+function System({ name, needs, file, label, start, children }: SystemDownload & { label: string; start: React.ReactNode; children: React.ReactNode }) {
     return (
         <li className="wup-panel flex flex-col p-5 md:p-6">
             <h3 className="font-display text-2xl font-extrabold">{name}</h3>
             <p className="mt-1 text-muted">{needs}</p>
             {file && <a href={file.url} className="btn-primary mt-5"><DownloadIcon className="h-4 w-4" aria-hidden="true" /> {label}{file.megabytes && ` (${file.megabytes} MB)`}</a>}
+            <p className="mt-4 rounded-md bg-rule-soft px-3.5 py-3 text-[0.9375rem] leading-6"><strong>The first start:</strong> {start}</p>
             <p className="mt-4 text-[0.9375rem] leading-6">{children}</p>
         </li>
     );

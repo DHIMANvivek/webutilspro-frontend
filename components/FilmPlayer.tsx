@@ -50,6 +50,7 @@ export default function FilmPlayer({ id, title, sound = false, chapters }: FilmP
                 src={`/videos/${id}.mp4`}
                 poster={`/videos/${id}.webp`}
                 aria-label={sound ? `Film: ${title}` : `Film without sound: ${title}`}
+                onPlay={() => setWaiting(false)}
                 onTimeUpdate={chapters && ((event) => setNow(event.currentTarget.currentTime))}
                 className="block h-auto w-full rounded-lg bg-mat object-cover"
             >
