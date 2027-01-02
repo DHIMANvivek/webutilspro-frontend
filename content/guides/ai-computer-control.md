@@ -116,6 +116,6 @@ Something else? [Tell us on GitHub](https://github.com/DHIMANvivek/opensky-voice
 
 On 2 January 2027 we read the official pages that are linked above and wrote down what they promise. For the start of Gemini's computer use we used a news report. We built Aviator 0.8.0 ourselves, started it on a Mac with Apple silicon, and checked in its code what it does and doesn't ask for.
 
-**What this can't tell you.** We didn't run the four side by side, so we can't say which is fastest or makes the fewest mistakes. We built the new Linux and Windows versions, but didn't try them on such a computer ourselves. The key to talk on Windows was tested with a simulated keyboard. And these products change every few weeks: if something here is out of date, [write to us](/contact).
+**What this can't tell you.** We didn't run the four side by side, so we can't say which is fastest or makes the fewest mistakes. We didn't try the Windows and Linux versions by hand. A computer with Windows Server at GitHub installs the Windows version, starts it, opens it with its key and removes it again. The Linux version was only built, not started. And these products change every few weeks: if something here is out of date, [write to us](/contact).
 
 Aviator is based on [Opensky](https://github.com/saadkamal/opensky) by Saad Kamal and contributors. The names of the other products belong to their owners, and we aren't connected with them.

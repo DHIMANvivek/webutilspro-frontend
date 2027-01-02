@@ -48,7 +48,7 @@ export default async function AviatorPage() {
                 crumbs={[{ name: 'Aviator', href: '/aviator' }]}
             >
                 <p className="mt-7 flex flex-wrap gap-3">
-                    <a href="#download" className="btn-rule"><DownloadIcon className="h-4 w-4" aria-hidden="true" /> {release ? 'Download' : 'Get Aviator'}</a>
+                    <a href="#download" className="btn-rule"><DownloadIcon className="h-4 w-4" aria-hidden="true" /> Download</a>
                     <Link href={GUIDE} className="btn-secondary">How to use it, and how it compares <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
                 </p>
                 <div className="mt-9 flex flex-wrap items-start gap-5">
@@ -58,10 +58,10 @@ export default async function AviatorPage() {
             </PageHero>
 
             <section id="download" className="container-custom scroll-mt-20 py-12 md:py-16">
-                <h2 className="wup-heading">{release ? `Download Aviator ${release.version}` : 'Get Aviator'}</h2>
+                <h2 className="wup-heading">Download Aviator{release && ` ${release.version}`}</h2>
                 {!release && (
                     <p className="mt-4 max-w-3xl text-lg leading-8 text-muted">
-                        The ready-made downloads aren’t published yet. Until then, you can run Aviator from its source code with Git and <a href="https://nodejs.org" className={link}>Node.js 24</a>.
+                        GitHub, where the files are, isn’t answering us right now. You find them all on the <a href={`${AVIATOR_REPO}/releases/latest`} className={link}>release page</a>.
                     </p>
                 )}
                 <ul className="mt-6 grid gap-5 md:grid-cols-3">
@@ -76,7 +76,6 @@ export default async function AviatorPage() {
                         Install the <a href={`${AVIATOR_REPO}/blob/main/docs/linux.md`} className={link}>desktop tools</a> first. Other Wayland desktops don’t work yet.
                     </System>
                 </ul>
-                {!release && <pre className="wup-code mt-6" tabIndex={0}><code>{`git clone ${AVIATOR_REPO}.git\ncd opensky-voice\nnpm ci\nnpm start`}</code></pre>}
                 <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem]">
                     <a href={AVIATOR_REPO} className={`${link} inline-flex items-center gap-1.5`}><Github className="h-4 w-4" aria-hidden="true" /> Source code</a>
                     {release && <a href={release.page} className={link}>What’s new</a>}
@@ -165,7 +164,7 @@ function System({ name, needs, file, label, children }: { name: string; needs: s
         <li className="wup-panel flex flex-col p-5 md:p-6">
             <h3 className="font-display text-2xl font-extrabold">{name}</h3>
             <p className="mt-1 text-muted">{needs}</p>
-            {file && <a href={file.url} className="btn-primary mt-5"><DownloadIcon className="h-4 w-4" aria-hidden="true" /> {label} ({file.megabytes} MB)</a>}
+            {file && <a href={file.url} className="btn-primary mt-5"><DownloadIcon className="h-4 w-4" aria-hidden="true" /> {label}{file.megabytes && ` (${file.megabytes} MB)`}</a>}
             <p className="mt-4 text-[0.9375rem] leading-6">{children}</p>
         </li>
     );
