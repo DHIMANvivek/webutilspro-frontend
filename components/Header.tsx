@@ -106,6 +106,7 @@ export default function Header() {
                             {link.name}
                         </Link>
                     ))}
+                    <Link href="/#open-source" className={`${linkClass} hidden lg:block`}>Add a tool</Link>
                 </div>
 
                 <button
@@ -149,7 +150,7 @@ export default function Header() {
                         </div>
                     ))}
                     <ul className="mt-4 border-t border-line pt-3">
-                        {[{ name: `All ${TOOLS.length} tools`, href: '/#tools' }, ...PAGE_LINKS, { name: 'Contact', href: '/contact' }].map((link) => (
+                        {[{ name: `All ${TOOLS.length} tools`, href: '/#tools' }, ...PAGE_LINKS, { name: 'Add a tool', href: '/#open-source' }, { name: 'Contact', href: '/contact' }].map((link) => (
                             <li key={link.href}>
                                 <Link href={link.href} onClick={() => setMenuOpen(false)} className="block py-2.5 text-base font-medium text-ink">{link.name}</Link>
                             </li>

@@ -1,7 +1,7 @@
 title: About this site and Vivek Dhiman
 description: WebUtilsPro is a free collection of {tools} tools and a set of tested guides, made by software developer Vivek Dhiman. How we work, and who pays for it.
 lead: A workbench on the web: {tools} free tools for the small jobs that get in the way of the real ones.
-changed: 2026-12-29
+changed: 2027-01-02
 
 ---
 
@@ -34,4 +34,4 @@ The tools are free. Ads are meant to pay for the server and the domain name. The
 
 ## Tell us what is wrong
 
-A tool that fails on your file is the most useful message we can get. [Write to us](/contact), or [report it on GitHub](https://github.com/DHIMANvivek/webutilspro-issues/issues). The [code of this website](https://github.com/DHIMANvivek/webutilspro-frontend) is public too. If a text is wrong, we correct it and change its date.
+A tool that fails on your file is the most useful message we can get. [Write to us](/contact), or [report it on GitHub](https://github.com/DHIMANvivek/webutilspro-issues/issues). The [code of this website](https://github.com/DHIMANvivek/webutilspro-frontend) is open source, and [anyone can add a tool](/#open-source). If a text is wrong, we correct it and change its date.

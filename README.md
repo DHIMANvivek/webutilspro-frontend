@@ -2,6 +2,8 @@
 
 The website behind [www.webutilspro.com](https://www.webutilspro.com): free tools for the small jobs of developers, and guides with our own measurements. Most tools work in the browser and send nothing to a server.
 
+**It is open source, and anyone can add a tool.** [Here is how](CONTRIBUTING.md). Each one helps the next person with the same problem.
+
 It is built with Next.js 14 (App Router), TypeScript and Tailwind CSS. The live tools (Webhook Inspector, OTLP Inspector, Sketch Board, MCP Tester) and the contact form use a separate [backend](https://github.com/DHIMANvivek/webutilspro-backend).
 
 ## Run it
@@ -42,10 +44,7 @@ Every text is a Markdown file. You can edit it right on GitHub. The lines at the
 
 ## Add a tool
 
-1. Add it to `lib/tools.ts` with an example of what goes in and what comes out.
-2. Write its logic in `lib/` and its component in `components/tools/`.
-3. Create `app/tools/<id>/page.tsx`. Any existing page shows the pattern.
-4. Write `content/tool-notes/<id>.md`. The build stops if it is missing, or if the line about privacy is.
+Anyone can. [CONTRIBUTING.md](CONTRIBUTING.md) shows the four pieces that a tool needs, with an example to copy.
 
 ## Add a guide
 
@@ -55,7 +54,7 @@ The rule for guides: every number comes from a test of our own or from a linked 
 
 ## License
 
-The code is available under the MIT License. The texts and measurements are covered by the [terms of the website](https://www.webutilspro.com/terms).
+The code is available under the [MIT License](LICENSE). The texts, the measurements, the name and the logo are covered by the [terms of the website](https://www.webutilspro.com/terms).
 
 ## Something is broken?
 

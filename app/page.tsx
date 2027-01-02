@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import OpenSource from '@/components/home/OpenSource';
 import PasteBench from '@/components/home/PasteBench';
 import ToolIndex from '@/components/home/ToolIndex';
 import { GUIDES } from '@/content/guides';
@@ -35,6 +36,7 @@ export default async function HomePage() {
             </section>
 
             <ToolIndex />
+            <OpenSource />
             <SteamFeature />
 
             <section className="container-custom py-12 md:py-16">
