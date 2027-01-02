@@ -30,6 +30,8 @@ The [code of the website](https://github.com/DHIMANvivek/webutilspro-frontend) i
 
 ## Aviator
 
+The [Sketch Board](/tools/sketch-board) is built with [Excalidraw](https://github.com/excalidraw/excalidraw) by Excalidraw and contributors, under the [MIT license](https://github.com/excalidraw/excalidraw/blob/master/LICENSE).
+
 Our app [Aviator](/aviator) is based on Opensky by Saad Kamal and contributors. It comes under the [MIT license](https://github.com/DHIMANvivek/opensky-voice/blob/main/LICENSE), which also excludes any warranty. For the AI that you connect to it, the terms of that company apply. Please check that they allow this use.
 
 ## What we can't promise

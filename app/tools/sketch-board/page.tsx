@@ -6,7 +6,7 @@ const SketchBoard = dynamic(() => import('@/components/tools/SketchBoard'), { ss
 
 export const metadata = genMeta({
     title: 'Free Online Collaborative Sketch Board | Real-time Whiteboard',
-    description: 'Draw on a shared whiteboard with other people in real time. Send them the link. No login.',
+    description: 'Draw sketches, diagrams and flowcharts on a shared whiteboard with other people in real time. Send them the link. No login.',
     canonical: '/tools/sketch-board',
 });
 

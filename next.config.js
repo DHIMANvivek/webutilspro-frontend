@@ -32,6 +32,7 @@ const nextConfig = {
                 ],
             },
             { source: '/realpaste/u2netp-half.onnx', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }] },
+            { source: '/excalidraw/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }] },
             { source: '/videos/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }] },
         ];
     },

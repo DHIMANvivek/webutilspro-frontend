@@ -36,6 +36,7 @@ Here your browser talks to somebody else directly, and their privacy rules apply
 - **Git Insights** asks GitHub or GitLab for the project you enter.
 - **WooCommerce** talks to your own shop, and **API Playground** to the address you type in.
 - **Password Generator** can ask Have I Been Pwned whether a password has leaked. Only the first 5 of 40 characters of a scrambled form are sent.
+- **Sketch Board** opens Excalidraw's collection of shapes when you press *Browse libraries*. If somebody puts a video or another website on the board, it loads from there.
 - **README Generator** loads its badges from shields.io and its statistics cards from two similar services.
 - **PDF Text Extractor** and **Transcript Generator** load their helper files from jsDelivr and Hugging Face. Your file isn't sent. The live mode for speech is different: there, your browser sends the sound to its maker, for example Google or Apple.
 - **RealPaste** loads its helper files from jsDelivr, and asks a server of Cloudflare for your address on the internet, so that your two devices find each other. What you send isn't part of that.
