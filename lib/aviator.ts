@@ -8,15 +8,15 @@ export interface Release { version: string; page: string; mac?: Download; window
 
 interface Asset { name: string; size: number; state: string; browser_download_url: string }
 
-const ask = (url: string, headers?: HeadersInit) => fetch(url, { headers, next: { revalidate: 3600 }, signal: AbortSignal.timeout(8000) });
+const ask = (url: string, headers?: HeadersInit) => fetch(url, { headers, next: { revalidate: 300 }, signal: AbortSignal.timeout(8000) });
 
-/** The newest published release, or null if GitHub doesn't answer. Asked again once an hour. */
+/** The newest published release, or null if GitHub doesn't answer. Asked again after five minutes, so that a new version soon shows up. */
 export async function getRelease(): Promise<Release | null> {
     return await fromApi().catch(() => null) ?? await fromUpdateFile().catch(() => null);
 }
 
 async function fromApi(): Promise<Release | null> {
-    const response = await ask(LATEST, { Accept: 'application/vnd.github+json' });
+    const response = await ask(LATEST, { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' });
     if (!response.ok) return null;
     const { tag_name, html_url, assets } = await response.json() as { tag_name: string; html_url: string; assets: Asset[] };
     const ready = assets.filter(({ state, browser_download_url }) => state === 'uploaded' && browser_download_url.startsWith(`${AVIATOR_REPO}/releases/download/`));

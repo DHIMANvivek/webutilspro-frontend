@@ -6,8 +6,8 @@ import { AVIATOR_FILM } from '@/content/aviator-film';
 import { AVIATOR_REPO, getRelease, type Download } from '@/lib/aviator';
 import { generateBreadcrumb, generateMetadata as seo, SITE_URL } from '@/lib/seo';
 
-// Look for a new release once an hour.
-export const revalidate = 3600;
+// Look for a new release every five minutes.
+export const revalidate = 300;
 
 const GUIDE = '/guides/ai-computer-control';
 const DESCRIPTION = 'Aviator is a free, open-source app for Mac, Windows and Linux. Say or type what you want, and it clicks and types for you, with the AI subscription, API key or local model you choose.';
