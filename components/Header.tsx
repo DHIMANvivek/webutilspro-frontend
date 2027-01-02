@@ -26,7 +26,12 @@ export default function Header() {
     const [menuOpen, setMenuOpen] = useState(false);
     const [toolsOpen, setToolsOpen] = useState(false);
     const toolsRef = useRef<HTMLDivElement>(null);
+    const [shortcut, setShortcut] = useState('Ctrl K');
     const pathname = usePathname();
+
+    useEffect(() => {
+        if (/Mac|iPhone|iPad/.test(navigator.platform)) setShortcut('⌘ K');
+    }, []);
 
     useEffect(() => {
         setMenuOpen(false);
@@ -116,7 +121,7 @@ export default function Header() {
                 >
                     <Search className="h-4 w-4" />
                     Search tools
-                    <kbd className="ml-auto hidden text-xs lg:inline">Ctrl K</kbd>
+                    <kbd className="ml-auto hidden text-xs lg:inline">{shortcut}</kbd>
                 </button>
 
                 <div className="ml-auto flex items-center md:hidden">

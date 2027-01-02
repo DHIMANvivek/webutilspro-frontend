@@ -6,7 +6,7 @@ import ToolIndex from '@/components/home/ToolIndex';
 import { GUIDES } from '@/content/guides';
 import { TOOL_NOTES } from '@/content/tool-notes';
 import { getGamePrices, POPULAR_GAMES, REGION_BY_CODE, REGIONS } from '@/lib/steam';
-import { TOOLS } from '@/lib/tools';
+import { getTool, POPULAR_TOOL_IDS, TOOLS } from '@/lib/tools';
 
 // Refresh the Steam price preview every 3 hours.
 export const revalidate = 10800;
@@ -18,19 +18,28 @@ export default async function HomePage() {
     return (
         <div className="wup-page-shell">
             <section className="wup-mat">
-                <div className="container-custom pb-12 pt-10 md:pb-16 md:pt-16">
-                    <div className="grid items-center gap-x-14 gap-y-8 lg:grid-cols-[1fr_29rem]">
-                        <div>
-                            <h1 className="max-w-[15ch] font-display text-[2.75rem] font-extrabold leading-[1] tracking-[-0.035em] md:text-[4.5rem]">
-                                Free online tools for developers
-                            </h1>
-                            <p className="mt-5 max-w-[40rem] text-lg leading-8 text-mat-text md:text-xl md:leading-9">
-                                Paste something and see what it is. Then open it in the right tool, already filled in.
-                            </p>
-                        </div>
+                <div className="container-custom pb-8 pt-5 md:pb-10 md:pt-12">
+                    <Link href="/aviator" className="mb-5 flex min-h-11 items-center gap-2.5 rounded-md bg-rule-soft py-1.5 pl-2 pr-3.5 font-bold text-ink md:hidden">
+                        <img src="/aviator/icon.webp" width={32} height={32} alt="" className="h-8 w-8 rounded-md" />
+                        Talk to your computer
+                        <ArrowRight className="ml-auto h-4 w-4" aria-hidden="true" />
+                    </Link>
+                    <h1 className="font-display text-[2.5rem] font-extrabold leading-[1.02] tracking-[-0.035em] [text-wrap:balance] md:text-[3.25rem] lg:text-[4rem]">
+                        Free online tools for developers
+                    </h1>
+                    <p className="mt-3 max-w-[56rem] text-lg leading-7 text-mat-text md:mt-4 md:text-xl md:leading-8">
+                        Paste something and see what it is. Then open it in the right tool, already filled in.
+                    </p>
+                    <div className="mt-6 grid gap-5 md:mt-8 xl:grid-cols-[1fr_22rem]">
+                        <PasteBench />
                         <AviatorFeature />
                     </div>
-                    <div className="mt-8 md:mt-10"><PasteBench /></div>
+                    <nav aria-label="Popular tools" className="mt-5 flex flex-wrap items-center gap-x-5 md:mt-6">
+                        <span className="text-mat-text">Popular:</span>
+                        {POPULAR_TOOL_IDS.slice(0, 6).map(getTool).map((tool) => (
+                            <Link key={tool.id} href={tool.href} className="flex min-h-10 items-center font-bold underline decoration-white/40 underline-offset-4 hover:decoration-white">{tool.name}</Link>
+                        ))}
+                    </nav>
                 </div>
                 <div className="wup-ruler" aria-hidden="true" />
             </section>
@@ -79,18 +88,19 @@ export default async function HomePage() {
     );
 }
 
+/** Our own app, next to the paste box. Phones get a single line above the headline instead, because Aviator is for computers. */
 function AviatorFeature() {
     return (
-        <aside aria-labelledby="aviator" className="items-center gap-6 rounded-lg bg-rule-soft p-5 text-ink shadow-sheet md:flex lg:block lg:p-6">
-            <img src="/aviator/answered.webp" width={800} height={390} alt="The Aviator bar. You: When’s my design review? Aviator: Thursday at 2 pm." className="hidden h-auto w-72 shrink-0 md:block lg:-mt-14 lg:w-full" />
-            <div>
-                <h2 id="aviator" className="font-display text-2xl font-extrabold leading-tight tracking-[-0.02em] lg:mt-3">Talk to your computer</h2>
-                <p className="mt-2 leading-7">
-                    Aviator is our free app for Mac, Windows and Linux. Say or type what you want, and it clicks and types for you, with the AI you already have.
+        <aside aria-labelledby="aviator" className="hidden items-center gap-6 rounded-lg bg-gradient-to-br from-[#04170f] via-[#0a3324] to-[#14573c] p-5 shadow-sheet ring-1 ring-white/15 md:flex xl:flex-col xl:items-stretch xl:gap-4">
+            <img src="/aviator/answered.webp" width={800} height={390} alt="The Aviator bar. You: When’s my design review? Aviator: Thursday at 2 pm." className="h-auto w-64 shrink-0 xl:w-full" />
+            <div className="flex flex-1 flex-col">
+                <h2 id="aviator" className="font-display text-2xl font-extrabold leading-tight tracking-[-0.02em]">Talk to your computer</h2>
+                <p className="mt-1.5 leading-6 text-mat-text">
+                    Aviator clicks and types for you, with the AI you already have. Free, for Mac, Windows and Linux.
                 </p>
-                <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
-                    <Link href="/aviator" className="btn-primary">See Aviator <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-                    <Link href="/guides/ai-computer-control" className="font-bold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent-strong">How it compares</Link>
+                <p className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-4">
+                    <Link href="/aviator" className="btn-rule">See Aviator <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+                    <Link href="/guides/ai-computer-control" className="font-bold underline decoration-white/40 underline-offset-4 hover:decoration-white">How it compares</Link>
                 </p>
             </div>
         </aside>

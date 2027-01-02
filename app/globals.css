@@ -48,8 +48,13 @@
     @apply outline outline-2 outline-offset-2 outline-accent;
   }
 
-  .wup-mat :focus-visible {
+  /* Yellow shows up on the mat, green on the paper that lies on it. Kept as weak as the rule above, so that outline-none still works. */
+  :where(.wup-mat) :focus-visible {
     @apply outline-rule;
+  }
+
+  :where(.wup-mat :is(.wup-sheet, .wup-bench)) :focus-visible {
+    @apply outline-accent;
   }
 
   ::selection {
