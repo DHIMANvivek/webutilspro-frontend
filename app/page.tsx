@@ -1,8 +1,9 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Play } from 'lucide-react';
 import OpenSource from '@/components/home/OpenSource';
 import PasteBench from '@/components/home/PasteBench';
 import ToolIndex from '@/components/home/ToolIndex';
+import { AVIATOR_FILM } from '@/content/aviator-film';
 import { GUIDES } from '@/content/guides';
 import { TOOL_NOTES } from '@/content/tool-notes';
 import { getGamePrices, POPULAR_GAMES, REGION_BY_CODE, REGIONS } from '@/lib/steam';
@@ -18,7 +19,7 @@ export default async function HomePage() {
     return (
         <div className="wup-page-shell">
             <section className="wup-mat">
-                <div className="container-custom pb-8 pt-5 md:pb-10 md:pt-12">
+                <div className="container-custom pb-7 pt-5 md:pb-7 md:pt-9">
                     <Link href="/aviator" className="mb-5 flex min-h-11 items-center gap-2.5 rounded-md bg-rule-soft py-1.5 pl-2 pr-3.5 font-bold text-ink md:hidden">
                         <img src="/aviator/icon.webp" width={32} height={32} alt="" className="h-8 w-8 rounded-md" />
                         Talk to your computer
@@ -30,11 +31,11 @@ export default async function HomePage() {
                     <p className="mt-3 max-w-[56rem] text-lg leading-7 text-mat-text md:mt-4 md:text-xl md:leading-8">
                         Paste something and see what it is. Then open it in the right tool, already filled in.
                     </p>
-                    <div className="mt-6 grid gap-5 md:mt-8 xl:grid-cols-[1fr_22rem]">
+                    <div className="mt-6 grid gap-5 md:mt-7 xl:grid-cols-[1fr_22rem]">
                         <PasteBench />
                         <AviatorFeature />
                     </div>
-                    <nav aria-label="Popular tools" className="mt-5 flex flex-wrap items-center gap-x-5 md:mt-6">
+                    <nav aria-label="Popular tools" className="mt-5 flex flex-wrap items-center gap-x-5">
                         <span className="text-mat-text">Popular:</span>
                         {POPULAR_TOOL_IDS.slice(0, 6).map(getTool).map((tool) => (
                             <Link key={tool.id} href={tool.href} className="flex min-h-10 items-center font-bold underline decoration-white/40 underline-offset-4 hover:decoration-white">{tool.name}</Link>
@@ -91,16 +92,20 @@ export default async function HomePage() {
 /** Our own app, next to the paste box. Phones get a single line above the headline instead, because Aviator is for computers. */
 function AviatorFeature() {
     return (
-        <aside aria-labelledby="aviator" className="hidden items-center gap-6 rounded-lg bg-gradient-to-br from-[#04170f] via-[#0a3324] to-[#14573c] p-5 shadow-sheet ring-1 ring-white/15 md:flex xl:flex-col xl:items-stretch xl:gap-4">
-            <img src="/aviator/answered.webp" width={800} height={390} alt="The Aviator bar. You: When’s my design review? Aviator: Thursday at 2 pm." className="h-auto w-64 shrink-0 xl:w-full" />
-            <div className="flex flex-1 flex-col">
+        <aside aria-labelledby="aviator" className="hidden items-center gap-6 rounded-lg bg-gradient-to-br from-[#04170f] via-[#0a3324] to-[#14573c] p-4 shadow-sheet ring-1 ring-white/15 md:flex xl:flex-col xl:items-stretch xl:gap-4">
+            <Link href="/aviator#film" className="group relative block w-72 shrink-0 overflow-hidden rounded-md ring-1 ring-white/20 xl:w-full">
+                <img src="/aviator/film.webp" width={800} height={450} alt="" className="h-auto w-full" />
+                <span className="absolute bottom-2.5 left-2.5 flex items-center gap-2 rounded-full bg-white py-1 pl-1 pr-3.5 text-[0.9375rem] font-bold text-ink shadow-lg">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-white transition-transform group-hover:scale-110"><Play className="ml-0.5 h-3.5 w-3.5 fill-current" aria-hidden="true" /></span>
+                    Watch the film <span className="font-medium tabular-nums text-muted">{Math.floor(AVIATOR_FILM.seconds / 60)}:{String(AVIATOR_FILM.seconds % 60).padStart(2, '0')}</span>
+                </span>
+            </Link>
+            <div className="flex flex-1 flex-col px-1 pb-1">
                 <h2 id="aviator" className="font-display text-2xl font-extrabold leading-tight tracking-[-0.02em]">Talk to your computer</h2>
-                <p className="mt-1.5 leading-6 text-mat-text">
-                    Aviator clicks and types for you, with the AI you already have. Free, for Mac, Windows and Linux.
-                </p>
-                <p className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-4">
-                    <Link href="/aviator" className="btn-rule">See Aviator <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-                    <Link href="/aviator#film" className="font-bold underline decoration-white/40 underline-offset-4 hover:decoration-white">Watch the film</Link>
+                <p className="mt-1.5 leading-6 text-mat-text">Aviator clicks and types for you, with the AI you already have.</p>
+                <p className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-4">
+                    <Link href="/aviator" className="btn-rule">Get it free <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+                    <span className="text-sm text-mat-text">Mac, Windows, Linux</span>
                 </p>
             </div>
         </aside>
