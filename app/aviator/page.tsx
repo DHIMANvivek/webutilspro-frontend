@@ -93,7 +93,7 @@ export default async function AviatorPage() {
                         </p>
                     </div>
                     <ul className="list-disc space-y-3 pl-6 text-[1.0625rem] leading-7 marker:text-accent md:pt-2">
-                        <li><strong>Stop it</strong> with Esc or the Stop button. On Mac and Windows, moving the mouse stops it too.</li>
+                        <li><strong>Stop it</strong> with Esc or the Stop button. On Windows, moving the mouse stops it too.</li>
                         <li><strong>Close what is private.</strong> The AI you choose receives pictures of your screen.</li>
                         <li><strong>On Mac and Windows, close your mail too.</strong> The AI is told to ask before it uses mail, but an open mail window is in the picture. Only on Hyprland does Aviator black it out.</li>
                         <li><strong>Commands that can’t be undone,</strong> such as <code>rm -rf</code>, need your yes. That list is short, so don’t rely on it.</li>

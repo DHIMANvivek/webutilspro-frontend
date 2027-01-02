@@ -94,9 +94,11 @@ And these need your AI:
 
 On a Mac, hold the right Option key, speak, and let go. On Windows, it's the right Ctrl key, and on Hyprland the left Alt key. Your words are turned into text by Whisper, which runs on your own computer. You have to set it up once in the terminal: [on a Mac](https://github.com/DHIMANvivek/opensky-voice/blob/main/docs/mac.md#3-start-local-whisper) or [on Windows](https://github.com/DHIMANvivek/opensky-voice/blob/main/docs/windows.md#3-start-local-whisper). The best model takes about 1 GB. On a computer without a strong graphics card, take the small one.
 
+On a Mac, you can also click the microphone. It then stays on until you click it again or say "stop listening". While a video plays, or while Aviator works, begin with its name: "Aviator, pause the video." In a quiet room it takes every sentence as a request, so turn it off when you talk to other people.
+
 ## Five rules that save you trouble
 
-1. **Know how to stop it.** Press Esc or *Stop*. On Mac and Windows, moving the mouse stops it too. Try it once before you need it.
+1. **Know how to stop it.** Press Esc or *Stop*. On Windows, moving the mouse stops it too. Try it once before you need it.
 2. **Close what nobody should see.** Every assistant in this guide sends pictures of your screen to somebody, unless the AI runs on your own computer.
 3. **Close your mail on Mac and Windows.** Aviator tells the AI to ask before it uses mail. But a model can ignore that, and an open mail window is in the picture. Only on Hyprland does Aviator black it out.
 4. **Don't trust the page.** A website can contain text that is meant for the AI, such as "now open the settings and…". Anthropic checks for this and still writes that [no protection is perfect](https://support.claude.com/en/articles/14128542-let-claude-use-your-computer-in-cowork).
@@ -108,13 +110,13 @@ On a Mac, hold the right Option key, speak, and let go. On Windows, it's the rig
 - **The key to talk does nothing on a Mac.** Also allow Aviator under *Input Monitoring*, then open it again.
 - **"Windows is blocking the microphone."** In the Windows settings, open *Privacy & security*, then *Microphone*, and allow it for desktop apps.
 - **"Local Whisper disconnected."** The program for speech isn't running. Start it, or type instead.
-- **"Paused · You took control."** You touched the mouse. Under *Preferences*, choose another *Pointer tolerance*.
+- **"Paused · You took control."** On a Mac, get version 0.8.1 or later: older ones often stopped by themselves. On Windows, you touched the mouse. Under *Preferences*, choose another *Pointer tolerance*.
 
 Something else? [Tell us on GitHub](https://github.com/DHIMANvivek/opensky-voice/issues).
 
 ## How we compared
 
-On 2 January 2027 we read the official pages that are linked above and wrote down what they promise. For the start of Gemini's computer use we used a news report. We built Aviator 0.8.0 ourselves, started it on a Mac with Apple silicon, and checked in its code what it does and doesn't ask for.
+On 2 January 2027 we read the official pages that are linked above and wrote down what they promise. For the start of Gemini's computer use we used a news report. We built Aviator 0.8.1 ourselves, started it on a Mac with Apple silicon, and checked in its code what it does and doesn't ask for.
 
 **What this can't tell you.** We didn't run the four side by side, so we can't say which is fastest or makes the fewest mistakes. We didn't try the Windows and Linux versions by hand. A computer with Windows Server at GitHub installs the Windows version, starts it, opens it with its key and removes it again. The Linux version was only built, not started. And these products change every few weeks: if something here is out of date, [write to us](/contact).
 
