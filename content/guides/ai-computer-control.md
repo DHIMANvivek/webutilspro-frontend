@@ -111,13 +111,14 @@ On a Mac, you can also click the microphone. It then stays on until you click it
 - **"Windows is blocking the microphone."** In the Windows settings, open *Privacy & security*, then *Microphone*, and allow it for desktop apps.
 - **"Local Whisper disconnected."** Aviator can't reach the program for speech. Get version 0.8.2 or later, which starts it by itself. If you haven't installed Whisper yet, follow the steps for [Mac](https://github.com/DHIMANvivek/opensky-voice/blob/main/docs/mac.md#3-set-up-local-whisper) or [Windows](https://github.com/DHIMANvivek/opensky-voice/blob/main/docs/windows.md#3-set-up-local-whisper), or type instead.
 - **"Paused · The target changed."** Get version 0.8.3 or later. Older ones gave up when a page moved or a video played. If you turned on *Ask before clicking and typing*, Aviator still stops there: send the request again.
+- **It clicks too late, for example in a game.** Get version 0.8.4 or later. It can watch one part of the screen and click whatever pops up there, without asking the AI each time. Say "click every mole that pops up". If the AI has to follow something that moves, choose *Photo and video* under *Preferences*. That uses up more of your plan.
 - **"Paused · You took control."** On a Mac, get version 0.8.1 or later: older ones often stopped by themselves. On Windows, you touched the mouse. Under *Preferences*, choose another *Pointer tolerance*.
 
 Something else? [Tell us on GitHub](https://github.com/DHIMANvivek/opensky-voice/issues).
 
 ## How we compared
 
-On 2 January 2027 we read the official pages that are linked above and wrote down what they promise. For the start of Gemini's computer use we used a news report. We built Aviator 0.8.3 ourselves, started it on a Mac with Apple silicon, and checked in its code what it does and doesn't ask for.
+On 2 January 2027 we read the official pages that are linked above and wrote down what they promise. For the start of Gemini's computer use we used a news report. We built Aviator 0.8.4 ourselves, started it on a Mac with Apple silicon, and checked in its code what it does and doesn't ask for.
 
 **What this can't tell you.** We didn't run the four side by side, so we can't say which is fastest or makes the fewest mistakes. We didn't try the Windows and Linux versions by hand. A computer with Windows Server at GitHub installs the Windows version, starts it, opens it with its key and removes it again. The Linux version was only built, not started. And these products change every few weeks: if something here is out of date, [write to us](/contact).
 
