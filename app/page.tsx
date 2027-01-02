@@ -18,12 +18,17 @@ export default async function HomePage() {
         <div className="wup-page-shell">
             <section className="wup-mat">
                 <div className="container-custom pb-12 pt-10 md:pb-16 md:pt-16">
-                    <h1 className="max-w-[15ch] font-display text-[2.75rem] font-extrabold leading-[1] tracking-[-0.035em] md:text-[4.5rem]">
-                        Free online tools for developers
-                    </h1>
-                    <p className="mt-5 max-w-[40rem] text-lg leading-8 text-mat-text md:text-xl md:leading-9">
-                        Paste something and see what it is. Then open it in the right tool, already filled in.
-                    </p>
+                    <div className="grid items-center gap-x-14 gap-y-8 lg:grid-cols-[1fr_29rem]">
+                        <div>
+                            <h1 className="max-w-[15ch] font-display text-[2.75rem] font-extrabold leading-[1] tracking-[-0.035em] md:text-[4.5rem]">
+                                Free online tools for developers
+                            </h1>
+                            <p className="mt-5 max-w-[40rem] text-lg leading-8 text-mat-text md:text-xl md:leading-9">
+                                Paste something and see what it is. Then open it in the right tool, already filled in.
+                            </p>
+                        </div>
+                        <AviatorFeature />
+                    </div>
                     <div className="mt-8 md:mt-10"><PasteBench /></div>
                 </div>
                 <div className="wup-ruler" aria-hidden="true" />
@@ -31,7 +36,6 @@ export default async function HomePage() {
 
             <ToolIndex />
             <SteamFeature />
-            <AviatorFeature />
 
             <section className="container-custom py-12 md:py-16">
                 <div className="flex items-baseline justify-between gap-4">
@@ -75,21 +79,19 @@ export default async function HomePage() {
 
 function AviatorFeature() {
     return (
-        <section className="border-b border-line bg-rule-soft">
-            <div className="container-custom grid items-center gap-8 py-12 md:grid-cols-2 md:gap-14 md:py-16">
-                <div>
-                    <h2 className="wup-heading">Talk to your computer</h2>
-                    <p className="mt-4 max-w-md text-lg leading-8">
-                        Aviator is our free app for Mac, Windows and Linux. Say or type what you want, and it clicks and types for you, with the AI you already have.
-                    </p>
-                    <p className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-                        <Link href="/aviator" className="btn-primary">See Aviator <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-                        <Link href="/guides/ai-computer-control" className="font-bold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent-strong">Compare it with Skydive, Claude and Gemini</Link>
-                    </p>
-                </div>
-                <img src="/aviator/listening.webp" width={800} height={256} loading="lazy" alt="The Aviator bar while it listens, with the answer: Thursday at 2 pm." className="h-auto w-full max-w-[30rem] md:justify-self-end" />
+        <aside aria-labelledby="aviator" className="items-center gap-6 rounded-lg bg-rule-soft p-5 text-ink shadow-sheet md:flex lg:block lg:p-6">
+            <img src="/aviator/answered.webp" width={800} height={390} alt="The Aviator bar. You: When’s my design review? Aviator: Thursday at 2 pm." className="hidden h-auto w-72 shrink-0 md:block lg:-mt-14 lg:w-full" />
+            <div>
+                <h2 id="aviator" className="font-display text-2xl font-extrabold leading-tight tracking-[-0.02em] lg:mt-3">Talk to your computer</h2>
+                <p className="mt-2 leading-7">
+                    Aviator is our free app for Mac, Windows and Linux. Say or type what you want, and it clicks and types for you, with the AI you already have.
+                </p>
+                <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+                    <Link href="/aviator" className="btn-primary">See Aviator <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+                    <Link href="/guides/ai-computer-control" className="font-bold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent-strong">How it compares</Link>
+                </p>
             </div>
-        </section>
+        </aside>
     );
 }
 

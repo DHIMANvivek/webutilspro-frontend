@@ -20,7 +20,7 @@ const PAGE_LINKS = [
     { name: 'About', href: '/about' },
 ];
 
-const linkClass = 'rounded-md px-3 py-2 text-[0.9375rem] font-medium text-mat-text transition-colors hover:text-white';
+const linkClass = 'whitespace-nowrap rounded-md px-2 py-2 lg:px-3 text-[0.9375rem] font-medium text-mat-text transition-colors hover:text-white';
 
 export default function Header() {
     const [menuOpen, setMenuOpen] = useState(false);
@@ -111,11 +111,11 @@ export default function Header() {
                 <button
                     type="button"
                     onClick={openCommandPalette}
-                    className="ml-auto hidden h-10 w-52 items-center gap-2 rounded-md bg-mat-deep px-3 text-sm text-mat-text transition-colors hover:text-white md:flex lg:w-64"
+                    className="ml-auto hidden h-10 w-44 items-center gap-2 rounded-md bg-mat-deep px-3 text-sm text-mat-text transition-colors hover:text-white md:flex lg:w-64"
                 >
                     <Search className="h-4 w-4" />
                     Search tools
-                    <kbd className="ml-auto text-xs">Ctrl K</kbd>
+                    <kbd className="ml-auto hidden text-xs lg:inline">Ctrl K</kbd>
                 </button>
 
                 <div className="ml-auto flex items-center md:hidden">
