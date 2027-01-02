@@ -1,7 +1,7 @@
 title: Disclaimer
 description: Where the results on WebUtilsPro need a second look: Steam prices, visa rules, security checks, database advice, QR codes and AI answers.
 lead: Every tool has limits. These are the places where a wrong result could cost you something, so please check twice.
-changed: 2026-12-29
+changed: 2027-01-02
 
 ---
 
@@ -26,6 +26,8 @@ The tools and texts are offered as they are, without any warranty. They don't re
 **Speech and scans.** Text recognition mixes up words, numbers and names, especially with noise or a poor picture.
 
 **Git.** Some commands in the undo helper change history or throw away work. They are marked. Make a copy of the folder if you aren't sure.
+
+**Aviator.** Our app lets an AI click and type on your computer, and unless you change that in its settings, it doesn't ask first. An AI can misunderstand you, press the wrong button, or follow instructions hidden in a web page. Keep an eye on it, have a backup of your files, and keep it away from your bank and your health records.
 
 ## Answers from AI
 

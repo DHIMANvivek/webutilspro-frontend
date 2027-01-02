@@ -32,6 +32,7 @@ npm start
 | `lib/tools.ts` | The list of all tools. The homepage, the menu, the search and the sitemap are made from it |
 | `content/tool-notes/` | The text under each tool, one Markdown file per tool |
 | `content/guides/` | The guides |
+| `app/aviator/`, `lib/aviator.ts` | The page of our desktop app. It asks GitHub once an hour for the newest release of [opensky-voice](https://github.com/DHIMANvivek/opensky-voice) |
 | `content/pages/` | About, privacy policy, terms and disclaimer |
 | `public/data/` | The measurements behind the guides, as CSV files |
 
@@ -48,7 +49,7 @@ Every text is a Markdown file. You can edit it right on GitHub. The lines at the
 
 ## Add a guide
 
-Put a Markdown file into `content/guides/`. Two kinds of blocks are special: `bars` draws a chart from lines like `label | value`, and `pictures` puts images next to each other. The existing guides show both.
+Put a Markdown file into `content/guides/`. Two kinds of blocks are special: `bars` draws a chart from lines like `label | value`, and `pictures` puts images next to each other. The existing guides show both. A guide that compares published facts instead of running a test has a line `checked:` in place of `date:`.
 
 The rule for guides: every number comes from a test of our own or from a linked source, and the text says how the test was done and what it can't show.
 

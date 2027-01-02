@@ -44,7 +44,7 @@ export default function GuidePage({ params }: Props) {
         <div className="wup-page-shell">
             <PageHero title={guide.title} lead={guide.lead} crumbs={[{ name: 'Guides', href: '/guides' }, { name: guide.title, href: `/guides/${guide.slug}` }]}>
                 <p className="mt-5 text-[0.9375rem] text-mat-text">
-                    By <Link href="/about" className="text-white underline decoration-rule underline-offset-4">WebUtilsPro</Link> · Tested on <time dateTime={guide.date}>{longDate(guide.date)}</time> · {guide.minutes} minutes to read
+                    By <Link href="/about" className="text-white underline decoration-rule underline-offset-4">WebUtilsPro</Link> · {guide.dated} <time dateTime={guide.date}>{longDate(guide.date)}</time> · {guide.minutes} minutes to read
                 </p>
             </PageHero>
 

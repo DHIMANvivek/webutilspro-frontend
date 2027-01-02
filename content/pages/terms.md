@@ -1,7 +1,7 @@
 title: Terms of Service
 description: The rules for using WebUtilsPro: free for private and commercial work, what isn't allowed, what happens to your content, and what we can't promise.
 lead: The tools are free, for private and for commercial work. These are the rules, in words that don't need a lawyer.
-changed: 2026-12-29
+changed: 2027-01-02
 
 ---
 
@@ -27,6 +27,10 @@ Temporary addresses, captured requests and shared boards really are temporary. D
 The texts, guides, measurements and the design belong to WebUtilsPro. You are welcome to quote from the guides and tables. Please link to the page you took it from.
 
 The [code of the website](https://github.com/DHIMANvivek/webutilspro-frontend) can be read by everybody.
+
+## Aviator
+
+Our app [Aviator](/aviator) is based on Opensky by Saad Kamal and contributors. It comes under the [MIT license](https://github.com/DHIMANvivek/opensky-voice/blob/main/LICENSE), which also excludes any warranty. For the AI that you connect to it, the terms of that company apply. Please check that they allow this use.
 
 ## What we can't promise
 

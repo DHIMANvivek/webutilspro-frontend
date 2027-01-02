@@ -31,6 +31,7 @@ export default async function HomePage() {
 
             <ToolIndex />
             <SteamFeature />
+            <AviatorFeature />
 
             <section className="container-custom py-12 md:py-16">
                 <div className="flex items-baseline justify-between gap-4">
@@ -62,13 +63,33 @@ export default async function HomePage() {
                     <div>
                         <h2 className="wup-heading">Who makes this</h2>
                         <p className="mt-4 text-lg leading-8 text-muted">
-                            WebUtilsPro is built by Vivek Dhiman, a software developer. There is no account to make and nothing to install. If a tool gives you a
+                            WebUtilsPro is built by Vivek Dhiman, a software developer. The tools need no account and nothing to install. If a tool gives you a
                             wrong answer or you need one that isn&apos;t here, <Link href="/contact" className="font-bold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent-strong">send a message</Link>.
                         </p>
                     </div>
                 </div>
             </section>
         </div>
+    );
+}
+
+function AviatorFeature() {
+    return (
+        <section className="border-b border-line bg-rule-soft">
+            <div className="container-custom grid items-center gap-8 py-12 md:grid-cols-2 md:gap-14 md:py-16">
+                <div>
+                    <h2 className="wup-heading">Talk to your computer</h2>
+                    <p className="mt-4 max-w-md text-lg leading-8">
+                        Aviator is our free app for Mac, Windows and Linux. Say or type what you want, and it clicks and types for you, with the AI you already have.
+                    </p>
+                    <p className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+                        <Link href="/aviator" className="btn-primary">See Aviator <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+                        <Link href="/guides/ai-computer-control" className="font-bold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent-strong">Compare it with Skydive, Claude and Gemini</Link>
+                    </p>
+                </div>
+                <img src="/aviator/listening.webp" width={800} height={256} loading="lazy" alt="The Aviator bar while it listens, with the answer: Thursday at 2 pm." className="h-auto w-full max-w-[30rem] md:justify-self-end" />
+            </div>
+        </section>
     );
 }
 

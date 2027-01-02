@@ -16,7 +16,7 @@ export default function GuidesPage() {
         <div className="wup-page-shell">
             <PageHero
                 title="Guides: we test it and show the numbers"
-                lead="Plenty of advice on the web is copied from other advice. For these guides we ran the test ourselves. Each one says how, gives you all the results, and tells you what the test can't show."
+                lead="Plenty of advice on the web is copied from other advice. For these guides we ran the test ourselves, or went to the source and link it. Each one says how, gives you all the results, and tells you what it can't show."
                 crumbs={[{ name: 'Guides', href: '/guides' }]}
             />
             <section className="container-custom py-10 md:py-14">
@@ -31,7 +31,7 @@ export default function GuidesPage() {
                                 <span>
                                     <span className="block font-display text-[1.375rem] font-bold leading-snug text-ink group-hover:underline group-hover:underline-offset-4 md:text-2xl">{guide.title}</span>
                                     <span className="mt-2 block max-w-2xl text-[1.0625rem] leading-7 text-[#2b3b36]">{guide.lead}</span>
-                                    <span className="mt-3 block text-sm text-muted">Tested on {longDate(guide.date)} · {guide.minutes} minutes to read</span>
+                                    <span className="mt-3 block text-sm text-muted">{guide.dated} {longDate(guide.date)} · {guide.minutes} minutes to read</span>
                                 </span>
                             </Link>
                         </li>

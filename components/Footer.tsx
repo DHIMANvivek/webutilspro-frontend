@@ -15,6 +15,7 @@ const FOOTER_GROUPS = [
         title: 'This site',
         links: [
             { name: 'Guides', href: '/guides' },
+            { name: 'Aviator, our app', href: '/aviator' },
             { name: 'About', href: '/about' },
             { name: 'Contact', href: '/contact' },
             { name: 'Privacy', href: '/privacy' },

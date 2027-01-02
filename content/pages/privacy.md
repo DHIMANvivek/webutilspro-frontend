@@ -1,7 +1,7 @@
 title: Privacy Policy
 description: What WebUtilsPro does with your data: which tools send something to a server, what is stored and for how long, and how statistics and ads work here.
 lead: Most tools here work on your own device, so there is little to say about your data. We say it anyway, tool by tool.
-changed: 2026-12-30
+changed: 2027-01-02
 
 ---
 
@@ -43,6 +43,12 @@ Here your browser talks to somebody else directly, and their privacy rules apply
 - **Ask Claude** and **Ask ChatGPT** open those websites with your question, but only when you press them.
 
 **Google Drive Uploader** sends your files to your own Google Drive. It can only see files that it has uploaded itself. The permission lives in the open page and is gone when you close it. Our use of information received from Google APIs follows the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including its Limited Use requirements.
+
+## Aviator, our app
+
+[Aviator](/aviator) runs on your computer, not on this website, and it sends nothing to us. It sends your requests and pictures of your screen to the AI that you choose in its settings, and while you speak, depending on that choice, also the sound. If that AI doesn't answer, a backup receives them: ChatGPT or Claude if you are signed in to Codex or Claude Code, then services whose key you saved. The privacy rules of those companies apply.
+
+Downloads and updates come from GitHub, which sees your IP address. The [security notes](https://github.com/DHIMANvivek/opensky-voice/blob/main/SECURITY.md) list what each connection receives.
 
 ## Messages you send us
 
