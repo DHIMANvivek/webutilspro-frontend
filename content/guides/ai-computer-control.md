@@ -92,7 +92,7 @@ And these need your AI:
 
 ### 6. Hold a key and talk
 
-On a Mac, hold the right Option key, speak, and let go. On Windows, it's the right Ctrl key, and on Hyprland the left Alt key. Your words are turned into text by Whisper, which runs on your own computer. You have to set it up once in the terminal: [on a Mac](https://github.com/DHIMANvivek/opensky-voice/blob/main/docs/mac.md#3-set-up-local-whisper) or [on Windows](https://github.com/DHIMANvivek/opensky-voice/blob/main/docs/windows.md#3-set-up-local-whisper). Since version 0.8.2, Aviator then starts it and stops it by itself. The best model takes about 1 GB. On a computer without a strong graphics card, take the small one.
+On a Mac, hold the right Option key, speak, and let go. On Windows, it's the right Ctrl key, and on Hyprland the left Alt key. Your words are turned into text by Whisper, which runs on your own computer. Since version 0.8.5 it comes with Aviator, so there is nothing to set up. The built-in speech model is best at English. For Hindi and other languages, add a better one: [on a Mac](https://github.com/DHIMANvivek/opensky-voice/blob/main/docs/mac.md#3-speak) or [on Windows](https://github.com/DHIMANvivek/opensky-voice/blob/main/docs/windows.md#3-speak).
 
 On a Mac, you can also click the microphone. It then stays on until you click it again or say "stop listening". While a video plays, or while Aviator works, begin with its name: "Aviator, pause the video." In a quiet room it takes every sentence as a request, so turn it off when you talk to other people.
 
@@ -109,7 +109,8 @@ On a Mac, you can also click the microphone. It then stays on until you click it
 - **It clicks nothing on a Mac.** In *Privacy & Security*, remove Aviator from *Accessibility* and add it again. This is needed after every update.
 - **The key to talk does nothing on a Mac.** Also allow Aviator under *Input Monitoring*, then open it again.
 - **"Windows is blocking the microphone."** In the Windows settings, open *Privacy & security*, then *Microphone*, and allow it for desktop apps.
-- **"Local Whisper disconnected."** Aviator can't reach the program for speech. Get version 0.8.2 or later, which starts it by itself. If you haven't installed Whisper yet, follow the steps for [Mac](https://github.com/DHIMANvivek/opensky-voice/blob/main/docs/mac.md#3-set-up-local-whisper) or [Windows](https://github.com/DHIMANvivek/opensky-voice/blob/main/docs/windows.md#3-set-up-local-whisper), or type instead.
+- **"Start whisper-server" or "Local Whisper disconnected."** Get version 0.8.5 or later. Older ones needed a separate program to understand speech.
+- **It takes long until it reacts to your voice.** Get version 0.8.5 or later. In our test on a MacBook Air with M4, a request went to the AI 0.6 seconds after the last word. Version 0.8.4, with a large speech model, took 3.5 seconds.
 - **"Paused · The target changed."** Get version 0.8.3 or later. Older ones gave up when a page moved or a video played. If you turned on *Ask before clicking and typing*, Aviator still stops there: send the request again.
 - **It clicks too late, for example in a game.** Get version 0.8.4 or later. It can watch one part of the screen and click whatever pops up there, without asking the AI each time. Say "click every mole that pops up". If the AI has to follow something that moves, choose *Photo and video* under *Preferences*. That uses up more of your plan.
 - **"Paused · You took control."** On a Mac, get version 0.8.1 or later: older ones often stopped by themselves. On Windows, you touched the mouse. Under *Preferences*, choose another *Pointer tolerance*.
@@ -118,7 +119,7 @@ Something else? [Tell us on GitHub](https://github.com/DHIMANvivek/opensky-voice
 
 ## How we compared
 
-On 2 January 2027 we read the official pages that are linked above and wrote down what they promise. For the start of Gemini's computer use we used a news report. We built Aviator 0.8.4 ourselves, started it on a Mac with Apple silicon, and checked in its code what it does and doesn't ask for.
+On 2 January 2027 we read the official pages that are linked above and wrote down what they promise. For the start of Gemini's computer use we used a news report. We built Aviator 0.8.5 ourselves, started it on a Mac with Apple silicon, and checked in its code what it does and doesn't ask for.
 
 **What this can't tell you.** We didn't run the four side by side, so we can't say which is fastest or makes the fewest mistakes. We didn't try the Windows and Linux versions by hand. A computer with Windows Server at GitHub installs the Windows version, starts it, opens it with its key and removes it again. The Linux version was only built, not started. And these products change every few weeks: if something here is out of date, [write to us](/contact).
 

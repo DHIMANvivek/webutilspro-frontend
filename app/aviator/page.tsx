@@ -21,10 +21,10 @@ const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds
 const CONNECTIONS = [
     ['Gemini Live', 'A key from Google AI Studio', 'Included'],
     ['ChatGPT plan', 'The Codex app for the terminal, signed in with ChatGPT', 'With models marked Voice'],
-    ['Claude plan', 'Claude Code, signed in. Read the note below first', 'With Whisper on your computer'],
+    ['Claude plan', 'Claude Code, signed in. Read the note below first', 'Included, it runs on your computer'],
     ['OpenAI API', 'An API key. It is billed separately from ChatGPT', 'Included'],
     ['OpenRouter', 'An API key', 'With models marked Voice'],
-    ['Ollama', 'Ollama with a model that can see pictures. It runs on your computer', 'With Whisper on your computer'],
+    ['Ollama', 'Ollama with a model that can see pictures. It runs on your computer', 'Included, it runs on your computer'],
 ];
 
 const STEPS = [
@@ -181,7 +181,7 @@ export default async function AviatorPage() {
                         then services whose key you have saved. It does that even if you chose Ollama. If nothing may leave your computer, sign out of both and don’t save any keys.
                     </p>
                     <p>
-                        <strong>Holding a key to talk</strong> always uses Whisper, a free program that turns speech into text on your own computer. You set it up once in the terminal: <a href={`${AVIATOR_REPO}/blob/main/docs/mac.md#3-set-up-local-whisper`}>on a Mac</a> or <a href={`${AVIATOR_REPO}/blob/main/docs/windows.md#3-set-up-local-whisper`}>on Windows</a>. From then on, Aviator starts and stops it by itself.
+                        <strong>Speaking works right away.</strong> Since version 0.8.5, Aviator brings Whisper along, a free program that turns speech into text on your own computer. On a MacBook Air with M4, a clear request in English goes to your AI about 0.6 seconds after your last word. For Hindi and other languages, add a better speech model: <a href={`${AVIATOR_REPO}/blob/main/docs/mac.md#3-speak`}>on a Mac</a> or <a href={`${AVIATOR_REPO}/blob/main/docs/windows.md#3-speak`}>on Windows</a>.
                     </p>
                 </div>
             </section>
