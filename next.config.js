@@ -41,7 +41,7 @@ const nextConfig = {
                 source: '/api/:path*',
                 destination: process.env.NODE_ENV === 'development'
                     ? 'http://localhost:4000/api/:path*'
-                    : 'https://api.webutilspro.cloud/api/:path*',
+                    : 'https://141.148.206.42/api/:path*',
             },
         ];
     }
