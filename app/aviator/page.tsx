@@ -1,6 +1,8 @@
 import Link from 'next/link';
-import { ArrowRight, Download as DownloadIcon, Github } from 'lucide-react';
+import { ArrowRight, Download as DownloadIcon, Github, Play } from 'lucide-react';
+import FilmPlayer from '@/components/FilmPlayer';
 import PageHero from '@/components/PageHero';
+import { AVIATOR_FILM } from '@/content/aviator-film';
 import { AVIATOR_REPO, getRelease, type Download } from '@/lib/aviator';
 import { generateBreadcrumb, generateMetadata as seo, SITE_URL } from '@/lib/seo';
 
@@ -40,6 +42,12 @@ export default async function AviatorPage() {
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     };
 
+    const film = {
+        '@context': 'https://schema.org', '@type': 'VideoObject', name: `Aviator: ${AVIATOR_FILM.title}`, description: AVIATOR_FILM.description, url: `${SITE_URL}/aviator#film`,
+        thumbnailUrl: `${SITE_URL}/videos/aviator.webp`, contentUrl: `${SITE_URL}/videos/aviator.mp4`, uploadDate: `${AVIATOR_FILM.date}T12:00:00+00:00`, duration: `PT${AVIATOR_FILM.seconds}S`,
+        transcript: AVIATOR_FILM.transcript.join(' '),
+    };
+
     return (
         <div className="wup-page-shell">
             <PageHero
@@ -49,6 +57,7 @@ export default async function AviatorPage() {
             >
                 <p className="mt-7 flex flex-wrap gap-3">
                     <a href="#download" className="btn-rule"><DownloadIcon className="h-4 w-4" aria-hidden="true" /> Download</a>
+                    <a href="#film" className="btn-secondary"><Play className="h-4 w-4" aria-hidden="true" /> Watch the film</a>
                     <Link href={GUIDE} className="btn-secondary">How to use it, and how it compares <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
                 </p>
                 <div className="mt-9 flex flex-wrap items-start gap-5">
@@ -56,6 +65,18 @@ export default async function AviatorPage() {
                     <img src="/aviator/listening.webp" width={800} height={256} alt="The same bar while it listens, with the answer: Thursday at 2 pm." className="h-auto w-full max-w-[26rem]" />
                 </div>
             </PageHero>
+
+            <section id="film" className="container-custom scroll-mt-20 pt-12 md:pt-16">
+                <h2 className="wup-heading">See it work, then set it up</h2>
+                <div className="mt-6"><FilmPlayer id="aviator" title={AVIATOR_FILM.title} chapters={AVIATOR_FILM.chapters} sound /></div>
+                <p className="mt-4 max-w-4xl text-[0.9375rem] leading-6 text-muted">
+                    We re-created the screens for this film, with an invented flight site and shorter waiting times. In real use, each step takes your AI a few seconds. The voices are computer-generated.
+                </p>
+                <details className="mt-3 max-w-4xl">
+                    <summary className="cursor-pointer font-bold text-accent-strong">Read what is said</summary>
+                    <div className="mt-3 space-y-3 leading-7">{AVIATOR_FILM.transcript.map((text) => <p key={text}>{text}</p>)}</div>
+                </details>
+            </section>
 
             <section id="download" className="container-custom scroll-mt-20 py-12 md:py-16">
                 <h2 className="wup-heading">Download Aviator{release && ` ${release.version}`}</h2>
@@ -131,7 +152,7 @@ export default async function AviatorPage() {
                         then services whose key you have saved. It does that even if you chose Ollama. If nothing may leave your computer, sign out of both and don’t save any keys.
                     </p>
                     <p>
-                        <strong>Holding a key to talk</strong> always uses Whisper, a free program that turns speech into text on your own computer. You set it up once in the terminal: <a href={`${AVIATOR_REPO}/blob/main/docs/mac.md#3-start-local-whisper`}>on a Mac</a> or <a href={`${AVIATOR_REPO}/blob/main/docs/windows.md#3-start-local-whisper`}>on Windows</a>.
+                        <strong>Holding a key to talk</strong> always uses Whisper, a free program that turns speech into text on your own computer. You set it up once in the terminal: <a href={`${AVIATOR_REPO}/blob/main/docs/mac.md#3-set-up-local-whisper`}>on a Mac</a> or <a href={`${AVIATOR_REPO}/blob/main/docs/windows.md#3-set-up-local-whisper`}>on Windows</a>. From then on, Aviator starts and stops it by itself.
                     </p>
                 </div>
             </section>
@@ -154,7 +175,7 @@ export default async function AviatorPage() {
                     </div>
                 </div>
             </section>
-            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumb, app]) }} />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumb, app, film]) }} />
         </div>
     );
 }

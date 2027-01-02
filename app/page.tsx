@@ -100,7 +100,7 @@ function AviatorFeature() {
                 </p>
                 <p className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-4">
                     <Link href="/aviator" className="btn-rule">See Aviator <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-                    <Link href="/guides/ai-computer-control" className="font-bold underline decoration-white/40 underline-offset-4 hover:decoration-white">How it compares</Link>
+                    <Link href="/aviator#film" className="font-bold underline decoration-white/40 underline-offset-4 hover:decoration-white">Watch the film</Link>
                 </p>
             </div>
         </aside>
