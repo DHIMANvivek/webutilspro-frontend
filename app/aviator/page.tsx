@@ -1,0 +1,172 @@
+import Link from 'next/link';
+import { ArrowRight, Download as DownloadIcon, Github } from 'lucide-react';
+import PageHero from '@/components/PageHero';
+import { AVIATOR_REPO, getRelease, type Download } from '@/lib/aviator';
+import { generateBreadcrumb, generateMetadata as seo, SITE_URL } from '@/lib/seo';
+
+// Look for a new release once an hour.
+export const revalidate = 3600;
+
+const GUIDE = '/guides/ai-computer-control';
+const DESCRIPTION = 'Aviator is a free, open-source app for Mac, Windows and Linux. Say or type what you want, and it clicks and types for you, with the AI subscription, API key or local model you choose.';
+
+export const metadata = seo({ title: 'Aviator: control your computer by voice, with your own AI', description: DESCRIPTION, canonical: '/aviator' });
+
+const link = 'font-bold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent-strong';
+
+const CONNECTIONS = [
+    ['Gemini Live', 'A key from Google AI Studio', 'Included'],
+    ['ChatGPT plan', 'The Codex app for the terminal, signed in with ChatGPT', 'With models marked Voice'],
+    ['Claude plan', 'Claude Code, signed in. Read the note below first', 'With Whisper on your computer'],
+    ['OpenAI API', 'An API key. It is billed separately from ChatGPT', 'Included'],
+    ['OpenRouter', 'An API key', 'With models marked Voice'],
+    ['Ollama', 'Ollama with a model that can see pictures. It runs on your computer', 'With Whisper on your computer'],
+];
+
+const STEPS = [
+    ['Install it', 'Your system stops the first start, because Aviator has no paid certificate. On a Mac, open System Settings, then Privacy & Security, and press Open Anyway. On Windows, press More info, then Run anyway. On Linux, make the AppImage executable.'],
+    ['Choose your AI', 'Open Settings, then Connection, and pick one from the list below. You can change it at any time.'],
+    ['Allow access', 'On a Mac, Aviator needs Accessibility to click and type, Screen Recording to see, and the microphone if you want to speak. Windows only has a switch for the microphone.'],
+    ['Try something harmless', 'Type “label Hello”. A label appears on your screen, without any AI. Then open an empty document and try “type Hello”.'],
+];
+
+export default async function AviatorPage() {
+    const release = await getRelease();
+    const breadcrumb = generateBreadcrumb([{ name: 'Home', url: SITE_URL }, { name: 'Aviator', url: `${SITE_URL}/aviator` }]);
+    const app = {
+        '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Aviator', description: DESCRIPTION, url: `${SITE_URL}/aviator`,
+        applicationCategory: 'UtilitiesApplication', operatingSystem: 'macOS 13 or later, Windows 10 or later, Linux', license: `${AVIATOR_REPO}/blob/main/LICENSE`,
+        ...(release && { softwareVersion: release.version, downloadUrl: release.page }),
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    };
+
+    return (
+        <div className="wup-page-shell">
+            <PageHero
+                title="Aviator: control your computer by voice, with your own AI"
+                lead="Say or type what you want, and Aviator clicks, types and scrolls for you. It’s free and open source, and you decide which AI does the work."
+                crumbs={[{ name: 'Aviator', href: '/aviator' }]}
+            >
+                <p className="mt-7 flex flex-wrap gap-3">
+                    <a href="#download" className="btn-rule"><DownloadIcon className="h-4 w-4" aria-hidden="true" /> {release ? 'Download' : 'Get Aviator'}</a>
+                    <Link href={GUIDE} className="btn-secondary">How to use it, and how it compares <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+                </p>
+                <div className="mt-9 flex flex-wrap items-start gap-5">
+                    <img src="/aviator/command.webp" width={800} height={160} alt="The Aviator bar with the typed question: When’s my design review?" className="h-auto w-full max-w-[26rem]" />
+                    <img src="/aviator/listening.webp" width={800} height={256} alt="The same bar while it listens, with the answer: Thursday at 2 pm." className="h-auto w-full max-w-[26rem]" />
+                </div>
+            </PageHero>
+
+            <section id="download" className="container-custom scroll-mt-20 py-12 md:py-16">
+                <h2 className="wup-heading">{release ? `Download Aviator ${release.version}` : 'Get Aviator'}</h2>
+                {!release && (
+                    <p className="mt-4 max-w-3xl text-lg leading-8 text-muted">
+                        The ready-made downloads aren’t published yet. Until then, you can run Aviator from its source code with Git and <a href="https://nodejs.org" className={link}>Node.js 24</a>.
+                    </p>
+                )}
+                <ul className="mt-6 grid gap-5 md:grid-cols-3">
+                    <System name="Mac" needs="macOS 13 or later, Apple silicon" file={release?.mac} label="Download for Mac">
+                        On an Intel Mac, <a href={`${AVIATOR_REPO}/blob/main/docs/mac.md`} className={link}>run it from source</a>.
+                    </System>
+                    <System name="Windows" needs="Windows 10 or 11, 64-bit" file={release?.windows} label="Download for Windows">
+                        New, and so far checked by automatic tests only. Read the <a href={`${AVIATOR_REPO}/blob/main/docs/windows.md`} className={link}>Windows guide</a> first. Aviator can’t start where Smart App Control is on.
+                    </System>
+                    <System name="Linux" needs="64-bit Intel or AMD, with Hyprland or X11" file={release?.appImage} label="Download the AppImage">
+                        {release?.archive && <><a href={release.archive.url} className={link}>Or take the archive (.tar.gz)</a>. </>}
+                        Install the <a href={`${AVIATOR_REPO}/blob/main/docs/linux.md`} className={link}>desktop tools</a> first. Other Wayland desktops don’t work yet.
+                    </System>
+                </ul>
+                {!release && <pre className="wup-code mt-6" tabIndex={0}><code>{`git clone ${AVIATOR_REPO}.git\ncd opensky-voice\nnpm ci\nnpm start`}</code></pre>}
+                <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem]">
+                    <a href={AVIATOR_REPO} className={`${link} inline-flex items-center gap-1.5`}><Github className="h-4 w-4" aria-hidden="true" /> Source code</a>
+                    {release && <a href={release.page} className={link}>What’s new</a>}
+                    {release?.sums && <a href={release.sums} className={link}>Checksums (SHA-256)</a>}
+                </p>
+            </section>
+
+            <section className="border-y border-line bg-rule-soft">
+                <div className="container-custom grid gap-x-16 gap-y-6 py-12 md:grid-cols-2 md:py-14">
+                    <div>
+                        <h2 className="wup-heading">Read this before you start</h2>
+                        <p className="mt-4 text-lg leading-8">
+                            <strong>Aviator clicks and types without asking you first.</strong> An AI can misread a request or press the wrong button. To approve each step yourself, open Settings, then
+                            Preferences, and turn on <em>Ask before clicking and typing</em>.
+                        </p>
+                    </div>
+                    <ul className="list-disc space-y-3 pl-6 text-[1.0625rem] leading-7 marker:text-accent md:pt-2">
+                        <li><strong>Stop it</strong> with Esc or the Stop button. On Mac and Windows, moving the mouse stops it too.</li>
+                        <li><strong>Close what is private.</strong> The AI you choose receives pictures of your screen.</li>
+                        <li><strong>On Mac and Windows, close your mail too.</strong> The AI is told to ask before it uses mail, but an open mail window is in the picture. Only on Hyprland does Aviator black it out.</li>
+                        <li><strong>Commands that can’t be undone,</strong> such as <code>rm -rf</code>, need your yes. That list is short, so don’t rely on it.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section className="container-custom py-12 md:py-16">
+                <h2 className="wup-heading">Ready in four steps</h2>
+                <ol className="mt-6 grid gap-x-8 gap-y-8 md:grid-cols-2 lg:grid-cols-4">
+                    {STEPS.map(([title, text], index) => (
+                        <li key={title} className="border-t-4 border-rule pt-4">
+                            <h3 className="font-display text-xl font-bold leading-snug">{index + 1}. {title}</h3>
+                            <p className="mt-2 leading-7 text-muted">{text}</p>
+                        </li>
+                    ))}
+                </ol>
+            </section>
+
+            <section className="container-custom pb-12 md:pb-16">
+                <h2 className="wup-heading">Bring your own AI</h2>
+                <div className="wup-article mt-5 !max-w-4xl">
+                    <div className="wup-scroll" tabIndex={0}>
+                        <table className="wup-table">
+                            <thead><tr><th scope="col">Connection</th><th scope="col">What you need</th><th scope="col">Voice</th></tr></thead>
+                            <tbody>{CONNECTIONS.map(([name, needs, voice]) => <tr key={name}><td><strong>{name}</strong></td><td>{needs}</td><td>{voice}</td></tr>)}</tbody>
+                        </table>
+                    </div>
+                    <p>
+                        <strong>About the Claude plan.</strong> Anthropic <a href="https://code.claude.com/docs/en/legal-and-compliance">doesn’t allow other apps</a> to send requests through your Claude plan. Aviator
+                        starts the Claude Code that you installed and signed in to yourself, and the rules don’t clearly say whether that is fine. To be on the safe side, choose another connection.
+                    </p>
+                    <p>
+                        <strong>Backups.</strong> If your AI doesn’t answer, Aviator sends the same request to the next one it finds: ChatGPT or Claude, if you are signed in to Codex or Claude Code on this computer, and
+                        then services whose key you have saved. It does that even if you chose Ollama. If nothing may leave your computer, sign out of both and don’t save any keys.
+                    </p>
+                    <p>
+                        <strong>Holding a key to talk</strong> always uses Whisper, a free program that turns speech into text on your own computer. You set it up once in the terminal: <a href={`${AVIATOR_REPO}/blob/main/docs/mac.md#3-start-local-whisper`}>on a Mac</a> or <a href={`${AVIATOR_REPO}/blob/main/docs/windows.md#3-start-local-whisper`}>on Windows</a>.
+                    </p>
+                </div>
+            </section>
+
+            <section className="border-t border-line bg-surface">
+                <div className="container-custom grid gap-x-16 gap-y-8 py-12 md:grid-cols-2 md:py-16">
+                    <div>
+                        <h2 className="wup-heading">Where your data goes</h2>
+                        <p className="mt-4 text-lg leading-8 text-muted">
+                            Not to WebUtilsPro. Aviator talks to the AI that you choose, and that company receives your requests and pictures of your screen. If it doesn’t answer, a backup receives them instead.
+                            Keys stay on your computer, encrypted. <a href={`${AVIATOR_REPO}/blob/main/SECURITY.md`} className={link}>All the details</a>
+                        </p>
+                    </div>
+                    <div>
+                        <h2 className="wup-heading">Who made it</h2>
+                        <p className="mt-4 text-lg leading-8 text-muted">
+                            Aviator is our edition of <a href="https://github.com/saadkamal/opensky" className={link}>Opensky</a> by Saad Kamal and contributors, who did most of the work. We added holding a key to talk, the
+                            small bar, and switching between AIs. Both are free under the MIT license. Neither belongs to OpenAI, Anthropic or Google.
+                        </p>
+                    </div>
+                </div>
+            </section>
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumb, app]) }} />
+        </div>
+    );
+}
+
+function System({ name, needs, file, label, children }: { name: string; needs: string; file?: Download; label?: string; children: React.ReactNode }) {
+    return (
+        <li className="wup-panel flex flex-col p-5 md:p-6">
+            <h3 className="font-display text-2xl font-extrabold">{name}</h3>
+            <p className="mt-1 text-muted">{needs}</p>
+            {file && <a href={file.url} className="btn-primary mt-5"><DownloadIcon className="h-4 w-4" aria-hidden="true" /> {label} ({file.megabytes} MB)</a>}
+            <p className="mt-4 text-[0.9375rem] leading-6">{children}</p>
+        </li>
+    );
+}

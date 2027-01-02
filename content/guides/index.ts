@@ -9,6 +9,8 @@ export interface Guide {
     finding: { value: string; label: string };
     /** The day the tests were run, as 2026-12-29. */
     date: string;
+    /** A guide that compares published facts has a line "checked" in place of "date". It doesn't claim a test. */
+    dated: 'Tested on' | 'Checked on';
     /** Ids of the tools the guide belongs to. */
     tools: string[];
     minutes: number;
@@ -24,6 +26,7 @@ const ORDER = [
     'steam-price-groups',
     'security-headers-of-popular-sites',
     'missing-database-index',
+    'ai-computer-control',
     'json-error-messages',
     'qr-code-damage-test',
     'jpeg-webp-avif',
@@ -36,7 +39,8 @@ export const GUIDES: Guide[] = ORDER.map((slug) => {
     const { facts, text, html } = readFile(files(`./${slug}.md`));
     const [value, label] = facts.finding.split('|').map((part) => part.trim());
     return {
-        slug, html, title: facts.title, description: facts.description, lead: facts.lead, date: facts.date,
+        slug, html, title: facts.title, description: facts.description, lead: facts.lead,
+        date: facts.date ?? facts.checked, dated: facts.checked ? 'Checked on' : 'Tested on',
         finding: { value, label },
         tools: facts.tools.split(/\s*,\s*/),
         sections: Array.from(html.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g), ([, id, title]) => ({ id, title })),

@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     return [
         { url: SITE_URL },
         ...TOOLS.map(({ href }) => ({ url: `${SITE_URL}${href}` })),
+        { url: `${SITE_URL}/aviator` },
         { url: `${SITE_URL}/guides`, lastModified: GUIDES.map(({ date }) => date).sort().at(-1) },
         ...GUIDES.map(({ slug, date }) => ({ url: `${SITE_URL}/guides/${slug}`, lastModified: date })),
         { url: `${SITE_URL}/contact` },

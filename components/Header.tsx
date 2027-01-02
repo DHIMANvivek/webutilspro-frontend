@@ -15,6 +15,7 @@ const NAV_GROUPS = [
 
 const PAGE_LINKS = [
     { name: 'Guides', href: '/guides' },
+    { name: 'Aviator', href: '/aviator' },
     { name: 'Steam prices', href: '/tools/steam-region-pricing' },
     { name: 'About', href: '/about' },
 ];
