@@ -20,7 +20,7 @@ const PAGE_LINKS = [
     { name: 'About', href: '/about' },
 ];
 
-const linkClass = 'rounded-md px-3 py-2 text-[0.9375rem] font-medium text-mat-text transition-colors hover:text-white';
+const linkClass = 'whitespace-nowrap rounded-md px-2 py-2 lg:px-3 text-[0.9375rem] font-medium text-mat-text transition-colors hover:text-white';
 
 export default function Header() {
     const [menuOpen, setMenuOpen] = useState(false);
@@ -106,16 +106,17 @@ export default function Header() {
                             {link.name}
                         </Link>
                     ))}
+                    <Link href="/#open-source" className={`${linkClass} hidden lg:block`}>Add a tool</Link>
                 </div>
 
                 <button
                     type="button"
                     onClick={openCommandPalette}
-                    className="ml-auto hidden h-10 w-52 items-center gap-2 rounded-md bg-mat-deep px-3 text-sm text-mat-text transition-colors hover:text-white md:flex lg:w-64"
+                    className="ml-auto hidden h-10 w-44 items-center gap-2 rounded-md bg-mat-deep px-3 text-sm text-mat-text transition-colors hover:text-white md:flex lg:w-64"
                 >
                     <Search className="h-4 w-4" />
                     Search tools
-                    <kbd className="ml-auto text-xs">Ctrl K</kbd>
+                    <kbd className="ml-auto hidden text-xs lg:inline">Ctrl K</kbd>
                 </button>
 
                 <div className="ml-auto flex items-center md:hidden">
@@ -149,7 +150,7 @@ export default function Header() {
                         </div>
                     ))}
                     <ul className="mt-4 border-t border-line pt-3">
-                        {[{ name: `All ${TOOLS.length} tools`, href: '/#tools' }, ...PAGE_LINKS, { name: 'Contact', href: '/contact' }].map((link) => (
+                        {[{ name: `All ${TOOLS.length} tools`, href: '/#tools' }, ...PAGE_LINKS, { name: 'Add a tool', href: '/#open-source' }, { name: 'Contact', href: '/contact' }].map((link) => (
                             <li key={link.href}>
                                 <Link href={link.href} onClick={() => setMenuOpen(false)} className="block py-2.5 text-base font-medium text-ink">{link.name}</Link>
                             </li>

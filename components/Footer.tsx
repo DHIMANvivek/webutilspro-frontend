@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Logo from './Logo';
 import ReportIssueLink from './ReportIssueLink';
+import { REPO_URL } from '@/lib/links';
 import { getTool, POPULAR_TOOL_IDS } from '@/lib/tools';
 
 const toLink = (id: string) => {
@@ -16,6 +17,7 @@ const FOOTER_GROUPS = [
         links: [
             { name: 'Guides', href: '/guides' },
             { name: 'Aviator, our app', href: '/aviator' },
+            { name: 'Add a tool', href: '/#open-source' },
             { name: 'About', href: '/about' },
             { name: 'Contact', href: '/contact' },
             { name: 'Privacy', href: '/privacy' },
@@ -40,7 +42,8 @@ export default function Footer() {
                     </Link>
                     <p className="mt-4 max-w-xs text-[0.9375rem] leading-7 text-mat-text">
                         Free tools for people who build things on the web. Made by{' '}
-                        <a href="https://github.com/DHIMANvivek" className="text-white underline decoration-rule underline-offset-4">Vivek Dhiman</a>.
+                        <a href="https://github.com/DHIMANvivek" className="text-white underline decoration-rule underline-offset-4">Vivek Dhiman</a>, and{' '}
+                        <a href={REPO_URL} className="text-white underline decoration-rule underline-offset-4">open source</a>.
                     </p>
                 </div>
 

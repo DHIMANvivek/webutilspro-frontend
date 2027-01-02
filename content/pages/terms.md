@@ -24,9 +24,9 @@ Temporary addresses, captured requests and shared boards really are temporary. D
 
 ## Our content
 
-The texts, guides, measurements and the design belong to WebUtilsPro. You are welcome to quote from the guides and tables. Please link to the page you took it from.
+The texts, guides, measurements, the name and the logo belong to WebUtilsPro. You are welcome to quote from the guides and tables. Please link to the page you took it from.
 
-The [code of the website](https://github.com/DHIMANvivek/webutilspro-frontend) can be read by everybody.
+The [code of the website](https://github.com/DHIMANvivek/webutilspro-frontend) is open source, under the [MIT license](https://github.com/DHIMANvivek/webutilspro-frontend/blob/main/LICENSE). You may use, change and share it. If you add a tool, it comes under the same license.
 
 ## Aviator
 

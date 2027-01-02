@@ -17,9 +17,14 @@ export default function ToolIndex() {
     return (
         <section id="tools" className="container-custom scroll-mt-20 py-12 md:py-16">
             <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
-                <h2 className="wup-heading" aria-live="polite">
-                    {searching ? `${matches.length} ${matches.length === 1 ? 'tool' : 'tools'} for “${query.trim()}”` : `All ${TOOLS.length} tools`}
-                </h2>
+                <div>
+                    <h2 className="wup-heading" aria-live="polite">
+                        {searching ? `${matches.length} ${matches.length === 1 ? 'tool' : 'tools'} for “${query.trim()}”` : `All ${TOOLS.length} tools`}
+                    </h2>
+                    <p className="mt-1.5 text-muted">
+                        Open source. <a href="#open-source" className="font-bold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent-strong">Add your own tool</a>
+                    </p>
+                </div>
                 <div className="relative w-full md:w-80">
                     <label htmlFor="tool-search" className="sr-only">Find a tool</label>
                     <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
@@ -62,7 +67,7 @@ export default function ToolIndex() {
 
             {!matches.length && (
                 <p className="mt-2 text-lg text-muted">
-                    Try a shorter word, or <Link href="/contact" className="font-bold text-accent-strong underline underline-offset-4">suggest a tool</Link>.
+                    Try a shorter word, <Link href="/contact" className="font-bold text-accent-strong underline underline-offset-4">suggest a tool</Link>, or <a href="#open-source" className="font-bold text-accent-strong underline underline-offset-4">add it yourself</a>.
                 </p>
             )}
         </section>
